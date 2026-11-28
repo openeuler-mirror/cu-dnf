@@ -2,7 +2,7 @@
 
 /// Check if a string is a valid URL
 pub fn is_url(s: &str) -> bool {
-    todo!()
+    s.starts_with("http://") || s.starts_with("https://") || s.starts_with("ftp://")
 }
 
 /// Check if a URL is a local file path
