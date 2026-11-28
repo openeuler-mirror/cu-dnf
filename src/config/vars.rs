@@ -43,7 +43,7 @@ impl Vars {
 
     /// 获取变量
     pub fn get(&self, key: &str) -> Option<&String> {
-        todo!()
+        self.variables.get(key)
     }
 
     /// 替换字符串中的变量
