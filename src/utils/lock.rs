@@ -66,7 +66,7 @@ impl TransactionLock {
 
     /// 是否仍然持有锁（外部误删锁文件时为 `false`）
     pub fn is_held(&self) -> bool {
-        todo!()
+        matches!(Self::read_owner_pid(&self.path), Some(pid) if pid == self.pid)
     }
 
     /// 主动释放锁
