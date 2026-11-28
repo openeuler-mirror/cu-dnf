@@ -85,4 +85,64 @@ fn normalize_root(root: &Path) -> PathBuf {
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::Mutex;
 
+    /// 进程级 installroot 是全局状态，碰它的测试必须串行
+    static TEST_LOCK: Mutex<()> = Mutex::new(());
+
+    /// 在给定 installroot 下执行 `body`，结束后还原
+    fn with_root(root: Option<&str>, body: impl FnOnce()) {
+        let _guard = TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        set_installroot(root.map(PathBuf::from).as_deref());
+        body();
+        set_installroot(None);
+    }
+
+    #[test]
+    fn test_join_root_without_root_keeps_paths() {
+        todo!()
+    }
+
+    #[test]
+    fn test_join_root_slash_is_no_op() {
+        todo!()
+    }
+
+    #[test]
+    fn test_join_root_prefixes_absolute_paths() {
+        todo!()
+    }
+
+    #[test]
+    fn test_join_root_keeps_relative_paths() {
+        todo!()
+    }
+
+    #[test]
+    fn test_no_installroot_keeps_paths() {
+        todo!()
+    }
+
+    #[test]
+    fn test_root_slash_is_treated_as_no_root() {
+        todo!()
+    }
+
+    #[test]
+    fn test_trailing_slash_is_trimmed() {
+        todo!()
+    }
+
+    #[test]
+    fn test_command_carries_root_option() {
+        todo!()
+    }
+
+    #[test]
+    fn test_command_without_root_has_no_args() {
+        todo!()
+    }
+}
