@@ -84,7 +84,8 @@ fn default_true() -> bool {
 impl RepoConfig {
     /// 从文件解析所有仓库
     pub fn from_file(path: &std::path::Path) -> anyhow::Result<Vec<Self>> {
-        todo!()
+        let content = std::fs::read_to_string(path)?;
+        Self::parse(&content)
     }
 
     /// 解析仓库配置
