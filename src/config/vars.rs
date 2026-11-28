@@ -177,6 +177,10 @@ mod tests {
 
     #[test]
     fn test_default_vars() {
-        todo!()
+        let vars = Vars::new();
+        // 应该有默认的 arch, basearch, releasever
+        assert!(vars.get("arch").is_some());
+        assert!(vars.get("basearch").is_some());
+        assert!(vars.get("releasever").is_some());
     }
 }
