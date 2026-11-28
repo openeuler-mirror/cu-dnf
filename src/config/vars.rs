@@ -151,4 +151,29 @@ fn get_releasever(root: Option<&Path>) -> String {
     "22.03".to_string()
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
 
+    #[test]
+    fn test_substitute() {
+        let mut vars = Vars::new();
+        vars.set("releasever", "22.03".to_string());
+        vars.set("basearch", "x86_64".to_string());
+
+        let url = "http://mirror/$releasever/$basearch/";
+        let result = vars.substitute(url);
+
+        assert_eq!(result, "http://mirror/22.03/x86_64/");
+    }
+
+    #[test]
+    fn test_get_and_set() {
+        todo!()
+    }
+
+    #[test]
+    fn test_default_vars() {
+        todo!()
+    }
+}
