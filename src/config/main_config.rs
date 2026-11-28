@@ -91,7 +91,7 @@ fn default_debuglevel() -> u8 {
     2
 }
 fn default_installonly_limit() -> u8 {
-    todo!()
+    3
 }
 fn default_true() -> bool {
     todo!()
