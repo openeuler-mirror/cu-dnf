@@ -140,7 +140,10 @@ mod tests {
 
     #[test]
     fn test_no_installroot_keeps_paths() {
-        todo!()
+        with_root(None, || {
+            assert_eq!(installroot(), None);
+            assert_eq!(under_root("/var/cache/dnf"), PathBuf::from("/var/cache/dnf"));
+        });
     }
 
     #[test]
