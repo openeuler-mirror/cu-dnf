@@ -143,7 +143,8 @@ mod tests {
 
     #[test]
     fn test_permission_denied() {
-        todo!()
+        let err = CuDnfError::PermissionDenied;
+        assert_eq!(err.to_string(), "Permission denied");
     }
 
     #[test]
