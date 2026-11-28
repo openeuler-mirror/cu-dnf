@@ -167,7 +167,16 @@ mod tests {
 
     #[test]
     fn test_command_carries_root_option() {
-        todo!()
+        with_root(Some("/mnt/sysroot"), || {
+            let cmd = command();
+            let program = cmd.get_program().to_string_lossy().to_string();
+            let args: Vec<String> = cmd
+                .get_args()
+                .map(|a| a.to_string_lossy().to_string())
+                .collect();
+            assert_eq!(program, "rpm");
+            assert_eq!(args, vec!["--root".to_string(), "/mnt/sysroot".to_string()]);
+        });
     }
 
     #[test]
