@@ -54,7 +54,28 @@ impl Vars {
     /// 加载系统变量文件
     /// 从 `<installroot>/etc/dnf/vars/` 目录加载
     fn load_system_vars(&mut self, root: Option<&Path>) {
-        todo!()
+        let vars_dir = match root {
+            Some(root) => root.join("etc/dnf/vars"),
+            None => PathBuf::from("/etc/dnf/vars"),
+        };
+
+        if !vars_dir.exists() {
+            return;
+        }
+
+        if let Ok(entries) = std::fs::read_dir(vars_dir) {
+            for entry in entries.flatten() {
+                let path = entry.path();
+                if path.is_file() {
+                    if let Some(name) = path.file_name().and_then(|n| n.to_str()) {
+                        if let Ok(content) = std::fs::read_to_string(&path) {
+                            let value = content.trim().to_string();
+                            self.set(name, value);
+                        }
+                    }
+                }
+            }
+        }
     }
 
     /// 从 os-release 获取发行版本
