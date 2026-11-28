@@ -1,8 +1,9 @@
 //! Configuration management
 
+mod main_config;
 mod vars;
 
-
+pub use main_config::MainConfig;
 
 
 pub use vars::Vars;

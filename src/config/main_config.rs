@@ -1,0 +1,143 @@
+//! Main DNF configuration
+
+use serde::{Deserialize, Serialize};
+use std::path::PathBuf;
+
+/// DNF 主配置
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MainConfig {
+    /// 缓存目录
+    #[serde(default = "default_cachedir")]
+    pub cachedir: PathBuf,
+
+    /// 是否保留缓存
+    #[serde(default = "default_true")]
+    pub keepcache: bool,
+
+    /// 调试级别 (0-10)
+    #[serde(default = "default_debuglevel")]
+    pub debuglevel: u8,
+
+    /// 日志文件路径
+    #[serde(default = "default_logfile")]
+    pub logfile: PathBuf,
+
+    /// 是否精确匹配架构
+    #[serde(default = "default_true")]
+    pub exactarch: bool,
+
+    /// 是否处理过时包
+    #[serde(default = "default_true")]
+    pub obsoletes: bool,
+
+    /// 是否启用 GPG 检查
+    #[serde(default = "default_true")]
+    pub gpgcheck: bool,
+
+    /// 是否启用插件
+    #[serde(default = "default_true")]
+    pub plugins: bool,
+
+    /// 安装限制 (内核等)
+    #[serde(default = "default_installonly_limit")]
+    pub installonly_limit: u8,
+
+    /// 是否选择最佳版本
+    #[serde(default = "default_true")]
+    pub best: bool,
+
+    /// 是否跳过不可用包
+    #[serde(default)]
+    pub skip_unavailable: bool,
+
+    /// 安装根目录
+    #[serde(default)]
+    pub installroot: Option<PathBuf>,
+
+    /// 默认启用仓库
+    #[serde(default)]
+    pub enabled_repos: Vec<String>,
+
+    /// 默认禁用仓库
+    #[serde(default)]
+    pub disabled_repos: Vec<String>,
+
+    /// 元数据过期时间（秒）
+    #[serde(default = "default_metadata_expire")]
+    pub metadata_expire: u32,
+
+    /// 全局排除的包（`exclude` / `excludepkgs`，T-23）
+    ///
+    /// dnf 的 `[main] excludepkgs`（旧名 `exclude`），对全部仓库生效；
+    /// `--disableexcludes=main` / `all` 会把它清空。
+    #[serde(default)]
+    pub exclude: Vec<String>,
+
+    /// 定时刷新的最小间隔（秒，`metadata_timer_sync`）
+    ///
+    /// `makecache --timer` 距上次刷新小于该值时直接跳过；<= 0 表示关闭定时刷新。
+    #[serde(default = "default_metadata_timer_sync")]
+    pub metadata_timer_sync: i64,
+}
+
+// 默认值函数
+fn default_cachedir() -> PathBuf {
+    todo!()
+}
+fn default_logfile() -> PathBuf {
+    todo!()
+}
+fn default_debuglevel() -> u8 {
+    todo!()
+}
+fn default_installonly_limit() -> u8 {
+    todo!()
+}
+fn default_true() -> bool {
+    todo!()
+}
+fn default_metadata_expire() -> u32 {
+    todo!()
+}
+fn default_metadata_timer_sync() -> i64 {
+    todo!()
+}
+
+impl Default for MainConfig {
+    fn default() -> Self {
+        todo!()
+    }
+}
+
+impl MainConfig {
+    /// 从文件加载配置
+    pub fn from_file(path: &std::path::Path) -> anyhow::Result<Self> {
+        todo!()
+    }
+
+    /// 解析配置内容
+    pub fn parse(content: &str) -> anyhow::Result<Self> {
+        todo!()
+    }
+
+    /// 设置配置项
+    ///
+    /// 返回值表示这个 key 是否是 cu-dnf 认识的主配置项：`--setopt`
+    /// 对未知 key 只告警（与 dnf 的 `Main config did not have a X attr.` 一致），
+    /// 读配置文件时则静默忽略。
+    pub fn set(&mut self, key: &str, value: &str) -> anyhow::Result<bool> {
+        todo!()
+    }
+}
+
+/// 解析以空白或逗号分隔的列表
+fn parse_list(value: &str) -> Vec<String> {
+    todo!()
+}
+
+/// 解析布尔值
+fn parse_bool(s: &str) -> anyhow::Result<bool> {
+    todo!()
+}
+
+
