@@ -136,7 +136,29 @@ impl MainConfig {
 
     /// 解析配置内容
     pub fn parse(content: &str) -> anyhow::Result<Self> {
-        todo!()
+        // INI 格式解析
+        let mut config = Self::default();
+
+        let mut in_main = false;
+        for line in content.lines() {
+            let line = line.trim();
+
+            if line.starts_with('[') && line.ends_with(']') {
+                in_main = line == "[main]";
+                continue;
+            }
+
+            if in_main && line.contains('=') {
+                let parts: Vec<&str> = line.splitn(2, '=').collect();
+                if parts.len() == 2 {
+                    let key = parts[0].trim();
+                    let value = parts[1].trim();
+                    config.set(key, value)?;
+                }
+            }
+        }
+
+        Ok(config)
     }
 
     /// 设置配置项
