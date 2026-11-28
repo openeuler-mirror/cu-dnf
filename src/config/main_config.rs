@@ -173,7 +173,11 @@ impl MainConfig {
 
 /// 解析以空白或逗号分隔的列表
 fn parse_list(value: &str) -> Vec<String> {
-    todo!()
+    value
+        .split([' ', ',', '\t', '\n'])
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+        .collect()
 }
 
 /// 解析布尔值
