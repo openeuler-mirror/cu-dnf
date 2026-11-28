@@ -162,6 +162,14 @@ mod tests {
 
     #[test]
     fn test_result_type() {
-        todo!()
+        fn returns_result() -> Result<i32> {
+            Ok(42)
+        }
+        fn returns_error() -> Result<i32> {
+            Err(CuDnfError::PackageNotFound("test".to_string()))
+        }
+
+        assert_eq!(returns_result().unwrap(), 42);
+        assert!(returns_error().is_err());
     }
 }
