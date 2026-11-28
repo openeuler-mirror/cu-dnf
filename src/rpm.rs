@@ -22,7 +22,9 @@ static INSTALLROOT: RwLock<Option<PathBuf>> = RwLock::new(None);
 ///
 /// 生效后 [`command()`] 构造的 rpm 命令会自动带 `--root`。
 pub fn set_installroot(root: Option<&Path>) {
-    todo!()
+    if let Ok(mut guard) = INSTALLROOT.write() {
+        *guard = root.map(normalize_root).filter(|p| p != Path::new("/"));
+    }
 }
 
 /// 当前 installroot，没给 `--installroot` 时为 `None`
