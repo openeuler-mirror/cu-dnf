@@ -1,2 +1,0 @@
-This is a smoke-test file to verify the cu-dnf PR queue workflow.
-Created at 2026-11-28.
