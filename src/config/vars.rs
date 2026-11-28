@@ -38,7 +38,7 @@ impl Vars {
 
     /// 设置变量
     pub fn set(&mut self, key: &str, value: String) {
-        todo!()
+        self.variables.insert(key.to_string(), value);
     }
 
     /// 获取变量
