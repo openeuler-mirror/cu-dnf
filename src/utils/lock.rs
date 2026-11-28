@@ -88,7 +88,11 @@ impl Drop for TransactionLock {
 
 /// 解析锁文件中的 `pid=` 字段
 pub fn parse_owner_pid(content: &str) -> Option<u32> {
-    todo!()
+    content.lines().find_map(|line| {
+        line.trim()
+            .strip_prefix("pid=")
+            .and_then(|value| value.trim().parse::<u32>().ok())
+    })
 }
 
 /// 判断进程是否存活
