@@ -103,7 +103,10 @@ mod tests {
 
     #[test]
     fn test_join_root_without_root_keeps_paths() {
-        todo!()
+        assert_eq!(
+            join_root(None, "/var/cache/dnf"),
+            PathBuf::from("/var/cache/dnf")
+        );
     }
 
     #[test]
