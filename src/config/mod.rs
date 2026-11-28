@@ -1,10 +1,11 @@
 //! Configuration management
 
 mod main_config;
+mod repo_config;
 mod vars;
 
 pub use main_config::MainConfig;
-
+pub use repo_config::RepoConfig;
 
 pub use vars::Vars;
 
