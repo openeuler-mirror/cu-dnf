@@ -67,7 +67,11 @@ pub fn join_root(root: Option<&Path>, path: impl AsRef<Path>) -> PathBuf {
 ///
 /// installroot 生效时自动追加 `--root <path>`，使 rpm 读写指定根下的 rpmdb。
 pub fn command() -> Command {
-    todo!()
+    let mut cmd = Command::new("rpm");
+    if let Some(root) = installroot() {
+        cmd.arg("--root").arg(&root);
+    }
+    cmd
 }
 
 /// 规范化 installroot：去尾部斜杠，`/` 视为没有 installroot
