@@ -94,7 +94,7 @@ fn default_installonly_limit() -> u8 {
     3
 }
 fn default_true() -> bool {
-    todo!()
+    true
 }
 fn default_metadata_expire() -> u32 {
     todo!()
