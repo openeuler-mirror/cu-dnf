@@ -350,16 +350,23 @@ mod tests {
 
     #[test]
     fn test_parse_owner_pid() {
-        todo!()
+        assert_eq!(parse_owner_pid("pid=1234\nprogram=cu-dnf\n"), Some(1234));
+        assert_eq!(parse_owner_pid("  pid= 42 \n"), Some(42));
+        assert_eq!(parse_owner_pid("program=cu-dnf\n"), None);
+        assert_eq!(parse_owner_pid(""), None);
     }
 
     #[test]
     fn test_is_process_alive_current_process() {
-        todo!()
+        assert!(is_process_alive(std::process::id()));
+        // PID 0 恒不存在
+        assert!(!is_process_alive(0));
     }
 
     #[test]
     fn test_is_process_alive_unknown_pid_never_panics() {
-        todo!()
+        // 无法确认的 PID 只能返回布尔值，不得 panic（保守返回 true 以避免误删他人锁）
+        let _ = is_process_alive(u32::MAX);
+        let _ = is_process_alive(999_999);
     }
 }
