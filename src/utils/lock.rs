@@ -295,7 +295,19 @@ mod tests {
 
     #[test]
     fn test_stale_lock_is_reclaimed() {
-        todo!()
+        let path = temp_lock_path("stale");
+        let _ = fs::remove_file(&path);
+
+        // 构造一个持有者已不存在的锁文件（PID 0 恒不存在）
+        fs::write(&path, "pid=0\nprogram=cu-dnf\n").unwrap();
+        assert_eq!(TransactionLock::read_owner_pid(&path), Some(0));
+        assert!(!is_process_alive(0));
+
+        let lock = TransactionLock::acquire(Some(&path)).unwrap();
+        assert!(lock.is_held());
+        assert_eq!(TransactionLock::read_owner_pid(&path), Some(std::process::id()));
+        drop(lock);
+        assert!(!path.exists());
     }
 
     #[test]
