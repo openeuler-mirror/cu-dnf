@@ -7,5 +7,5 @@ pub fn is_url(s: &str) -> bool {
 
 /// Check if a URL is a local file path
 pub fn is_local_path(s: &str) -> bool {
-    todo!()
+    s.starts_with('/') || s.starts_with("file://")
 }
