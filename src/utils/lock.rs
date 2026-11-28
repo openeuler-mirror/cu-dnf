@@ -238,4 +238,59 @@ pub fn is_process_alive(pid: u32) -> bool {
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Read;
 
+    fn temp_lock_path(tag: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("cu-dnf-lock-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        dir.join(format!("{}.lock", tag))
+    }
+
+    #[test]
+    fn test_acquire_creates_lock_with_pid() {
+        todo!()
+    }
+
+    #[test]
+    fn test_second_acquire_fails_while_held() {
+        todo!()
+    }
+
+    #[test]
+    fn test_stale_lock_is_reclaimed() {
+        todo!()
+    }
+
+    #[test]
+    fn test_unreadable_lock_is_treated_as_stale() {
+        todo!()
+    }
+
+    #[test]
+    fn test_release_removes_file() {
+        todo!()
+    }
+
+    #[test]
+    fn test_explicit_release_keeps_other_owner_file() {
+        todo!()
+    }
+
+    #[test]
+    fn test_parse_owner_pid() {
+        todo!()
+    }
+
+    #[test]
+    fn test_is_process_alive_current_process() {
+        todo!()
+    }
+
+    #[test]
+    fn test_is_process_alive_unknown_pid_never_panics() {
+        todo!()
+    }
+}
