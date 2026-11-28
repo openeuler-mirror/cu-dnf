@@ -222,7 +222,13 @@ mod tests {
 
     #[test]
     fn test_parse_bool() {
-        todo!()
+        assert!(parse_bool("true").unwrap());
+        assert!(parse_bool("yes").unwrap());
+        assert!(parse_bool("1").unwrap());
+        assert!(parse_bool("True").unwrap());
+        assert!(!parse_bool("false").unwrap());
+        assert!(!parse_bool("no").unwrap());
+        assert!(!parse_bool("0").unwrap());
     }
 
     #[test]
