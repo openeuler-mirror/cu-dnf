@@ -85,7 +85,7 @@ fn default_cachedir() -> PathBuf {
     PathBuf::from("/var/cache/dnf")
 }
 fn default_logfile() -> PathBuf {
-    todo!()
+    PathBuf::from("/var/log/dnf.log")
 }
 fn default_debuglevel() -> u8 {
     todo!()
