@@ -101,7 +101,8 @@ mod tests {
 
     #[test]
     fn test_dependency_error() {
-        todo!()
+        let err = CuDnfError::DependencyError("Unsatisfied dependency".to_string());
+        assert_eq!(err.to_string(), "Dependency error: Unsatisfied dependency");
     }
 
     #[test]
