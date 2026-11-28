@@ -324,12 +324,28 @@ mod tests {
 
     #[test]
     fn test_release_removes_file() {
-        todo!()
+        let path = temp_lock_path("release");
+        let _ = fs::remove_file(&path);
+
+        let lock = TransactionLock::acquire(Some(&path)).unwrap();
+        assert!(path.exists());
+        lock.release();
+        assert!(!path.exists());
     }
 
     #[test]
     fn test_explicit_release_keeps_other_owner_file() {
-        todo!()
+        let path = temp_lock_path("other-owner");
+        let _ = fs::remove_file(&path);
+
+        let lock = TransactionLock::acquire(Some(&path)).unwrap();
+        // 模拟锁文件被其它进程接管
+        fs::write(&path, "pid=1\nprogram=other\n").unwrap();
+        assert!(!lock.is_held());
+        drop(lock);
+        // 不应删除他人的锁文件
+        assert!(path.exists());
+        let _ = fs::remove_file(&path);
     }
 
     #[test]
