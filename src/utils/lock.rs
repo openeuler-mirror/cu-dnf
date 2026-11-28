@@ -50,7 +50,8 @@ impl TransactionLock {
 
     /// 从锁文件中解析持有者 PID
     pub fn read_owner_pid(path: &Path) -> Option<u32> {
-        todo!()
+        let content = fs::read_to_string(path).ok()?;
+        parse_owner_pid(&content)
     }
 
     /// 锁文件路径
