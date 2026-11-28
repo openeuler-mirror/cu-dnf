@@ -13,7 +13,7 @@ pub struct Vars {
 impl Vars {
     /// 创建默认变量（读宿主系统的 `os-release` 与 `/etc/dnf/vars`）
     pub fn new() -> Self {
-        todo!()
+        Self::with_root(None)
     }
 
     /// 按 installroot 创建变量（P6）
