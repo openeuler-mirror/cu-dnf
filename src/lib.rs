@@ -3,6 +3,7 @@
 //! This library provides the core functionality for the cu-dnf package manager.
 
 pub mod cli;
+pub mod config;
 pub mod error;
 pub mod logging;
 pub mod rpm;

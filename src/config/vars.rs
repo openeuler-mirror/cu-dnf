@@ -1,0 +1,77 @@
+//! Variable system for DNF configuration
+
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
+
+/// 变量系统
+#[derive(Debug, Clone)]
+pub struct Vars {
+    /// 变量映射
+    variables: HashMap<String, String>,
+}
+
+impl Vars {
+    /// 创建默认变量（读宿主系统的 `os-release` 与 `/etc/dnf/vars`）
+    pub fn new() -> Self {
+        todo!()
+    }
+
+    /// 按 installroot 创建变量（P6）
+    ///
+    /// `--installroot` 时 `$releasever` 等变量要从根目录下的 `os-release`、
+    /// `<root>/etc/dnf/vars` 读取，否则会把宿主系统的发行版版本套到别的根上。
+    pub fn with_root(root: Option<&Path>) -> Self {
+        todo!()
+    }
+
+    /// 设置变量
+    pub fn set(&mut self, key: &str, value: String) {
+        todo!()
+    }
+
+    /// 获取变量
+    pub fn get(&self, key: &str) -> Option<&String> {
+        todo!()
+    }
+
+    /// 替换字符串中的变量
+    pub fn substitute(&self, input: &str) -> String {
+        todo!()
+    }
+
+    /// 加载系统变量文件
+    /// 从 `<installroot>/etc/dnf/vars/` 目录加载
+    fn load_system_vars(&mut self, root: Option<&Path>) {
+        todo!()
+    }
+
+    /// 从 os-release 获取发行版本
+    ///
+    /// `--installroot` 时读根目录下的那份（dnf 的 `conf.releasever` 同口径）。
+    pub fn detect_releasever(&self) -> Option<String> {
+        todo!()
+    }
+}
+
+impl Default for Vars {
+    fn default() -> Self {
+        todo!()
+    }
+}
+
+/// 获取当前架构
+fn get_arch() -> String {
+    todo!()
+}
+
+/// 获取基础架构
+fn get_basearch() -> String {
+    todo!()
+}
+
+/// 获取发行版本
+fn get_releasever(root: Option<&Path>) -> String {
+    todo!()
+}
+
+
