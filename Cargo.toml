@@ -1,0 +1,70 @@
+[package]
+name = "cu-dnf"
+version = "1.0.0"
+edition = "2021"
+authors = ["cu-dnf team"]
+description = "DNF package manager rewritten in Rust"
+
+[dependencies]
+# CLI
+clap = { version = "4", features = ["derive", "color"] }
+
+# 配置解析
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+
+# 日志
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# 错误处理
+anyhow = "1"
+thiserror = "1"
+
+# 文件系统
+walkdir = "2"
+
+# XML 解析
+quick-xml = "0.37"
+
+# 压缩文件处理
+flate2 = "1.0"
+zstd = "0.13"
+
+# 正则表达式
+regex = "1"
+
+# 网络请求
+#reqwest = { version = "0.12", features = ["blocking"], optional = true }
+reqwest = { version = "0.12", features = ["blocking", "rustls-tls"], default-features = false, optional = true }
+
+# Unix 系统调用
+libc = "0.2"
+
+# 数据库
+rusqlite = { version = "0.32", features = ["bundled"] }
+
+# 时间处理
+chrono = { version = "0.4", features = ["serde"] }
+
+# 序列化
+serde_json = "1"
+
+# 动态库加载
+libloading = "0.8"
+
+# 目录工具
+dirs = "5"
+
+# 校验和计算（下载后校验 RPM 摘要）
+md-5 = "0.10"
+sha1 = "0.10"
+sha2 = "0.10"
+
+[features]
+default = ["reqwest"]
+
+[dev-dependencies]
+tempfile = "3"
+assert_cmd = "=2.0.17"
+predicates = "3"
