@@ -172,7 +172,14 @@ impl TransactionLock {
 
     /// 删除锁文件
     fn remove_file(&mut self) {
-        todo!()
+        // 只有仍由本进程持有时才删除，避免误删他人锁
+        if self.is_held() {
+            if let Err(e) = fs::remove_file(&self.path) {
+                if e.kind() != ErrorKind::NotFound {
+                    tracing::warn!("Cannot remove lock file {}: {}", self.path.display(), e);
+                }
+            }
+        }
     }
 }
 
