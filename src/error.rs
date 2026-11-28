@@ -134,7 +134,11 @@ mod tests {
 
     #[test]
     fn test_gpg_error() {
-        todo!()
+        let err = CuDnfError::GpgError("Signature mismatch".to_string());
+        assert_eq!(
+            err.to_string(),
+            "GPG verification failed: Signature mismatch"
+        );
     }
 
     #[test]
