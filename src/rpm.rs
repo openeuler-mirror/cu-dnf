@@ -29,7 +29,11 @@ pub fn set_installroot(root: Option<&Path>) {
 
 /// 当前 installroot，没给 `--installroot` 时为 `None`
 pub fn installroot() -> Option<PathBuf> {
-    todo!()
+    INSTALLROOT
+        .read()
+        .ok()
+        .and_then(|guard| guard.as_ref().map(|p| p.clone()))
+        .filter(|p| p != Path::new("/"))
 }
 
 /// 把系统绝对路径放到 installroot 之下
