@@ -132,7 +132,10 @@ mod tests {
 
     #[test]
     fn test_join_root_keeps_relative_paths() {
-        todo!()
+        assert_eq!(
+            join_root(Some(Path::new("/mnt/sysroot")), "var/cache"),
+            PathBuf::from("var/cache")
+        );
     }
 
     #[test]
