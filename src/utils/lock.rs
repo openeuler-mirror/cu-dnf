@@ -40,7 +40,48 @@ impl TransactionLock {
     /// - 若锁被其它存活进程持有，返回 [`CuDnfError::LockError`]；
     /// - 陈旧锁（持有者已退出）会被自动清理后重新尝试获取。
     pub fn acquire(path: Option<&Path>) -> Result<Self> {
-        todo!()
+        let path = path
+            .map(Path::to_path_buf)
+            .unwrap_or_else(|| crate::rpm::under_root(DEFAULT_LOCK_PATH));
+        let pid = std::process::id();
+
+        if let Some(parent) = path.parent() {
+            if !parent.as_os_str().is_empty() && !parent.exists() {
+                fs::create_dir_all(parent).map_err(|e| {
+                    CuDnfError::LockError(format!(
+                        "Cannot create lock directory {}: {}",
+                        parent.display(),
+                        e
+                    ))
+                })?;
+            }
+        }
+
+        // 最多尝试两次：第一次可能因陈旧锁失败，清理后重试
+        for attempt in 0..2 {
+            match Self::try_create(&path, pid) {
+                Ok(lock) => return Ok(lock),
+                Err(CuDnfError::LockError(msg)) if attempt == 0 && msg.contains("stale") => {
+                    tracing::warn!("Removing stale lock file {}: {}", path.display(), msg);
+                    // 清理陈旧锁后重试
+                    if let Err(e) = fs::remove_file(&path) {
+                        if e.kind() != ErrorKind::NotFound {
+                            return Err(CuDnfError::LockError(format!(
+                                "Cannot remove stale lock file {}: {}",
+                                path.display(),
+                                e
+                            )));
+                        }
+                    }
+                }
+                Err(e) => return Err(e),
+            }
+        }
+
+        Err(CuDnfError::LockError(format!(
+            "Cannot acquire lock {}: unknown reason",
+            path.display()
+        )))
     }
 
     /// 尝试创建锁文件（原子操作）
