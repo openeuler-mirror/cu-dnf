@@ -45,7 +45,62 @@ impl TransactionLock {
 
     /// 尝试创建锁文件（原子操作）
     fn try_create(path: &Path, pid: u32) -> Result<Self> {
-        todo!()
+        match OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(path)
+        {
+            Ok(mut file) => {
+                let content = format!(
+                    "pid={}\nprogram=cu-dnf\nstarted={}\n",
+                    pid,
+                    chrono::Local::now().format("%Y-%m-%d %H:%M:%S")
+                );
+                // 写失败时清理锁文件，避免留下无法使用的锁
+                if let Err(e) = file.write_all(content.as_bytes()) {
+                    let _ = fs::remove_file(path);
+                    return Err(CuDnfError::LockError(format!(
+                        "Cannot write lock file {}: {}",
+                        path.display(),
+                        e
+                    )));
+                }
+                let _ = file.flush();
+
+                Ok(Self {
+                    path: path.to_path_buf(),
+                    pid,
+                })
+            }
+            Err(e) if e.kind() == ErrorKind::AlreadyExists => {
+                let owner = Self::read_owner_pid(path);
+                match owner {
+                    Some(owner_pid) => {
+                        if is_process_alive(owner_pid) {
+                            Err(CuDnfError::LockError(format!(
+                                "Waiting for process {} to release the lock on {}",
+                                owner_pid,
+                                path.display()
+                            )))
+                        } else {
+                            Err(CuDnfError::LockError(format!(
+                                "stale lock held by dead pid {}",
+                                owner_pid
+                            )))
+                        }
+                    }
+                    None => Err(CuDnfError::LockError(format!(
+                        "stale lock (lock file {} is unreadable), owner unknown",
+                        path.display()
+                    ))),
+                }
+            }
+            Err(e) => Err(CuDnfError::LockError(format!(
+                "Cannot create lock file {}: {}",
+                path.display(),
+                e
+            ))),
+        }
     }
 
     /// 从锁文件中解析持有者 PID
