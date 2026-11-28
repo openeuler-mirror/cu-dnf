@@ -107,7 +107,11 @@ mod tests {
 
     #[test]
     fn test_io_error() {
-        todo!()
+        let err = CuDnfError::IoError(std::io::Error::new(
+            std::io::ErrorKind::NotFound,
+            "File not found",
+        ));
+        assert!(err.to_string().contains("IO error"));
     }
 
     #[test]
