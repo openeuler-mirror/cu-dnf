@@ -41,7 +41,7 @@ pub fn installroot() -> Option<PathBuf> {
 /// `/var/cache/dnf` 在 `--installroot=/mnt/sysroot` 时变成
 /// `/mnt/sysroot/var/cache/dnf`；没给 installroot 时原样返回。
 pub fn under_root(path: impl AsRef<Path>) -> PathBuf {
-    todo!()
+    join_root(installroot().as_deref(), path)
 }
 
 /// [`under_root`] 的显式版本：直接用给定的根目录做前缀
