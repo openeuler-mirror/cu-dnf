@@ -169,7 +169,10 @@ mod tests {
 
     #[test]
     fn test_get_and_set() {
-        todo!()
+        let mut vars = Vars::new();
+        vars.set("testvar", "testvalue".to_string());
+        assert_eq!(vars.get("testvar"), Some(&"testvalue".to_string()));
+        assert_eq!(vars.get("nonexistent"), None);
     }
 
     #[test]
