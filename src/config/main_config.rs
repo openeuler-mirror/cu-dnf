@@ -82,7 +82,7 @@ pub struct MainConfig {
 
 // 默认值函数
 fn default_cachedir() -> PathBuf {
-    todo!()
+    PathBuf::from("/var/cache/dnf")
 }
 fn default_logfile() -> PathBuf {
     todo!()
