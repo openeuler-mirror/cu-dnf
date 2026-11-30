@@ -1175,6 +1175,14 @@ mod tests {
 
     #[test]
     fn test_enabled_repos_follows_applied_edits() {
-        todo!()
+        let tmp = tempfile::TempDir::new().unwrap();
+        let mut repos = vec![
+            repo("base", true, &tmp.path().join("a.repo")),
+            repo("extra", false, &tmp.path().join("a.repo")),
+        ];
+        apply_repo_edits(&mut repos, &repo_edits(&cli_with(&[], &["extra"], &["base"], false)));
+
+        let config = config_with(repos);
+        assert_eq!(ids(&config), vec!["extra"]);
     }
 }
