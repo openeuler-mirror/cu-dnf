@@ -245,6 +245,20 @@ priority=1
 
     #[test]
     fn test_parse_multiple_repos() {
-        todo!()
+        let content = r#"
+[repo1]
+name=Repository 1
+enabled=1
+
+[repo2]
+name=Repository 2
+enabled=0
+"#;
+        let repos = RepoConfig::parse(content).unwrap();
+        assert_eq!(repos.len(), 2);
+        assert_eq!(repos[0].id, "repo1");
+        assert_eq!(repos[1].id, "repo2");
+        assert!(repos[0].enabled);
+        assert!(!repos[1].enabled);
     }
 }
