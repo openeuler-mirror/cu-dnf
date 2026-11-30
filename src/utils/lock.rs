@@ -1,0 +1,103 @@
+//! 事务锁
+//!
+//! `dnf`（实际为 `librpm` / `dnf` 的 `_RPMDB_LOCK`）在执行事务期间会独占 rpmdb，
+//! 防止两个包管理进程并发修改系统状态。cu-dnf 通过 `TransactionExecutor` 调用
+//! 外部 `rpm` 命令，`rpm` 自身只会短暂加锁，无法覆盖整个“下载 + 逐包执行”窗口，
+//! 因此需要一层进程级的独占锁。
+//!
+//! 锁的实现要点：
+//! - **原子创建**：使用 `create_new` 创建锁文件，已存在即视为加锁失败，
+//!   避免“检查后创建”的竞态；
+//! - **内容可诊断**：锁文件写入 `pid` / 程序名 / 时间戳，便于用户排查是谁占着锁；
+//! - **陈旧锁自动回收**：记录 PID，若持有者进程已不存在（`kill(pid, 0)` 返回
+//!   `ESRCH`，或 `/proc/<pid>` 已消失），则认为是异常退出遗留的陈旧锁，自动清理后重试；
+//! - **RAII 释放**：`TransactionLock` 析构时删除锁文件，异常路径由 `std::process::abort`
+//!   之外的正常 unwind 或进程退出后的陈旧锁回收兜底。
+
+use crate::error::{CuDnfError, Result};
+use std::fs::{self, OpenOptions};
+use std::io::{ErrorKind, Write};
+use std::path::{Path, PathBuf};
+
+/// 默认锁文件路径（与 dnf 的 `/var/run/dnf.pid` 语义一致）
+pub const DEFAULT_LOCK_PATH: &str = "/var/run/cu-dnf.lock";
+
+/// 事务锁
+#[derive(Debug)]
+pub struct TransactionLock {
+    /// 锁文件路径
+    path: PathBuf,
+    /// 当前进程 PID
+    pid: u32,
+}
+
+impl TransactionLock {
+    /// 获取事务锁
+    ///
+    /// - `path` 为 `None` 时使用 [`DEFAULT_LOCK_PATH`]（`--installroot` 生效
+    ///   时自动放到根目录下，见 P6）；
+    /// - 目录不存在时会尝试创建父目录；
+    /// - 若锁被其它存活进程持有，返回 [`CuDnfError::LockError`]；
+    /// - 陈旧锁（持有者已退出）会被自动清理后重新尝试获取。
+    pub fn acquire(path: Option<&Path>) -> Result<Self> {
+        todo!()
+    }
+
+    /// 尝试创建锁文件（原子操作）
+    fn try_create(path: &Path, pid: u32) -> Result<Self> {
+        todo!()
+    }
+
+    /// 从锁文件中解析持有者 PID
+    pub fn read_owner_pid(path: &Path) -> Option<u32> {
+        todo!()
+    }
+
+    /// 锁文件路径
+    pub fn path(&self) -> &Path {
+        todo!()
+    }
+
+    /// 当前持有者 PID
+    pub fn pid(&self) -> u32 {
+        todo!()
+    }
+
+    /// 是否仍然持有锁（外部误删锁文件时为 `false`）
+    pub fn is_held(&self) -> bool {
+        todo!()
+    }
+
+    /// 主动释放锁
+    pub fn release(mut self) {
+        todo!()
+    }
+
+    /// 删除锁文件
+    fn remove_file(&mut self) {
+        todo!()
+    }
+}
+
+impl Drop for TransactionLock {
+    fn drop(&mut self) {
+        todo!()
+    }
+}
+
+/// 解析锁文件中的 `pid=` 字段
+pub fn parse_owner_pid(content: &str) -> Option<u32> {
+    todo!()
+}
+
+/// 判断进程是否存活
+///
+/// 优先查看 `/proc/<pid>`（Linux），失败时退回 `kill(pid, 0)`。
+/// 只有明确的 `ESRCH`（进程不存在）才判定为已退出：`EPERM` 表示进程存在
+/// 但属于其它用户，而 `EINVAL`（PID 超出内核上限）说明锁文件内容被破坏，
+/// 两者都按“存活”处理，避免误删他人的锁。
+pub fn is_process_alive(pid: u32) -> bool {
+    todo!()
+}
+
+
