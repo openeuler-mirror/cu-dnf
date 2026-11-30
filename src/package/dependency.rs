@@ -79,7 +79,17 @@ impl DepFlags {
     /// RPM sense 标志: RPMSENSE_LESS=0x02, RPMSENSE_GREATER=0x04, RPMSENSE_EQUAL=0x08
     /// cu-dnf DepFlags: LESS=1, GREATER=2, EQUAL=4
     pub fn from_rpm_sense(sense: u32) -> Self {
-        todo!()
+        let mut flags = DepFlags::default();
+        if sense & 0x02 != 0 {
+            flags.0 |= Self::LESS.0;
+        }
+        if sense & 0x04 != 0 {
+            flags.0 |= Self::GREATER.0;
+        }
+        if sense & 0x08 != 0 {
+            flags.0 |= Self::EQUAL.0;
+        }
+        flags
     }
 }
 
