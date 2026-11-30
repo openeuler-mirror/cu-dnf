@@ -42,7 +42,24 @@ impl DepFlags {
     /// Create DepFlags from string representation
     /// Examples: "LT", "GT", "EQ", "LE", "GE"
     pub fn parse(s: &str) -> Self {
-        todo!()
+        let mut flags = DepFlags::default();
+        for part in s.split(',') {
+            match part.trim() {
+                "LT" | "lt" => flags.0 |= Self::LESS.0,
+                "GT" | "gt" => flags.0 |= Self::GREATER.0,
+                "EQ" | "eq" => flags.0 |= Self::EQUAL.0,
+                "LE" | "le" => {
+                    flags.0 |= Self::LESS.0;
+                    flags.0 |= Self::EQUAL.0;
+                }
+                "GE" | "ge" => {
+                    flags.0 |= Self::GREATER.0;
+                    flags.0 |= Self::EQUAL.0;
+                }
+                _ => {}
+            }
+        }
+        flags
     }
 
     /// Check if LESS flag is set
