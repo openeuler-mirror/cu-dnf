@@ -673,7 +673,19 @@ mod tests {
     /// 非法的 `--setvar` 参数（缺 `=` 或 key 为空）按 dnf 报错
     #[test]
     fn test_apply_setvar_rejects_invalid() {
-        todo!()
+        let mut vars = Vars::new();
+
+        assert!(apply_setvar(&mut vars, &["myver=9".to_string()]).is_ok());
+        assert_eq!(vars.get("myver"), Some(&"9".to_string()));
+
+        let err = apply_setvar(&mut vars, &["noequal".to_string()]).unwrap_err();
+        assert!(err.to_string().contains("Invalid setvar argument"));
+
+        let err = apply_setvar(&mut vars, &["=9".to_string()]).unwrap_err();
+        assert!(err.to_string().contains("Invalid setvar argument"));
+
+        // 失败的条目不影响之前已成功的设置
+        assert_eq!(vars.get("myver"), Some(&"9".to_string()));
     }
 
     /// `--setopt`（T-23/P2）：`main.` 前缀覆盖主配置，不带前缀也视为主配置
