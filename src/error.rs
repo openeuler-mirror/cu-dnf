@@ -155,7 +155,9 @@ mod tests {
 
     #[test]
     fn test_error_debug() {
-        todo!()
+        let err = CuDnfError::PackageNotFound("test".to_string());
+        let debug_str = format!("{:?}", err);
+        assert!(debug_str.contains("PackageNotFound"));
     }
 
     #[test]
