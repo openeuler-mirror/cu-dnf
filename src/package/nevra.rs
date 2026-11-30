@@ -1,0 +1,132 @@
+//! NEVRA (Name, Epoch, Version, Release, Architecture) parsing and comparison
+
+use serde::{Deserialize, Serialize};
+use std::cmp::Ordering;
+
+/// Comparison flag for version comparison
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum CompareFlag {
+    /// Less than
+    Less,
+    /// Greater than
+    Greater,
+    /// Equal to
+    Equal,
+    /// Less than or equal
+    LessOrEqual,
+    /// Greater than or equal
+    GreaterOrEqual,
+}
+
+/// NEVRA identifier for RPM packages
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Hash, Default)]
+pub struct Nevra {
+    /// Package name
+    pub name: String,
+    /// Epoch number
+    pub epoch: u32,
+    /// Version string
+    pub version: String,
+    /// Release string
+    pub release: String,
+    /// Architecture
+    pub arch: String,
+}
+
+impl Nevra {
+    /// Create a new Nevra instance
+    pub fn new(name: String, epoch: u32, version: String, release: String, arch: String) -> Self {
+        todo!()
+    }
+
+    /// Parse from RPM filename
+    /// Format: name-version-release.arch.rpm
+    /// Example: vim-9.0-1.oe2403.x86_64.rpm
+    pub fn from_filename(filename: &str) -> Option<Self> {
+        todo!()
+    }
+
+    /// Parse from full NVRA string
+    /// Format: name-epoch:version-release.arch or name-version-release.arch
+    pub fn from_string(s: &str) -> Option<Self> {
+        todo!()
+    }
+
+    /// Compare versions (RPM version comparison: EVR = Epoch:Version-Release)
+    /// Uses the RPM version comparison algorithm to correctly handle
+    /// numeric segments (e.g., "123" > "3") rather than lexicographic.
+    pub fn compare(&self, other: &Nevra) -> Ordering {
+        todo!()
+    }
+
+    /// Check if this NEVRA satisfies the version requirement
+    pub fn satisfies(&self, other: &Nevra, flag: CompareFlag) -> bool {
+        todo!()
+    }
+
+    /// Format for display
+    pub fn to_full_string(&self) -> String {
+        todo!()
+    }
+
+    /// Get only the name without version info
+    pub fn name_only(&self) -> &str {
+        todo!()
+    }
+
+    /// Get the package file name (without .rpm extension)
+    pub fn to_filename(&self) -> String {
+        todo!()
+    }
+
+    /// 判断本包的 `version[-release]` 是否等于命令行给出的目标版本
+    ///
+    /// 用于 `dnf downgrade pkg-1.0`（只给 version，release 任意）与
+    /// `dnf downgrade pkg-1.0-1.el8`（version-release 都给定）两种写法。
+    pub fn matches_evr(&self, target: &str) -> bool {
+        todo!()
+    }
+}
+
+impl std::fmt::Display for Nevra {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        todo!()
+    }
+}
+
+/// RPM version string comparison (from librpm's rpmvercmp algorithm)
+///
+/// Handles:
+///   - Numeric segments: "123" > "3" (not lexicographic)
+///   - Alpha segments: "abc" < "abd" (lexicographic)
+///   - Mixed: "1a" < "1a2" (extra segments win)
+///   - Tilde: "1.0~rc1" < "1.0" (~ sorts before nothing)
+///   - Caret: "1.0^" > "1.0" (^ sorts after nothing)
+fn rpm_vercmp(a: &str, b: &str) -> Ordering {
+    todo!()
+}
+
+/// An RPM version segment: either Digit, Alpha, Tilde, or Caret
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum RpmSeg {
+    Digits(String),
+    Alpha(String),
+    Tilde,
+    Caret,
+}
+
+/// Split a version string into RPM-comparable segments
+fn rpm_segments(s: &str) -> Vec<RpmSeg> {
+    todo!()
+}
+
+fn flush_segment(current: &mut String, is_digit: &mut Option<bool>, segs: &mut Vec<RpmSeg>) {
+    todo!()
+}
+
+/// Compare two RPM version segments
+fn compare_rpm_seg(a: &RpmSeg, b: &RpmSeg) -> Ordering {
+    todo!()
+}
+
+
