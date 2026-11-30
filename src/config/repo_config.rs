@@ -105,7 +105,26 @@ impl RepoConfig {
 
 impl Default for RepoConfig {
     fn default() -> Self {
-        todo!()
+        Self {
+            id: String::new(),
+            name: String::new(),
+            baseurl: vec![],
+            metalink: None,
+            mirrorlist: None,
+            enabled: true,
+            gpgcheck: false,
+            gpgkey: vec![],
+            priority: 99,
+            cost: 1000,
+            skip_if_unavailable: false,
+            sslcacert: None,
+            sslclientcert: None,
+            sslclientkey: None,
+            sslverify: true,
+            includepkgs: vec![],
+            excludepkgs: vec![],
+            source_file: None,
+        }
     }
 }
 
