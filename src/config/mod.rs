@@ -601,7 +601,23 @@ mod tests {
     /// `--setvar`（T-23/P1）：会话级变量被注入并参与替换
     #[test]
     fn test_setvar_sets_session_variables() {
-        todo!()
+        use clap::Parser;
+
+        let cli = Cli::parse_from([
+            "cu-dnf",
+            "--setvar",
+            "myver=9",
+            "--setvar",
+            "mirror=http://m/$myver",
+            "list",
+        ]);
+        let config = Config::load(&cli).unwrap();
+
+        assert_eq!(config.vars.get("myver"), Some(&"9".to_string()));
+        assert_eq!(
+            config.vars.get("mirror"),
+            Some(&"http://m/$myver".to_string())
+        );
     }
 
     /// `--releasever` 在 `--setvar` 之后应用，显式参数优先级更高
