@@ -372,7 +372,7 @@ impl Config {
 
     /// 根据 ID 获取仓库
     pub fn get_repo(&self, id: &str) -> Option<&RepoConfig> {
-        todo!()
+        self.repos.iter().find(|r| r.id == id)
     }
 
     /// 按 ID 或通配符匹配仓库（对应 dnf `RepoDict.get_matching()`）
