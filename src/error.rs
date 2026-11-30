@@ -149,7 +149,8 @@ mod tests {
 
     #[test]
     fn test_lock_error() {
-        todo!()
+        let err = CuDnfError::LockError("Cannot acquire lock".to_string());
+        assert_eq!(err.to_string(), "Lock error: Cannot acquire lock");
     }
 
     #[test]
