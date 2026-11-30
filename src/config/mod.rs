@@ -623,7 +623,19 @@ mod tests {
     /// `--releasever` 在 `--setvar` 之后应用，显式参数优先级更高
     #[test]
     fn test_setvar_releasever_cli_wins() {
-        todo!()
+        use clap::Parser;
+
+        let cli = Cli::parse_from([
+            "cu-dnf",
+            "--setvar",
+            "releasever=1",
+            "--releasever",
+            "2",
+            "list",
+        ]);
+        let config = Config::load(&cli).unwrap();
+
+        assert_eq!(config.vars.get("releasever"), Some(&"2".to_string()));
     }
 
     /// `--setvar` 的变量替换进仓库 URL（对应 dnf 的 substitutions）
