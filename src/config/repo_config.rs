@@ -172,7 +172,11 @@ impl Default for RepoConfig {
 
 /// 解析布尔值
 fn parse_bool(s: &str) -> anyhow::Result<bool> {
-    todo!()
+    match s.to_lowercase().as_str() {
+        "true" | "yes" | "1" | "on" => Ok(true),
+        "false" | "no" | "0" | "off" => Ok(false),
+        _ => anyhow::bail!("Invalid boolean value: {}", s),
+    }
 }
 
 fn parse_list(s: &str) -> Vec<String> {
