@@ -1,9 +1,10 @@
 //! Package module - handles RPM package processing, NEVRA parsing, and dependency management
 
+mod checksum;
 mod dependency;
 mod nevra;
 
-
+pub use checksum::{file_checksum, verify_file_checksum, ChecksumType};
 pub use dependency::{DepFlags, DepType, Dependency};
 
 
