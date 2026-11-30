@@ -79,7 +79,7 @@ impl DepFlags {
 
     /// Check if ANY flag is set (no version requirement)
     pub fn is_any(&self) -> bool {
-        todo!()
+        self.0 & Self::ANY.0 != 0 || self.0 == 0
     }
 
     /// Check if this is a simple version requirement (EQ with specific version)
