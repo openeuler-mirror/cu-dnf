@@ -84,7 +84,7 @@ impl DepFlags {
 
     /// Check if this is a simple version requirement (EQ with specific version)
     pub fn is_version_locked(&self) -> bool {
-        todo!()
+        self.is_equal() && !self.is_less() && !self.is_greater()
     }
 
     /// 从原始位值构造 DepFlags
