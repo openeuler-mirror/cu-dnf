@@ -157,7 +157,7 @@ impl TransactionLock {
 
     /// 当前持有者 PID
     pub fn pid(&self) -> u32 {
-        todo!()
+        self.pid
     }
 
     /// 是否仍然持有锁（外部误删锁文件时为 `false`）
