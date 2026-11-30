@@ -72,7 +72,7 @@ impl ChecksumType {
 
 impl std::fmt::Display for ChecksumType {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        todo!()
+        f.write_str(self.name())
     }
 }
 
