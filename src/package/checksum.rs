@@ -78,7 +78,62 @@ pub fn detect_type(expected: &str) -> Option<ChecksumType> {
 
 /// 计算文件的校验和（十六进制小写）
 pub fn file_checksum(path: &Path, kind: ChecksumType) -> Result<String> {
-    todo!()
+    let mut file = File::open(path).map_err(|e| {
+        CuDnfError::PackageError(format!(
+            "Cannot open {} to compute {} checksum: {}",
+            path.display(),
+            kind,
+            e
+        ))
+    })?;
+
+    let mut buf = [0u8; 64 * 1024];
+    match kind {
+        ChecksumType::Md5 => {
+            let mut hasher = md5::Md5::new();
+            loop {
+                let n = file.read(&mut buf)?;
+                if n == 0 {
+                    break;
+                }
+                hasher.update(&buf[..n]);
+            }
+            Ok(hex(&hasher.finalize()))
+        }
+        ChecksumType::Sha1 => {
+            let mut hasher = sha1::Sha1::new();
+            loop {
+                let n = file.read(&mut buf)?;
+                if n == 0 {
+                    break;
+                }
+                hasher.update(&buf[..n]);
+            }
+            Ok(hex(&hasher.finalize()))
+        }
+        ChecksumType::Sha256 => {
+            let mut hasher = sha2::Sha256::new();
+            loop {
+                let n = file.read(&mut buf)?;
+                if n == 0 {
+                    break;
+                }
+                hasher.update(&buf[..n]);
+            }
+            Ok(hex(&hasher.finalize()))
+        }
+        ChecksumType::Sha512 => {
+            let mut hasher = sha2::Sha512::new();
+            loop {
+                let n = file.read(&mut buf)?;
+                if n == 0 {
+                    break;
+                }
+                hasher.update(&buf[..n]);
+            }
+            Ok(hex(&hasher.finalize()))
+        }
+    }
 }
 
 /// 校验文件与期望的校验和是否一致
