@@ -10,7 +10,12 @@ use std::path::Path;
 
 /// 把 `key=value` 写回 `path` 的 `[repo_id]` 段
 pub fn set_repo_option(path: &Path, repo_id: &str, key: &str, value: &str) -> Result<()> {
-    todo!()
+    let content = std::fs::read_to_string(path)?;
+    let updated = update_option(&content, repo_id, key, value)
+        .ok_or_else(|| anyhow!("No repository section [{}] in {}", repo_id, path.display()))?;
+
+    std::fs::write(path, updated)?;
+    Ok(())
 }
 
 /// 写回 `enabled`（`1` / `0`）
