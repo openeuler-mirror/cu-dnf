@@ -395,12 +395,45 @@ mod tests {
 
     #[test]
     fn test_satisfies() {
-        todo!()
+        let v1 = Nevra::new(
+            "pkg".to_string(),
+            0,
+            "2.0".to_string(),
+            "1.el8".to_string(),
+            "x86_64".to_string(),
+        );
+        let v2 = Nevra::new(
+            "pkg".to_string(),
+            0,
+            "1.0".to_string(),
+            "1.el8".to_string(),
+            "x86_64".to_string(),
+        );
+
+        assert!(v1.satisfies(&v2, CompareFlag::Greater));
+        assert!(!v1.satisfies(&v2, CompareFlag::Less));
+        assert!(v1.satisfies(&v2, CompareFlag::GreaterOrEqual));
     }
 
     #[test]
     fn test_to_string() {
-        todo!()
+        let nevra = Nevra::new(
+            "vim".to_string(),
+            0,
+            "9.0".to_string(),
+            "1.oe2403".to_string(),
+            "x86_64".to_string(),
+        );
+        assert_eq!(nevra.to_string(), "vim-9.0-1.oe2403.x86_64");
+
+        let nevra_with_epoch = Nevra::new(
+            "vim".to_string(),
+            1,
+            "9.0".to_string(),
+            "1.oe2403".to_string(),
+            "x86_64".to_string(),
+        );
+        assert_eq!(nevra_with_epoch.to_string(), "vim-1:9.0-1.oe2403.x86_64");
     }
 
     #[test]
