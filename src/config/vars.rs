@@ -21,7 +21,19 @@ impl Vars {
     /// `--installroot` 时 `$releasever` 等变量要从根目录下的 `os-release`、
     /// `<root>/etc/dnf/vars` 读取，否则会把宿主系统的发行版版本套到别的根上。
     pub fn with_root(root: Option<&Path>) -> Self {
-        todo!()
+        let mut vars = Self {
+            variables: HashMap::new(),
+        };
+
+        // 设置默认值
+        vars.set("arch", get_arch());
+        vars.set("basearch", get_basearch());
+        vars.set("releasever", get_releasever(root));
+
+        // 加载系统变量文件
+        vars.load_system_vars(root);
+
+        vars
     }
 
     /// 设置变量
