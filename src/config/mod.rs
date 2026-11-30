@@ -186,7 +186,132 @@ pub fn package_is_excluded(
 impl Config {
     /// 加载配置
     pub fn load(cli: &Cli) -> Result<Self> {
-        todo!()
+        // `--installroot`（P6）：先按命令行给出的根目录定位配置文件，
+        // dnf 也是先拿到 installroot 再去读 `<root>/etc/dnf/dnf.conf`
+        crate::rpm::set_installroot(cli.installroot.as_deref().map(Path::new));
+
+        // 确定配置文件路径
+        let config_file = cli
+            .config
+            .as_ref()
+            .map(PathBuf::from)
+            .unwrap_or_else(|| inside_installroot_or_host("/etc/dnf/dnf.conf"));
+
+        // 加载主配置
+        let mut main = if config_file.exists() {
+            MainConfig::from_file(&config_file)?
+        } else {
+            MainConfig::default()
+        };
+
+        // installroot 命令行优先，其次配置文件里的 `installroot`（与 dnf 的
+        // 选项优先级一致）；确定后设置全局，rpm 调用会带上 `--root`
+        let installroot = cli
+            .installroot
+            .as_ref()
+            .map(PathBuf::from)
+            .or_else(|| main.installroot.clone());
+        crate::rpm::set_installroot(installroot.as_deref());
+        main.installroot = installroot.clone();
+
+        // 缓存目录与日志同样在根目录下（dnf：`os.path.join(installroot, cachedir)`）
+        if installroot.is_some() {
+            main.cachedir = crate::rpm::under_root(&main.cachedir);
+            main.logfile = crate::rpm::under_root(&main.logfile);
+        }
+
+        // 确定仓库配置目录（installroot 生效时优先 `<root>/etc/yum.repos.d`）
+        let repos_dir = if cli.config.is_some() {
+            config_file
+                .parent()
+                .and_then(|p| p.parent()) // /etc/dnf -> /etc
+                .map(|p| p.join("yum.repos.d"))
+                .unwrap_or_else(|| inside_installroot_or_host(DEFAULT_REPOS_DIR))
+        } else {
+            inside_installroot_or_host(DEFAULT_REPOS_DIR)
+        };
+
+        // 加载变量系统（`os-release` 与 `/etc/dnf/vars` 也读 installroot 下的）
+        let mut vars = Vars::with_root(installroot.as_deref());
+
+        // `--setvar=KEY=VALUE`（T-23/P1）：会话级变量，在仓库 URL 做变量替换
+        // 之前生效；`--releasever` 在其后应用，保持更高的优先级
+        apply_setvar(&mut vars, &cli.setvar)?;
+
+        // CLI 参数覆盖变量
+        if let Some(ref releasever) = cli.releasever {
+            vars.set("releasever", releasever.clone());
+        }
+
+        // `--best` / `--nobest` 覆盖配置里的 `best`（命令行上后出现的那个生效）
+        main.best = best_from_cli(cli, main.best);
+
+        // 加载仓库配置（按文件名排序，保证重复 ID 时后加载者稳定覆盖前者，与 dnf 一致）
+        let mut repos = Vec::new();
+        if repos_dir.exists() {
+            let mut paths: Vec<PathBuf> = Vec::new();
+            for entry in std::fs::read_dir(&repos_dir)? {
+                let path = entry?.path();
+                if path.extension().map(|e| e == "repo").unwrap_or(false) {
+                    paths.push(path);
+                }
+            }
+            paths.sort();
+
+            for path in paths {
+                if let Ok(repo_list) = RepoConfig::from_file(&path) {
+                    for mut repo in repo_list {
+                        // 记住来源文件，`repolist --enable/--disable` 要写回它
+                        repo.source_file = Some(path.clone());
+                        repos.push(repo);
+                    }
+                }
+            }
+        }
+
+        // 应用变量替换
+        for repo in &mut repos {
+            repo.name = vars.substitute(&repo.name);
+            repo.baseurl = repo
+                .baseurl
+                .iter()
+                .map(|url| vars.substitute(url))
+                .collect();
+            repo.gpgkey = repo.gpgkey.iter().map(|url| vars.substitute(url)).collect();
+            if let Some(ref metalink) = repo.metalink {
+                repo.metalink = Some(vars.substitute(metalink));
+            }
+            if let Some(ref mirrorlist) = repo.mirrorlist {
+                repo.mirrorlist = Some(vars.substitute(mirrorlist));
+            }
+        }
+
+        // `--setopt=[REPO.]KEY=VALUE`（T-23/P2）：在变量替换之后应用，
+        // 因此 setopt 给出的值按原样生效、不会再被 `$KEY` 改写
+        apply_setopt(&mut main, &mut repos, &cli.setopt)?;
+
+        // `--repo` / `--enablerepo` / `--disablerepo`：按 dnf `repos_ed` 的顺序
+        // 先禁用后启用，没匹配上任何仓库的 ID 记下来，等命令执行时告警
+        let unmatched_repos = apply_repo_edits(&mut repos, &repo_edits(cli));
+
+        Ok(Self {
+            main,
+            repos,
+            vars,
+            config_file,
+            repos_dir,
+            refresh: cli.refresh,
+            installroot,
+            unmatched_repos,
+            // `--disableexcludes=main,Base` 支持一项里写多个值（逗号分隔）
+            disable_excludes: cli
+                .disableexcludes
+                .iter()
+                .flat_map(|v| v.split(','))
+                .map(|v| v.trim().to_string())
+                .filter(|v| !v.is_empty())
+                .collect(),
+        })
     }
 
     /// 获取启用的仓库
