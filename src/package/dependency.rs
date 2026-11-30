@@ -127,7 +127,85 @@ impl Dependency {
     /// Format: name or name <flags> version
     /// Example: "bash", "vim >= 8.0", "glibc(LT 2.17)"
     pub fn from_string(s: &str) -> Option<Self> {
-        todo!()
+        let s = s.trim();
+        if s.is_empty() {
+            return None;
+        }
+
+        // Check for pre-requires flag
+        let (s, pre) = if s.starts_with("pre(") && s.ends_with(')') {
+            (&s[4..s.len() - 1], true)
+        } else {
+            (s, false)
+        };
+
+        // Split name and version
+        let parts: Vec<&str> = s.split_whitespace().collect();
+        if parts.is_empty() {
+            return None;
+        }
+
+        let name = parts[0].to_string();
+        if parts.len() == 1 {
+            return Some(Dependency {
+                name,
+                flags: DepFlags::ANY,
+                epoch: None,
+                version: None,
+                release: None,
+                pre,
+            });
+        }
+
+        // Parse flags and version
+        let mut flags = DepFlags::default();
+        let mut epoch: Option<u32> = None;
+        let mut version: Option<String> = None;
+        let mut release: Option<String> = None;
+
+        let mut i = 1;
+        while i < parts.len() {
+            match parts[i] {
+                "LT" | "lt" => flags.0 |= DepFlags::LESS.0,
+                "GT" | "gt" => flags.0 |= DepFlags::GREATER.0,
+                "EQ" | "eq" => flags.0 |= DepFlags::EQUAL.0,
+                "LE" | "le" => flags.0 |= DepFlags::LESS.0 | DepFlags::EQUAL.0,
+                "GE" | "ge" => flags.0 |= DepFlags::GREATER.0 | DepFlags::EQUAL.0,
+                _ => {
+                    // Check if contains epoch
+                    if let Some(colon_pos) = parts[i].find(':') {
+                        if let Ok(e) = parts[i][..colon_pos].parse::<u32>() {
+                            epoch = Some(e);
+                            version = Some(parts[i][colon_pos + 1..].to_string());
+                        }
+                    } else {
+                        version = Some(parts[i].to_string());
+                    }
+                    if i + 1 < parts.len() {
+                        // Check if next part looks like release
+                        if !parts[i + 1].starts_with("LT")
+                            && !parts[i + 1].starts_with("GT")
+                            && !parts[i + 1].starts_with("EQ")
+                            && !parts[i + 1].starts_with("LE")
+                            && !parts[i + 1].starts_with("GE")
+                        {
+                            release = Some(parts[i + 1].to_string());
+                            i += 1;
+                        }
+                    }
+                }
+            }
+            i += 1;
+        }
+
+        Some(Dependency {
+            name,
+            flags,
+            epoch,
+            version,
+            release,
+            pre,
+        })
     }
 
     /// Check if this dependency is satisfied by the given capability and NEVRA
