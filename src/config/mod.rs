@@ -980,7 +980,17 @@ mod tests {
 
     #[test]
     fn test_set_repo_enabled_writes_back_and_reports_file() {
-        todo!()
+        let tmp = tempfile::TempDir::new().unwrap();
+        let path = tmp.path().join("test.repo");
+        std::fs::write(&path, "[base]\nname=Base\nenabled=1\n").unwrap();
+        let config = config_with(vec![repo("base", true, &path)]);
+
+        let touched = config.set_repo_enabled("base", false).unwrap();
+        assert_eq!(touched, vec![path.clone()]);
+        assert_eq!(
+            std::fs::read_to_string(&path).unwrap(),
+            "[base]\nname=Base\nenabled=0\n"
+        );
     }
 
     #[test]
