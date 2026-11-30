@@ -143,7 +143,30 @@ fn split_repo_ids(values: &[String]) -> impl Iterator<Item = String> + '_ {
 /// 返回顺序与 `edits` 一致，调用方据此复现 dnf 的输出顺序：
 /// 禁用的没匹配上是 `No repository match`，启用的没匹配上是 `Unknown repo`。
 pub fn apply_repo_edits(repos: &mut [RepoConfig], edits: &[RepoEdit]) -> Vec<UnmatchedRepo> {
-    todo!()
+    let mut unmatched: Vec<UnmatchedRepo> = Vec::new();
+
+    for edit in edits {
+        let mut matched = false;
+        for repo in repos.iter_mut() {
+            if repo_id_matches(&repo.id, &edit.pattern) {
+                repo.enabled = edit.enable;
+                matched = true;
+            }
+        }
+
+        // dnf 里 `--repo` 展开出的 `*` 只用来清空，没有仓库时不必报警
+        if !matched
+            && edit.pattern != "*"
+            && !unmatched.iter().any(|u| u.pattern == edit.pattern)
+        {
+            unmatched.push(UnmatchedRepo {
+                pattern: edit.pattern.clone(),
+                enable: edit.enable,
+            });
+        }
+    }
+
+    unmatched
 }
 
 /// `--best` / `--nobest` 覆盖配置里的 `best`（T-22）
