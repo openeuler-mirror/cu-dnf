@@ -102,7 +102,37 @@ pub fn parse_owner_pid(content: &str) -> Option<u32> {
 /// 但属于其它用户，而 `EINVAL`（PID 超出内核上限）说明锁文件内容被破坏，
 /// 两者都按“存活”处理，避免误删他人的锁。
 pub fn is_process_alive(pid: u32) -> bool {
-    todo!()
+    if pid == 0 {
+        return false;
+    }
+
+    #[cfg(target_os = "linux")]
+    {
+        if Path::new(&format!("/proc/{}", pid)).exists() {
+            return true;
+        }
+        // /proc 未挂载时退回 kill 探测
+    }
+
+    #[cfg(unix)]
+    {
+        // SAFETY: kill 只读取信号，无内存安全风险
+        let result = unsafe { libc::kill(pid as libc::pid_t, 0) };
+        if result == 0 {
+            return true;
+        }
+        match std::io::Error::last_os_error().raw_os_error() {
+            Some(libc::EPERM) => true,
+            Some(libc::ESRCH) => false,
+            // EINVAL / 其它错误：无法确认进程状态，保守认为仍存活
+            _ => true,
+        }
+    }
+
+    #[cfg(not(unix))]
+    {
+        true
+    }
 }
 
 
