@@ -48,7 +48,14 @@ impl Vars {
 
     /// 替换字符串中的变量
     pub fn substitute(&self, input: &str) -> String {
-        todo!()
+        let mut result = input.to_string();
+
+        for (key, value) in &self.variables {
+            let placeholder = format!("${}", key);
+            result = result.replace(&placeholder, value);
+        }
+
+        result
     }
 
     /// 加载系统变量文件
