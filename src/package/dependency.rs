@@ -227,7 +227,40 @@ impl Dependency {
 
     /// Check if this dependency is satisfied by the given capability and NEVRA
     pub fn satisfies(&self, provide: &str, nevra: Option<&Nevra>) -> bool {
-        todo!()
+        // Name must match
+        if self.name != provide {
+            return false;
+        }
+
+        // If no version requirement, any version satisfies
+        if self.flags.is_any() {
+            return true;
+        }
+
+        // Need NEVRA info for further checks
+        let Some(nevra) = nevra else {
+            return self.flags.is_any();
+        };
+
+        // Build comparison NEVRA
+        let compare_nevra = Nevra {
+            name: provide.to_string(),
+            epoch: self.epoch.unwrap_or(0),
+            version: self.version.clone().unwrap_or_default(),
+            release: self.release.clone().unwrap_or_default(),
+            arch: nevra.arch.clone(),
+        };
+
+        // Check based on flags
+        if self.flags.is_less() {
+            nevra.compare(&compare_nevra) == Ordering::Less
+        } else if self.flags.is_greater() {
+            nevra.compare(&compare_nevra) == Ordering::Greater
+        } else if self.flags.is_equal() {
+            nevra.compare(&compare_nevra) == Ordering::Equal
+        } else {
+            true
+        }
     }
 
     /// Format dependency for display
