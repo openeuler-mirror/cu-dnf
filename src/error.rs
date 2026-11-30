@@ -128,7 +128,8 @@ mod tests {
 
     #[test]
     fn test_transaction_error() {
-        todo!()
+        let err = CuDnfError::TransactionError("Transaction failed".to_string());
+        assert_eq!(err.to_string(), "Transaction error: Transaction failed");
     }
 
     #[test]
