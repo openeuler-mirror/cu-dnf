@@ -179,7 +179,10 @@ enabled=0
 
     #[test]
     fn test_update_option_keeps_crlf() {
-        todo!()
+        let content = "[base]\r\nname=Base\r\nenabled=1\r\n";
+        let updated = update_option(content, "base", "enabled", "0").unwrap();
+
+        assert_eq!(updated, "[base]\r\nname=Base\r\nenabled=0\r\n");
     }
 
     #[test]
