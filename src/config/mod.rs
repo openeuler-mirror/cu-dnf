@@ -1011,7 +1011,13 @@ mod tests {
 
     #[test]
     fn test_set_repo_enabled_reports_unknown_repo() {
-        todo!()
+        let tmp = tempfile::TempDir::new().unwrap();
+        let config = config_with(vec![repo("base", true, &tmp.path().join("a.repo"))]);
+
+        let err = config.set_repo_enabled("nosuch", true).unwrap_err();
+        assert!(err
+            .to_string()
+            .contains("No matching repo to modify: nosuch"));
     }
 
     // === T-21：`--repo` / `--enablerepo` / `--disablerepo` ===
