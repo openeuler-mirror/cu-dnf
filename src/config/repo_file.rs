@@ -25,7 +25,36 @@ pub fn set_repo_enabled(path: &Path, repo_id: &str, enabled: bool) -> Result<()>
 
 /// 纯函数版改写：段内已有该配置项则替换，否则追加到该段末尾；找不到段返回 `None`
 fn update_option(content: &str, repo_id: &str, key: &str, value: &str) -> Option<String> {
-    todo!()
+    let newline = if content.contains("\r\n") {
+        "\r\n"
+    } else {
+        "\n"
+    };
+    let mut lines: Vec<String> = content.lines().map(|l| l.to_string()).collect();
+
+    let (start, end) = find_section(&lines, repo_id)?;
+
+    for i in start + 1..end {
+        let line = &lines[i];
+        let trimmed = line.trim_start();
+        // 注释掉的配置项不算生效配置，跳过
+        if trimmed.starts_with('#') || trimmed.starts_with(';') {
+            continue;
+        }
+        if let Some(eq) = line.find('=') {
+            if line[..eq].trim().eq_ignore_ascii_case(key) {
+                let indent = &line[..line.len() - trimmed.len()];
+                lines[i] = format!("{}{}={}", indent, key, value);
+                return Some(join(&lines, newline, content));
+            }
+        }
+    }
+
+    // 段内没有该配置项：追加到该段末尾（紧跟在下一段之前 / 文件末尾），
+    // 段尾的空行保持在前，与 libdnf 的 ConfigParser 输出一致
+    lines.insert(end, format!("{}={}", key, value));
+
+    Some(join(&lines, newline, content))
 }
 
 /// 找到 `[repo_id]` 段的行范围（含段标题行，不含下一段）
