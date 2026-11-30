@@ -218,4 +218,33 @@ fn parse_list(s: &str) -> Vec<String> {
         .collect()
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
 
+    #[test]
+    fn test_parse_repo_config() {
+        let content = r#"
+[baseos]
+name=BaseOS
+baseurl=http://mirror.openeuler.org/openEuler-22.03-LTS/BaseOS/$basearch/
+enabled=1
+gpgcheck=1
+gpgkey=http://mirror.openeuler.org/openEuler-22.03-LTS/RPM-GPG-KEY-openEuler
+priority=1
+"#;
+        let repos = RepoConfig::parse(content).unwrap();
+        assert_eq!(repos.len(), 1);
+        let repo = &repos[0];
+        assert_eq!(repo.id, "baseos");
+        assert_eq!(repo.name, "BaseOS");
+        assert!(repo.enabled);
+        assert!(repo.gpgcheck);
+        assert_eq!(repo.priority, 1);
+    }
+
+    #[test]
+    fn test_parse_multiple_repos() {
+        todo!()
+    }
+}
