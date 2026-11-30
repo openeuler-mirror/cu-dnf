@@ -366,7 +366,31 @@ mod tests {
 
     #[test]
     fn test_compare() {
-        todo!()
+        let v1 = Nevra::new(
+            "pkg".to_string(),
+            0,
+            "2.0".to_string(),
+            "1.el8".to_string(),
+            "x86_64".to_string(),
+        );
+        let v2 = Nevra::new(
+            "pkg".to_string(),
+            0,
+            "1.0".to_string(),
+            "1.el8".to_string(),
+            "x86_64".to_string(),
+        );
+        let v3 = Nevra::new(
+            "pkg".to_string(),
+            1,
+            "1.0".to_string(),
+            "1.el8".to_string(),
+            "x86_64".to_string(),
+        );
+
+        assert!(v1.compare(&v2) == Ordering::Greater);
+        assert!(v2.compare(&v1) == Ordering::Less);
+        assert!(v3.compare(&v1) == Ordering::Greater);
     }
 
     #[test]
