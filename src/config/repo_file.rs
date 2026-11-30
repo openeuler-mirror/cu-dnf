@@ -118,7 +118,10 @@ mod tests {
 
     #[test]
     fn test_update_option_appends_at_section_end() {
-        todo!()
+        let content = "[base]\n\n";
+        let updated = update_option(content, "base", "enabled", "1").unwrap();
+
+        assert_eq!(updated, "[base]\n\nenabled=1\n");
     }
 
     #[test]
