@@ -1117,7 +1117,24 @@ mod tests {
 
     #[test]
     fn test_apply_repo_edits_of_repo_keeps_only_requested() {
-        todo!()
+        let tmp = tempfile::TempDir::new().unwrap();
+        let mut repos = vec![
+            repo("base", true, &tmp.path().join("a.repo")),
+            repo("extra", true, &tmp.path().join("a.repo")),
+        ];
+
+        let edits = repo_edits(&cli_with(&["extra"], &[], &[], false));
+        let unmatched = apply_repo_edits(&mut repos, &edits);
+
+        assert!(unmatched.is_empty());
+        assert_eq!(
+            repos
+                .iter()
+                .filter(|r| r.enabled)
+                .map(|r| r.id.as_str())
+                .collect::<Vec<_>>(),
+            vec!["extra"]
+        );
     }
 
     #[test]
