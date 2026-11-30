@@ -253,7 +253,52 @@ enum RpmSeg {
 
 /// Split a version string into RPM-comparable segments
 fn rpm_segments(s: &str) -> Vec<RpmSeg> {
-    todo!()
+    let mut segs: Vec<RpmSeg> = Vec::new();
+    let mut current = String::new();
+    let mut is_digit = None; // None = not started, Some(true) = digits, Some(false) = alpha
+
+    for ch in s.chars() {
+        let ch_kind = match ch {
+            '~' => {
+                // Flush current segment
+                flush_segment(&mut current, &mut is_digit, &mut segs);
+                segs.push(RpmSeg::Tilde);
+                continue;
+            }
+            '^' => {
+                flush_segment(&mut current, &mut is_digit, &mut segs);
+                segs.push(RpmSeg::Caret);
+                continue;
+            }
+            c if c.is_ascii_digit() => true,  // digit
+            c if c.is_ascii_alphabetic() => false, // alpha
+            // 其余字符（`.` `_` `-` `+` 等）是分隔符：它不属于任何段，
+            // 但会结束当前段，与 rpm 的 rpmvercmp 保持一致
+            _ => {
+                flush_segment(&mut current, &mut is_digit, &mut segs);
+                continue;
+            }
+        };
+
+        match is_digit {
+            None => {
+                is_digit = Some(ch_kind);
+                current.push(ch);
+            }
+            Some(kind) if kind == ch_kind => {
+                current.push(ch);
+            }
+            Some(_) => {
+                // Kind changed, flush and start new
+                flush_segment(&mut current, &mut is_digit, &mut segs);
+                is_digit = Some(ch_kind);
+                current.push(ch);
+            }
+        }
+    }
+
+    flush_segment(&mut current, &mut is_digit, &mut segs);
+    segs
 }
 
 fn flush_segment(current: &mut String, is_digit: &mut Option<bool>, segs: &mut Vec<RpmSeg>) {
