@@ -81,7 +81,11 @@ fn find_section(lines: &[String], repo_id: &str) -> Option<(usize, usize)> {
 
 /// 还原成文本，保留原有的换行风格与末尾换行
 fn join(lines: &[String], newline: &str, original: &str) -> String {
-    todo!()
+    let mut out = lines.join(newline);
+    if original.ends_with('\n') || original.ends_with("\r\n") {
+        out.push_str(newline);
+    }
+    out
 }
 
 
