@@ -1096,7 +1096,23 @@ mod tests {
 
     #[test]
     fn test_apply_repo_edits_marks_unmatched_enable_as_error() {
-        todo!()
+        let tmp = tempfile::TempDir::new().unwrap();
+        let mut repos = vec![repo("base", true, &tmp.path().join("a.repo"))];
+
+        // `--repo` 展开出的启用操作没匹配上时，dnf 报 `Unknown repo` 而不是告警
+        let unmatched = apply_repo_edits(
+            &mut repos,
+            &repo_edits(&cli_with(&["nosuch"], &[], &[], false)),
+        );
+
+        assert_eq!(
+            unmatched,
+            vec![UnmatchedRepo {
+                pattern: "nosuch".to_string(),
+                enable: true
+            }]
+        );
+        assert!(!repos[0].enabled);
     }
 
     #[test]
