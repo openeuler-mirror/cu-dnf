@@ -884,7 +884,22 @@ mod tests {
     /// 缺失的源仓库静默忽略、已启用的不重复计数
     #[test]
     fn test_enable_source_repos() {
-        todo!()
+        let tmp = tempfile::TempDir::new().unwrap();
+        let mut config = config_with(vec![
+            repo("Base", true, &tmp.path().join("a.repo")),
+            repo("Base-source", false, &tmp.path().join("a.repo")),
+            repo("os-rpms", true, &tmp.path().join("b.repo")),
+            repo("os-source-rpms", false, &tmp.path().join("b.repo")),
+            repo("Update", true, &tmp.path().join("a.repo")),
+        ]);
+
+        let newly = config.enable_source_repos();
+
+        assert_eq!(newly, ["Base-source", "os-source-rpms"]);
+        assert!(config.get_repo("Base-source").unwrap().enabled);
+        assert!(config.get_repo("os-source-rpms").unwrap().enabled);
+        // Update 没有对应源仓库：静默忽略
+        assert!(config.get_repo("Update-source").is_none());
     }
 
     /// 造一个只填了仓库筛选参数的 Cli
