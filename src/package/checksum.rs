@@ -40,7 +40,13 @@ impl ChecksumType {
 
     /// 按十六进制串长度推断算法
     pub fn from_hex_len(len: usize) -> Option<Self> {
-        todo!()
+        match len {
+            32 => Some(Self::Md5),
+            40 => Some(Self::Sha1),
+            64 => Some(Self::Sha256),
+            128 => Some(Self::Sha512),
+            _ => None,
+        }
     }
 
     /// 算法名（用于日志与报错）
