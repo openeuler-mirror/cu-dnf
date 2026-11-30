@@ -106,7 +106,14 @@ mod tests {
 
     #[test]
     fn test_update_option_appends_when_missing() {
-        todo!()
+        let content = "[base]\nname=Base\n\n[extra]\nname=Extra\n";
+        let updated = update_option(content, "base", "enabled", "0").unwrap();
+
+        // 追加到本段末尾（紧跟下一段之前），空行保持在前，与 dnf 的输出一致
+        assert_eq!(
+            updated,
+            "[base]\nname=Base\n\nenabled=0\n[extra]\nname=Extra\n"
+        );
     }
 
     #[test]
