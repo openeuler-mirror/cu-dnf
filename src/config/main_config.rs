@@ -97,7 +97,7 @@ fn default_true() -> bool {
     true
 }
 fn default_metadata_expire() -> u32 {
-    todo!()
+    43200 // 12 hours
 }
 fn default_metadata_timer_sync() -> i64 {
     todo!()
