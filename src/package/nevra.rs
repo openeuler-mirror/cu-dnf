@@ -36,7 +36,13 @@ pub struct Nevra {
 impl Nevra {
     /// Create a new Nevra instance
     pub fn new(name: String, epoch: u32, version: String, release: String, arch: String) -> Self {
-        todo!()
+        Self {
+            name,
+            epoch,
+            version,
+            release,
+            arch,
+        }
     }
 
     /// Parse from RPM filename
