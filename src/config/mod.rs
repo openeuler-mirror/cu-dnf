@@ -1034,7 +1034,12 @@ mod tests {
 
     #[test]
     fn test_repo_edits_splits_comma_separated_ids() {
-        todo!()
+        let cli = cli_with(&[], &["a,b c"], &[], false);
+
+        assert_eq!(
+            repo_edits(&cli),
+            vec![RepoEdit::enable("a"), RepoEdit::enable("b"), RepoEdit::enable("c")]
+        );
     }
 
     #[test]
