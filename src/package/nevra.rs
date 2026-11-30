@@ -316,7 +316,29 @@ fn flush_segment(current: &mut String, is_digit: &mut Option<bool>, segs: &mut V
 
 /// Compare two RPM version segments
 fn compare_rpm_seg(a: &RpmSeg, b: &RpmSeg) -> Ordering {
-    todo!()
+    match (a, b) {
+        (RpmSeg::Tilde, RpmSeg::Tilde) => Ordering::Equal,
+        (RpmSeg::Tilde, _) => Ordering::Less,     // ~ before anything
+        (_, RpmSeg::Tilde) => Ordering::Greater,
+
+        (RpmSeg::Caret, RpmSeg::Caret) => Ordering::Equal,
+        (RpmSeg::Caret, _) => Ordering::Greater,   // ^ after anything
+        (_, RpmSeg::Caret) => Ordering::Less,
+
+        (RpmSeg::Digits(da), RpmSeg::Digits(db)) => {
+            // Strip leading zeros
+            let da = da.trim_start_matches('0');
+            let db = db.trim_start_matches('0');
+            // Longer digit string = larger number (unless leading zeros)
+            match da.len().cmp(&db.len()) {
+                Ordering::Equal => da.cmp(db), // same length: compare lexicographically
+                other => other,
+            }
+        }
+        (RpmSeg::Alpha(aa), RpmSeg::Alpha(ab)) => aa.cmp(ab),
+        (RpmSeg::Digits(_), RpmSeg::Alpha(_)) => Ordering::Less,   // digits < alpha in RPM
+        (RpmSeg::Alpha(_), RpmSeg::Digits(_)) => Ordering::Greater,
+    }
 }
 
 
