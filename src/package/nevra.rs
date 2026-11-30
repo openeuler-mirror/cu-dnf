@@ -168,7 +168,7 @@ impl Nevra {
 
     /// Get only the name without version info
     pub fn name_only(&self) -> &str {
-        todo!()
+        self.name.split('-').next().unwrap_or(&self.name)
     }
 
     /// Get the package file name (without .rpm extension)
