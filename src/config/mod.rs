@@ -780,7 +780,11 @@ mod tests {
     /// 格式非法（缺 `=`）按 dnf 报错，与 `--setvar` 同款文案风格
     #[test]
     fn test_setopt_invalid_format_errors() {
-        todo!()
+        let mut main = MainConfig::default();
+        let mut repos = Vec::new();
+
+        let err = apply_setopt(&mut main, &mut repos, &["nonsense".to_string()]).unwrap_err();
+        assert!(err.to_string().contains("Invalid setopt argument"));
     }
 
     /// `Config::load()` 端到端：setopt 覆盖主配置与仓库配置
