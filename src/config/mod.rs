@@ -828,7 +828,15 @@ mod tests {
     /// `pkg.repo_id` 取对应仓库的列表），仓库隔离由调用方保证。
     #[test]
     fn test_package_is_excluded_matches_globs() {
-        todo!()
+        let main = ["vim*".to_string()];
+        let repo = ["tree".to_string()];
+
+        assert!(package_is_excluded("vim-enhanced", "Base", &main, &[], &[]));
+        assert!(!package_is_excluded("bash", "Base", &main, &[], &[]));
+        assert!(package_is_excluded("tree", "Base", &[], &repo, &[]));
+        // 仓库 A 的 excludepkgs 只作用于 A 的包（调用方传 A 的列表）
+        assert!(package_is_excluded("tree", "Extras", &[], &["tree".to_string()], &[]));
+        assert!(!package_is_excluded("tree", "Extras", &[], &[], &[]));
     }
 
     /// `--disableexcludes` 三种取值的生效范围（T-23/P3）
