@@ -116,7 +116,8 @@ mod tests {
 
     #[test]
     fn test_network_error() {
-        todo!()
+        let err = CuDnfError::NetworkError("Connection timeout".to_string());
+        assert_eq!(err.to_string(), "Network error: Connection timeout");
     }
 
     #[test]
