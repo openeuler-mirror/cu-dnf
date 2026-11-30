@@ -472,7 +472,22 @@ fn is_glob_pattern(pattern: &str) -> bool {
 
 /// 通配符匹配仓库 ID（dnf 用 `fnmatch.fnmatch(repo_id, key)`）
 fn glob_matches(id: &str, pattern: &str) -> bool {
-    todo!()
+    let mut regex_pattern = String::new();
+    for ch in pattern.chars() {
+        match ch {
+            '*' => regex_pattern.push_str(".*"),
+            '?' => regex_pattern.push('.'),
+            '.' | '+' | '(' | ')' | '[' | ']' | '^' | '$' | '|' | '\\' => {
+                regex_pattern.push('\\');
+                regex_pattern.push(ch);
+            }
+            _ => regex_pattern.push(ch),
+        }
+    }
+
+    regex::Regex::new(&format!("^{}$", regex_pattern))
+        .map(|re| re.is_match(id))
+        .unwrap_or(false)
 }
 
 
