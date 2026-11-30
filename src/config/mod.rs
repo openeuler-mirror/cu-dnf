@@ -117,7 +117,16 @@ impl RepoEdit {
 /// `--repo` 等价于在最前面插入 `--disablerepo=*`。clap 拿不到「出现顺序」，
 /// 这里固定为「先禁用后启用」：`--disablerepo=* --enablerepo=x` 得到 x 一个仓库。
 pub fn repo_edits(cli: &Cli) -> Vec<RepoEdit> {
-    todo!()
+    let mut edits = Vec::new();
+
+    if !cli.repo.is_empty() {
+        edits.push(RepoEdit::disable("*"));
+        edits.extend(split_repo_ids(&cli.repo).map(RepoEdit::enable));
+    }
+    edits.extend(split_repo_ids(&cli.disablerepo).map(RepoEdit::disable));
+    edits.extend(split_repo_ids(&cli.enablerepo).map(RepoEdit::enable));
+
+    edits
 }
 
 /// 与 dnf 一致：这几个参数的值按逗号或空白再拆一次（`option_parser._SplitCallback`）
