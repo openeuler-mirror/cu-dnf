@@ -577,7 +577,25 @@ mod tests {
     /// `--installroot`：配置文件 / 仓库目录 / 缓存目录都相对根目录解析（P6）
     #[test]
     fn test_installroot_prefixes_paths() {
-        todo!()
+        use clap::Parser;
+        use tempfile::TempDir;
+
+        let root = TempDir::new().unwrap();
+        std::fs::create_dir_all(root.path().join("etc/dnf")).unwrap();
+        std::fs::create_dir_all(root.path().join("etc/yum.repos.d")).unwrap();
+        std::fs::write(root.path().join("etc/dnf/dnf.conf"), "[main]\n").unwrap();
+
+        let root_str = root.path().to_string_lossy().to_string();
+        let cli = Cli::parse_from(["cu-dnf", "--installroot", &root_str, "list"]);
+        let config = Config::load(&cli).unwrap();
+        // 全局 installroot 是进程级状态，用完立刻还原，避免影响其它测试
+        crate::rpm::set_installroot(None);
+
+        assert_eq!(config.installroot, Some(root.path().to_path_buf()));
+        assert!(config.config_file.starts_with(root.path()));
+        assert!(config.repos_dir.starts_with(root.path()));
+        assert!(config.main.cachedir.starts_with(root.path()));
+        assert!(config.main.logfile.starts_with(root.path()));
     }
 
     /// `--setvar`（T-23/P1）：会话级变量被注入并参与替换
