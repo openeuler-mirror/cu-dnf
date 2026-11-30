@@ -59,7 +59,24 @@ fn update_option(content: &str, repo_id: &str, key: &str, value: &str) -> Option
 
 /// 找到 `[repo_id]` 段的行范围（含段标题行，不含下一段）
 fn find_section(lines: &[String], repo_id: &str) -> Option<(usize, usize)> {
-    todo!()
+    let mut start = None;
+
+    for (i, line) in lines.iter().enumerate() {
+        let trimmed = line.trim();
+        let is_section = trimmed.starts_with('[') && trimmed.ends_with(']');
+        if !is_section {
+            continue;
+        }
+
+        match start {
+            // 目标段之后的第一个段标题就是它的结束位置
+            Some(s) => return Some((s, i)),
+            None if trimmed[1..trimmed.len() - 1].trim() == repo_id => start = Some(i),
+            None => {}
+        }
+    }
+
+    start.map(|s| (s, lines.len()))
 }
 
 /// 还原成文本，保留原有的换行风格与末尾换行
