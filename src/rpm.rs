@@ -156,7 +156,13 @@ mod tests {
 
     #[test]
     fn test_trailing_slash_is_trimmed() {
-        todo!()
+        with_root(Some("/mnt/sysroot/"), || {
+            assert_eq!(installroot(), Some(PathBuf::from("/mnt/sysroot")));
+            assert_eq!(
+                under_root("/var/cache/dnf"),
+                PathBuf::from("/mnt/sysroot/var/cache/dnf")
+            );
+        });
     }
 
     #[test]
