@@ -148,7 +148,10 @@ mod tests {
 
     #[test]
     fn test_root_slash_is_treated_as_no_root() {
-        todo!()
+        with_root(Some("/"), || {
+            assert_eq!(installroot(), None);
+            assert_eq!(under_root("/var/cache/dnf"), PathBuf::from("/var/cache/dnf"));
+        });
     }
 
     #[test]
