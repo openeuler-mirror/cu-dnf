@@ -1145,7 +1145,25 @@ mod tests {
 
     #[test]
     fn test_best_flags_override_the_configured_value() {
-        todo!()
+        use clap::Parser;
+
+        let parse = |args: &[&str]| {
+            let mut argv = vec!["cu-dnf"];
+            argv.extend_from_slice(args);
+            argv.push("version");
+            Cli::try_parse_from(argv).expect("cli should parse")
+        };
+
+        // 没给参数时沿用配置文件里的 `best`
+        assert!(best_from_cli(&parse(&[]), true));
+        assert!(!best_from_cli(&parse(&[]), false));
+
+        assert!(best_from_cli(&parse(&["--best"]), false));
+        assert!(!best_from_cli(&parse(&["--nobest"]), true));
+
+        // 命令行上后出现的那个生效
+        assert!(!best_from_cli(&parse(&["--best", "--nobest"]), true));
+        assert!(best_from_cli(&parse(&["--nobest", "--best"]), false));
     }
 
     #[test]
