@@ -757,7 +757,24 @@ mod tests {
     /// 未知 key / 没有仓库匹配时只告警，不中止、不改值
     #[test]
     fn test_setopt_unknown_key_or_repo_warns_without_failing() {
-        todo!()
+        let mut main = MainConfig::default();
+        let mut repos = vec![RepoConfig {
+            id: "Base".to_string(),
+            ..Default::default()
+        }];
+
+        apply_setopt(
+            &mut main,
+            &mut repos,
+            &[
+                "main.nosuchkey=1".to_string(),
+                "Base.nosuchkey=1".to_string(),
+                "NoSuchRepo.gpgcheck=0".to_string(),
+            ],
+        )
+        .unwrap();
+
+        assert!(!repos[0].gpgcheck);
     }
 
     /// 格式非法（缺 `=`）按 dnf 报错，与 `--setvar` 同款文案风格
