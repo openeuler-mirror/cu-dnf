@@ -113,7 +113,14 @@ pub struct Dependency {
 impl Dependency {
     /// Create a new dependency with name only
     pub fn new(name: String) -> Self {
-        todo!()
+        Self {
+            name,
+            flags: DepFlags::ANY,
+            epoch: None,
+            version: None,
+            release: None,
+            pre: false,
+        }
     }
 
     /// Parse dependency from string
