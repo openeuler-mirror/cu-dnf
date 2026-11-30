@@ -73,7 +73,7 @@ pub type Result<T> = std::result::Result<T, CuDnfError>;
 #[cfg(feature = "reqwest")]
 impl From<ReqwestError> for CuDnfError {
     fn from(err: ReqwestError) -> Self {
-        todo!()
+        CuDnfError::NetworkError(err.to_string())
     }
 }
 
