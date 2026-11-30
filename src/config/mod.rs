@@ -440,7 +440,28 @@ impl Config {
     ///   `_enable_sub_repos` 对 get_matching 空结果不做任何事）；
     /// - 返回本次新启用的仓库 ID（供日志/测试使用）。
     pub fn enable_source_repos(&mut self) -> Vec<String> {
-        todo!()
+        let enabled_ids: Vec<String> = self
+            .repos
+            .iter()
+            .filter(|r| r.enabled)
+            .map(|r| r.id.clone())
+            .collect();
+
+        let mut newly_enabled = Vec::new();
+        for id in enabled_ids {
+            let sub = if let Some(base) = id.strip_suffix("-rpms") {
+                format!("{}-source-rpms", base)
+            } else {
+                format!("{}-source", id)
+            };
+            if let Some(repo) = self.repos.iter_mut().find(|r| r.id == sub) {
+                if !repo.enabled {
+                    repo.enabled = true;
+                    newly_enabled.push(repo.id.clone());
+                }
+            }
+        }
+        newly_enabled
     }
 }
 
