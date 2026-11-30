@@ -96,7 +96,10 @@ pub struct RepoEdit {
 impl RepoEdit {
     /// 启用匹配 `pattern` 的仓库
     pub fn enable(pattern: impl Into<String>) -> Self {
-        todo!()
+        Self {
+            pattern: pattern.into(),
+            enable: true,
+        }
     }
 
     /// 禁用匹配 `pattern` 的仓库
