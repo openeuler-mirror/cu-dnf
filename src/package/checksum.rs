@@ -195,7 +195,12 @@ pub fn verify_file_checksum(path: &Path, expected: Option<&str>) -> Result<()> {
 
 /// 字节数组转十六进制字符串
 fn hex(bytes: &[u8]) -> String {
-    todo!()
+    let mut out = String::with_capacity(bytes.len() * 2);
+    for b in bytes {
+        use std::fmt::Write;
+        let _ = write!(out, "{:02x}", b);
+    }
+    out
 }
 
 
