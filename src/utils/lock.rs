@@ -185,7 +185,7 @@ impl TransactionLock {
 
 impl Drop for TransactionLock {
     fn drop(&mut self) {
-        todo!()
+        self.remove_file();
     }
 }
 
