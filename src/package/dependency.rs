@@ -322,7 +322,18 @@ mod tests {
 
     #[test]
     fn test_dependency_from_string() {
-        todo!()
+        let dep = Dependency::from_string("bash").unwrap();
+        assert_eq!(dep.name, "bash");
+        assert!(dep.flags.is_any());
+
+        // Use GE (greater than or equal) instead of >=
+        let dep = Dependency::from_string("vim GE 8.0").unwrap();
+        assert_eq!(dep.name, "vim");
+        assert!(dep.flags.is_greater() || dep.flags.is_equal());
+
+        // Test with parentheses - this is parsed as name only since it doesn't match standard format
+        let dep = Dependency::from_string("glibc(LT").unwrap();
+        assert_eq!(dep.name, "glibc(LT");
     }
 
     #[test]
