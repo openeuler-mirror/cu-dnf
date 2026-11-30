@@ -477,16 +477,29 @@ mod tests {
 
     #[test]
     fn test_rpm_vercmp_separators_end_a_segment() {
-        todo!()
+        // "9.4" 必须比 "8.24" 大；分隔符不能把 "9.4" 合并成 "94"
+        let v1 = Nevra::new("p".into(), 0, "9.4".into(), "1".into(), "x86_64".into());
+        let v2 = Nevra::new("p".into(), 0, "8.24".into(), "1".into(), "x86_64".into());
+        assert_eq!(v1.compare(&v2), Ordering::Greater);
+
+        // rpm 语义：分隔符被忽略，"1.a" 与 "1a" 相等
+        let v3 = Nevra::new("p".into(), 0, "1.a".into(), "1".into(), "x86_64".into());
+        let v4 = Nevra::new("p".into(), 0, "1a".into(), "1".into(), "x86_64".into());
+        assert_eq!(v3.compare(&v4), Ordering::Equal);
     }
 
     #[test]
     fn test_rpm_vercmp_release_numeric() {
-        todo!()
+        // "3.ule4" vs "123.ule4" - numeric comparison of release
+        let v1 = Nevra::new("p".into(), 0, "1.0".into(), "123.ule4".into(), "x86_64".into());
+        let v2 = Nevra::new("p".into(), 0, "1.0".into(), "3.ule4".into(), "x86_64".into());
+        assert_eq!(v1.compare(&v2), Ordering::Greater);
     }
 
     #[test]
     fn test_rpm_vercmp_equal() {
-        todo!()
+        let v1 = Nevra::new("p".into(), 0, "1.0".into(), "1".into(), "x86_64".into());
+        let v2 = Nevra::new("p".into(), 0, "1.0".into(), "1".into(), "x86_64".into());
+        assert_eq!(v1.compare(&v2), Ordering::Equal);
     }
 }
