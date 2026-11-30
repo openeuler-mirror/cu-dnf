@@ -641,7 +641,33 @@ mod tests {
     /// `--setvar` 的变量替换进仓库 URL（对应 dnf 的 substitutions）
     #[test]
     fn test_setvar_substitutes_repo_urls() {
-        todo!()
+        use clap::Parser;
+        use tempfile::TempDir;
+
+        let root = TempDir::new().unwrap();
+        std::fs::create_dir_all(root.path().join("etc/dnf")).unwrap();
+        std::fs::create_dir_all(root.path().join("etc/yum.repos.d")).unwrap();
+        std::fs::write(root.path().join("etc/dnf/dnf.conf"), "[main]\n").unwrap();
+        std::fs::write(
+            root.path().join("etc/yum.repos.d/t.repo"),
+            "[t]\nname=T\nbaseurl=http://mirror/$myver/os\nenabled=1\n",
+        )
+        .unwrap();
+
+        let root_str = root.path().to_string_lossy().to_string();
+        let cli = Cli::parse_from([
+            "cu-dnf",
+            "--installroot",
+            &root_str,
+            "--setvar",
+            "myver=9",
+            "list",
+        ]);
+        let config = Config::load(&cli).unwrap();
+        // 全局 installroot 是进程级状态，用完立刻还原，避免影响其它测试
+        crate::rpm::set_installroot(None);
+
+        assert_eq!(config.repos[0].baseurl, vec!["http://mirror/9/os"]);
     }
 
     /// 非法的 `--setvar` 参数（缺 `=` 或 key 为空）按 dnf 报错
