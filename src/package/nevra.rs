@@ -153,7 +153,17 @@ impl Nevra {
 
     /// Format for display
     pub fn to_full_string(&self) -> String {
-        todo!()
+        if self.epoch > 0 {
+            format!(
+                "{}-{}:{}-{}.{}",
+                self.name, self.epoch, self.version, self.release, self.arch
+            )
+        } else {
+            format!(
+                "{}-{}-{}.{}",
+                self.name, self.version, self.release, self.arch
+            )
+        }
     }
 
     /// Get only the name without version info
