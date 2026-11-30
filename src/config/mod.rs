@@ -213,7 +213,25 @@ pub fn package_is_excluded(
     repo_exclude: &[String],
     disable_excludes: &[String],
 ) -> bool {
-    todo!()
+    if disable_excludes.iter().any(|v| v == "all") {
+        return false;
+    }
+
+    let matches_any = |patterns: &[String]| patterns.iter().any(|pat| glob_matches(name, pat));
+
+    if !disable_excludes.iter().any(|v| v == "main") && matches_any(main_exclude) {
+        return true;
+    }
+
+    // `<repoid>` 之外再放行通配符，与 dnf `get_matching()` 一致
+    let repo_disabled = disable_excludes
+        .iter()
+        .any(|v| v != "main" && v != "all" && repo_id_matches(repo_id, v));
+    if !repo_disabled && matches_any(repo_exclude) {
+        return true;
+    }
+
+    false
 }
 
 impl Config {
