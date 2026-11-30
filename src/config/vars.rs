@@ -67,7 +67,7 @@ impl Vars {
 
 impl Default for Vars {
     fn default() -> Self {
-        todo!()
+        Self::new()
     }
 }
 
