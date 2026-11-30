@@ -1168,7 +1168,9 @@ mod tests {
 
     #[test]
     fn test_repo_id_matches_exact_and_glob() {
-        todo!()
+        assert!(repo_id_matches("base", "base"));
+        assert!(!repo_id_matches("base", "bas"));
+        assert!(repo_id_matches("os-update", "os*"));
     }
 
     #[test]
