@@ -130,7 +130,8 @@ impl Default for MainConfig {
 impl MainConfig {
     /// 从文件加载配置
     pub fn from_file(path: &std::path::Path) -> anyhow::Result<Self> {
-        todo!()
+        let content = std::fs::read_to_string(path)?;
+        Self::parse(&content)
     }
 
     /// 解析配置内容
