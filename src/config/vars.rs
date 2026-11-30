@@ -131,7 +131,24 @@ fn get_basearch() -> String {
 
 /// 获取发行版本
 fn get_releasever(root: Option<&Path>) -> String {
-    todo!()
+    let os_release = match root {
+        Some(root) => root.join("etc/os-release"),
+        None => PathBuf::from("/etc/os-release"),
+    };
+
+    // 尝试从 os-release 获取
+    if let Ok(content) = std::fs::read_to_string(os_release) {
+        for line in content.lines() {
+            if line.starts_with("VERSION_ID=") {
+                if let Some(value) = line.split('=').nth(1) {
+                    return value.trim_matches('"').to_string();
+                }
+            }
+        }
+    }
+
+    // 默认值
+    "22.03".to_string()
 }
 
 
