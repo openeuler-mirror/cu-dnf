@@ -200,7 +200,17 @@ pub fn repo_id_matches(id: &str, key: &str) -> bool {
 /// setvar 之后应用，因此显式参数的优先级更高。
 /// 格式非法时按 dnf 报 `Invalid setvar argument` 并退出。
 pub fn apply_setvar(vars: &mut Vars, items: &[String]) -> anyhow::Result<()> {
-    todo!()
+    for item in items {
+        let Some((key, value)) = item.split_once('=') else {
+            anyhow::bail!("Invalid setvar argument: {}", item);
+        };
+        let key = key.trim();
+        if key.is_empty() {
+            anyhow::bail!("Invalid setvar argument: {}", item);
+        }
+        vars.set(key, value.to_string());
+    }
+    Ok(())
 }
 
 /// `--setopt=[REPO.]KEY=VALUE`（T-23/P2）：覆盖本次执行的配置项
