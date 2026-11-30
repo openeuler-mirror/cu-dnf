@@ -142,7 +142,36 @@ pub fn file_checksum(path: &Path, kind: ChecksumType) -> Result<String> {
 /// - 校验和格式无法识别（非十六进制或长度不匹配已知算法）时跳过校验并告警；
 /// - 比对失败返回 `CuDnfError::PackageError`，调用方应中止事务并删除损坏文件。
 pub fn verify_file_checksum(path: &Path, expected: Option<&str>) -> Result<()> {
-    todo!()
+    let Some(expected) = expected else {
+        return Ok(());
+    };
+
+    let normalized = normalize(expected);
+    if normalized.is_empty() {
+        return Ok(());
+    }
+
+    let Some(kind) = detect_type(&normalized) else {
+        tracing::warn!(
+            "Skipping checksum verification for {}: unsupported checksum value '{}'",
+            path.display(),
+            expected
+        );
+        return Ok(());
+    };
+
+    let actual = file_checksum(path, kind)?;
+    if actual == normalized {
+        return Ok(());
+    }
+
+    Err(CuDnfError::PackageError(format!(
+        "Checksum mismatch for {}: expected {} ({}), got {}",
+        path.display(),
+        normalized,
+        kind,
+        actual
+    )))
 }
 
 /// 字节数组转十六进制字符串
