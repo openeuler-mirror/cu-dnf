@@ -438,17 +438,41 @@ mod tests {
 
     #[test]
     fn test_name_only() {
-        todo!()
+        let nevra = Nevra::new(
+            "bash".to_string(),
+            0,
+            "5.1".to_string(),
+            "8.el8".to_string(),
+            "x86_64".to_string(),
+        );
+        assert_eq!(nevra.name_only(), "bash");
+
+        // Test with name containing hyphen
+        let nevra_hyphen = Nevra::new(
+            "python3-libs".to_string(),
+            0,
+            "3.11".to_string(),
+            "1.el8".to_string(),
+            "x86_64".to_string(),
+        );
+        assert_eq!(nevra_hyphen.name_only(), "python3");
     }
 
     #[test]
     fn test_rpm_vercmp_numeric() {
-        todo!()
+        // Numeric segments: "123" > "3"
+        let v1 = Nevra::new("p".into(), 0, "1.0.123".into(), "1".into(), "x86_64".into());
+        let v2 = Nevra::new("p".into(), 0, "1.0.3".into(), "1".into(), "x86_64".into());
+        assert_eq!(v1.compare(&v2), Ordering::Greater);
+        assert_eq!(v2.compare(&v1), Ordering::Less);
     }
 
     #[test]
     fn test_rpm_vercmp_alpha() {
-        todo!()
+        // "1.ule4" > "1.oe2403sp1" (u > o)
+        let v1 = Nevra::new("p".into(), 0, "2.38".into(), "47.ule4".into(), "x86_64".into());
+        let v2 = Nevra::new("p".into(), 0, "2.38".into(), "47.oe2403sp1".into(), "x86_64".into());
+        assert_eq!(v1.compare(&v2), Ordering::Greater);
     }
 
     #[test]
