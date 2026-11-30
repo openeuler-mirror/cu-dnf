@@ -162,7 +162,11 @@ pub fn best_from_cli(cli: &Cli, configured: bool) -> bool {
 
 /// 仓库 ID 是否匹配 key（精确相等或通配符）
 pub fn repo_id_matches(id: &str, key: &str) -> bool {
-    todo!()
+    if is_glob_pattern(key) {
+        glob_matches(id, key)
+    } else {
+        id == key
+    }
 }
 
 /// `--setvar=KEY=VALUE`（T-23/P1）：设置会话级变量
