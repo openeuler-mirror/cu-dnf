@@ -89,7 +89,8 @@ mod tests {
 
     #[test]
     fn test_repo_error() {
-        todo!()
+        let err = CuDnfError::RepoError("Repository not found".to_string());
+        assert_eq!(err.to_string(), "Repository error: Repository not found");
     }
 
     #[test]
