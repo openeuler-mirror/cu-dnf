@@ -131,7 +131,11 @@ pub fn repo_edits(cli: &Cli) -> Vec<RepoEdit> {
 
 /// 与 dnf 一致：这几个参数的值按逗号或空白再拆一次（`option_parser._SplitCallback`）
 fn split_repo_ids(values: &[String]) -> impl Iterator<Item = String> + '_ {
-    todo!()
+    values
+        .iter()
+        .flat_map(|value| value.split([',', ' ', '\t', '\n']))
+        .filter(|id| !id.is_empty())
+        .map(|id| id.to_string())
 }
 
 /// 按顺序把启用/禁用操作应用到仓库列表，返回没有匹配到任何仓库的操作
