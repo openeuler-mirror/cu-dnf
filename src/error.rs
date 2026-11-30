@@ -122,7 +122,8 @@ mod tests {
 
     #[test]
     fn test_package_not_found() {
-        todo!()
+        let err = CuDnfError::PackageNotFound("vim".to_string());
+        assert_eq!(err.to_string(), "Package not found: vim");
     }
 
     #[test]
