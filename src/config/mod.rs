@@ -1055,7 +1055,17 @@ mod tests {
 
     #[test]
     fn test_apply_repo_edits_enables_disabled_repo() {
-        todo!()
+        let tmp = tempfile::TempDir::new().unwrap();
+        let mut repos = vec![
+            repo("base", true, &tmp.path().join("a.repo")),
+            repo("extra", false, &tmp.path().join("a.repo")),
+        ];
+
+        let unmatched = apply_repo_edits(&mut repos, &[RepoEdit::enable("extra")]);
+
+        assert!(unmatched.is_empty());
+        assert!(repos[1].enabled);
+        assert!(repos[0].enabled);
     }
 
     #[test]
