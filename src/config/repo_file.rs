@@ -187,7 +187,20 @@ enabled=0
 
     #[test]
     fn test_set_repo_enabled_writes_back_the_file() {
-        todo!()
+        let tmp = TempDir::new().unwrap();
+        let path = tmp.path().join("test.repo");
+        std::fs::write(&path, "[base]\nname=Base\nenabled=1\n").unwrap();
+
+        set_repo_enabled(&path, "base", false).unwrap();
+        assert_eq!(
+            std::fs::read_to_string(&path).unwrap(),
+            "[base]\nname=Base\nenabled=0\n"
+        );
+
+        // 写回后的文件要能被解析回来
+        let repos = crate::config::RepoConfig::from_file(&path).unwrap();
+        assert_eq!(repos.len(), 1);
+        assert!(!repos[0].enabled);
     }
 
     #[test]
