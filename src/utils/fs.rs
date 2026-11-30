@@ -12,5 +12,5 @@ pub fn ensure_dir(path: &Path) -> std::io::Result<()> {
 
 /// Check if a file exists and is readable
 pub fn is_readable_file(path: &Path) -> bool {
-    todo!()
+    path.exists() && path.is_file()
 }
