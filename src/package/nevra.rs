@@ -123,7 +123,20 @@ impl Nevra {
     /// Uses the RPM version comparison algorithm to correctly handle
     /// numeric segments (e.g., "123" > "3") rather than lexicographic.
     pub fn compare(&self, other: &Nevra) -> Ordering {
-        todo!()
+        // Compare epoch first
+        let cmp = self.epoch.cmp(&other.epoch);
+        if cmp != Ordering::Equal {
+            return cmp;
+        }
+
+        // Compare version using RPM algorithm
+        let cmp = rpm_vercmp(&self.version, &other.version);
+        if cmp != Ordering::Equal {
+            return cmp;
+        }
+
+        // Compare release using RPM algorithm
+        rpm_vercmp(&self.release, &other.release)
     }
 
     /// Check if this NEVRA satisfies the version requirement
