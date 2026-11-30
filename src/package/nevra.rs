@@ -215,7 +215,31 @@ impl std::fmt::Display for Nevra {
 ///   - Tilde: "1.0~rc1" < "1.0" (~ sorts before nothing)
 ///   - Caret: "1.0^" > "1.0" (^ sorts after nothing)
 fn rpm_vercmp(a: &str, b: &str) -> Ordering {
-    todo!()
+    if a == b {
+        return Ordering::Equal;
+    }
+
+    // Split into segments: collect only alphanumeric, '~', and '^' chars
+    let segs_a = rpm_segments(a);
+    let segs_b = rpm_segments(b);
+
+    let max_len = segs_a.len().max(segs_b.len());
+    for i in 0..max_len {
+        let sa = segs_a.get(i);
+        let sb = segs_b.get(i);
+
+        let cmp = match (sa, sb) {
+            (None, None) => return Ordering::Equal,
+            (None, Some(_)) => return Ordering::Less,
+            (Some(_), None) => return Ordering::Greater,
+            (Some(sa), Some(sb)) => compare_rpm_seg(sa, sb),
+        };
+        if cmp != Ordering::Equal {
+            return cmp;
+        }
+    }
+
+    Ordering::Equal
 }
 
 /// An RPM version segment: either Digit, Alpha, Tilde, or Caret
