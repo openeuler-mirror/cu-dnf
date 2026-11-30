@@ -276,7 +276,21 @@ mod tests {
 
     #[test]
     fn test_second_acquire_fails_while_held() {
-        todo!()
+        let path = temp_lock_path("held");
+        let _ = fs::remove_file(&path);
+
+        let _first = TransactionLock::acquire(Some(&path)).unwrap();
+        let err = TransactionLock::acquire(Some(&path)).unwrap_err();
+        let msg = err.to_string();
+        assert!(msg.contains("Lock error"), "{}", msg);
+        assert!(
+            msg.contains(&std::process::id().to_string()),
+            "message should name the holder pid: {}",
+            msg
+        );
+
+        drop(_first);
+        assert!(TransactionLock::acquire(Some(&path)).is_ok());
     }
 
     #[test]
