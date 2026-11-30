@@ -126,7 +126,10 @@ mod tests {
 
     #[test]
     fn test_update_option_is_case_insensitive_and_keeps_indent() {
-        todo!()
+        let content = "[base]\n  Enabled = 1\n";
+        let updated = update_option(content, "base", "enabled", "0").unwrap();
+
+        assert_eq!(updated, "[base]\n  enabled=0\n");
     }
 
     #[test]
