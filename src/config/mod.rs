@@ -995,7 +995,18 @@ mod tests {
 
     #[test]
     fn test_matching_repos_keeps_the_last_definition() {
-        todo!()
+        let tmp = tempfile::TempDir::new().unwrap();
+        let first = tmp.path().join("a.repo");
+        let second = tmp.path().join("b.repo");
+        let config = config_with(vec![
+            repo("base", true, &first),
+            repo("base", false, &second),
+        ]);
+
+        // 重复 ID 以最后加载的文件为准
+        let matched = config.matching_repos("base");
+        assert_eq!(matched.len(), 1);
+        assert_eq!(matched[0].source_file.as_deref(), Some(second.as_path()));
     }
 
     #[test]
