@@ -173,7 +173,10 @@ impl Nevra {
 
     /// Get the package file name (without .rpm extension)
     pub fn to_filename(&self) -> String {
-        todo!()
+        format!(
+            "{}-{}-{}.{}.rpm",
+            self.name, self.version, self.release, self.arch
+        )
     }
 
     /// 判断本包的 `version[-release]` 是否等于命令行给出的目标版本
