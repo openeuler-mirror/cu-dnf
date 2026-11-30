@@ -184,7 +184,19 @@ impl Nevra {
     /// 用于 `dnf downgrade pkg-1.0`（只给 version，release 任意）与
     /// `dnf downgrade pkg-1.0-1.el8`（version-release 都给定）两种写法。
     pub fn matches_evr(&self, target: &str) -> bool {
-        todo!()
+        let target = target.trim();
+        let (version, release) = match target.rsplit_once('-') {
+            Some((v, r)) => (v, Some(r)),
+            None => (target, None),
+        };
+
+        if self.version != version {
+            return false;
+        }
+        match release {
+            Some(r) => self.release == r,
+            None => true,
+        }
     }
 }
 
