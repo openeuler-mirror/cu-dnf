@@ -100,7 +100,7 @@ fn default_metadata_expire() -> u32 {
     43200 // 12 hours
 }
 fn default_metadata_timer_sync() -> i64 {
-    todo!()
+    10800 // 3 hours，与 dnf 一致
 }
 
 impl Default for MainConfig {
