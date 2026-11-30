@@ -48,7 +48,19 @@ pub fn under_root(path: impl AsRef<Path>) -> PathBuf {
 ///
 /// 供不依赖进程级 installroot 的场合（含测试）使用。
 pub fn join_root(root: Option<&Path>, path: impl AsRef<Path>) -> PathBuf {
-    todo!()
+    let path = path.as_ref();
+
+    // 相对路径不存在“放到根下”的说法，原样返回
+    if !path.is_absolute() {
+        return path.to_path_buf();
+    }
+
+    match root {
+        Some(root) if root != Path::new("/") => {
+            root.join(path.strip_prefix("/").unwrap_or(path))
+        }
+        _ => path.to_path_buf(),
+    }
 }
 
 /// 构造 `rpm` 命令
