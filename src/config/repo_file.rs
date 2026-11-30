@@ -173,7 +173,8 @@ enabled=0
 
     #[test]
     fn test_update_option_returns_none_for_unknown_section() {
-        todo!()
+        let content = "[base]\nenabled=1\n";
+        assert!(update_option(content, "nosuch", "enabled", "0").is_none());
     }
 
     #[test]
