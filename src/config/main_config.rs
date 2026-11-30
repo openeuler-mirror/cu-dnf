@@ -88,7 +88,7 @@ fn default_logfile() -> PathBuf {
     PathBuf::from("/var/log/dnf.log")
 }
 fn default_debuglevel() -> u8 {
-    todo!()
+    2
 }
 fn default_installonly_limit() -> u8 {
     todo!()
