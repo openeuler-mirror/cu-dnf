@@ -76,7 +76,13 @@ pub fn command() -> Command {
 
 /// 规范化 installroot：去尾部斜杠，`/` 视为没有 installroot
 fn normalize_root(root: &Path) -> PathBuf {
-    todo!()
+    let text = root.to_string_lossy();
+    let trimmed = text.trim_end_matches('/');
+    if trimmed.is_empty() {
+        PathBuf::from("/")
+    } else {
+        PathBuf::from(trimmed)
+    }
 }
 
 
