@@ -2,11 +2,12 @@
 
 mod main_config;
 mod repo_config;
+mod repo_file;
 mod vars;
 
 pub use main_config::MainConfig;
 pub use repo_config::RepoConfig;
-
+pub use repo_file::{set_repo_enabled, set_repo_option};
 pub use vars::Vars;
 
 use crate::cli::Cli;
