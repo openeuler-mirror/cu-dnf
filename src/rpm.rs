@@ -119,7 +119,15 @@ mod tests {
 
     #[test]
     fn test_join_root_prefixes_absolute_paths() {
-        todo!()
+        let root = Path::new("/mnt/sysroot");
+        assert_eq!(
+            join_root(Some(root), "/var/cache/dnf"),
+            PathBuf::from("/mnt/sysroot/var/cache/dnf")
+        );
+        assert_eq!(
+            join_root(Some(root), "/etc/yum.repos.d"),
+            PathBuf::from("/mnt/sysroot/etc/yum.repos.d")
+        );
     }
 
     #[test]
