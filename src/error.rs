@@ -77,4 +77,73 @@ impl From<ReqwestError> for CuDnfError {
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
 
+    #[test]
+    fn test_config_error() {
+        let err = CuDnfError::ConfigError("Invalid config".to_string());
+        assert_eq!(err.to_string(), "Configuration error: Invalid config");
+    }
+
+    #[test]
+    fn test_repo_error() {
+        todo!()
+    }
+
+    #[test]
+    fn test_package_error() {
+        todo!()
+    }
+
+    #[test]
+    fn test_dependency_error() {
+        todo!()
+    }
+
+    #[test]
+    fn test_io_error() {
+        todo!()
+    }
+
+    #[test]
+    fn test_network_error() {
+        todo!()
+    }
+
+    #[test]
+    fn test_package_not_found() {
+        todo!()
+    }
+
+    #[test]
+    fn test_transaction_error() {
+        todo!()
+    }
+
+    #[test]
+    fn test_gpg_error() {
+        todo!()
+    }
+
+    #[test]
+    fn test_permission_denied() {
+        todo!()
+    }
+
+    #[test]
+    fn test_lock_error() {
+        todo!()
+    }
+
+    #[test]
+    fn test_error_debug() {
+        todo!()
+    }
+
+    #[test]
+    fn test_result_type() {
+        todo!()
+    }
+}
