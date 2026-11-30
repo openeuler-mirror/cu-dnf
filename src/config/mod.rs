@@ -1044,7 +1044,13 @@ mod tests {
 
     #[test]
     fn test_repo_edits_applies_disables_before_enables() {
-        todo!()
+        // 与 dnf 同一种写法：先关掉全部，再打开一个
+        let cli = cli_with(&[], &["extra"], &["*"], false);
+
+        assert_eq!(
+            repo_edits(&cli),
+            vec![RepoEdit::disable("*"), RepoEdit::enable("extra")]
+        );
     }
 
     #[test]
