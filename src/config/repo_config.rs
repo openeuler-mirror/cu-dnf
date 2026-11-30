@@ -180,7 +180,10 @@ fn parse_bool(s: &str) -> anyhow::Result<bool> {
 }
 
 fn parse_list(s: &str) -> Vec<String> {
-    todo!()
+    s.split([' ', ','])
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+        .collect()
 }
 
 
