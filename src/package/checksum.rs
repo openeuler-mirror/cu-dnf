@@ -78,7 +78,12 @@ impl std::fmt::Display for ChecksumType {
 
 /// 归一化校验和字符串：去空白、去算法前缀、转小写
 pub fn normalize(value: &str) -> String {
-    todo!()
+    let trimmed = value.trim();
+    let without_prefix = trimmed
+        .rsplit_once(':')
+        .map(|(_, rest)| rest)
+        .unwrap_or(trimmed);
+    without_prefix.trim().to_ascii_lowercase()
 }
 
 /// 推断校验和使用的算法（无法识别时返回 `None`）
