@@ -939,7 +939,13 @@ mod tests {
     }
 
     fn repo(id: &str, enabled: bool, source_file: &std::path::Path) -> RepoConfig {
-        todo!()
+        RepoConfig {
+            id: id.to_string(),
+            name: id.to_string(),
+            enabled,
+            source_file: Some(source_file.to_path_buf()),
+            ..Default::default()
+        }
     }
 
     #[test]
