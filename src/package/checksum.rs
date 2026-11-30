@@ -1,0 +1,86 @@
+//! RPM 包校验和计算与验证
+//!
+//! 仓库元数据 `primary.xml` 的 `<checksum type="sha256" pkgid="YES">…</checksum>`
+//! 给出了每个 RPM 的摘要值。下载完成后必须与实际文件内容比对，否则损坏或
+//! 被篡改的包会被直接安装（dnf 在下载阶段即校验，失败则中止事务）。
+//!
+//! 摘要算法由校验和字符串的长度推断（md5=32 / sha1=40 / sha256=64 / sha512=128
+//! 位十六进制），这样即使元数据未记录 `type` 属性也能正确校验。
+
+use crate::error::{CuDnfError, Result};
+use sha2::Digest;
+use std::fs::File;
+use std::io::Read;
+use std::path::Path;
+
+/// 校验和算法
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ChecksumType {
+    /// MD5（32 位十六进制）
+    Md5,
+    /// SHA-1（40 位十六进制）
+    Sha1,
+    /// SHA-256（64 位十六进制，当前主流）
+    Sha256,
+    /// SHA-512（128 位十六进制）
+    Sha512,
+}
+
+impl ChecksumType {
+    /// 按元数据中的算法名解析
+    pub fn from_name(name: &str) -> Option<Self> {
+        todo!()
+    }
+
+    /// 按十六进制串长度推断算法
+    pub fn from_hex_len(len: usize) -> Option<Self> {
+        todo!()
+    }
+
+    /// 算法名（用于日志与报错）
+    pub fn name(&self) -> &'static str {
+        todo!()
+    }
+
+    /// 摘要对应的十六进制长度
+    pub fn hex_len(&self) -> usize {
+        todo!()
+    }
+}
+
+impl std::fmt::Display for ChecksumType {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        todo!()
+    }
+}
+
+/// 归一化校验和字符串：去空白、去算法前缀、转小写
+pub fn normalize(value: &str) -> String {
+    todo!()
+}
+
+/// 推断校验和使用的算法（无法识别时返回 `None`）
+pub fn detect_type(expected: &str) -> Option<ChecksumType> {
+    todo!()
+}
+
+/// 计算文件的校验和（十六进制小写）
+pub fn file_checksum(path: &Path, kind: ChecksumType) -> Result<String> {
+    todo!()
+}
+
+/// 校验文件与期望的校验和是否一致
+///
+/// - `expected` 为空时视为无需校验，直接返回 `Ok`；
+/// - 校验和格式无法识别（非十六进制或长度不匹配已知算法）时跳过校验并告警；
+/// - 比对失败返回 `CuDnfError::PackageError`，调用方应中止事务并删除损坏文件。
+pub fn verify_file_checksum(path: &Path, expected: Option<&str>) -> Result<()> {
+    todo!()
+}
+
+/// 字节数组转十六进制字符串
+fn hex(bytes: &[u8]) -> String {
+    todo!()
+}
+
+
