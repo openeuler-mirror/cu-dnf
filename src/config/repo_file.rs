@@ -142,7 +142,33 @@ mod tests {
 
     #[test]
     fn test_update_option_preserves_comments_and_other_sections() {
-        todo!()
+        let content = "\
+# top comment
+[base]
+name=Base
+enabled=1
+# trailing comment
+
+[extra]
+name=Extra
+enabled=1
+";
+        let updated = update_option(content, "extra", "enabled", "0").unwrap();
+
+        assert_eq!(
+            updated,
+            "\
+# top comment
+[base]
+name=Base
+enabled=1
+# trailing comment
+
+[extra]
+name=Extra
+enabled=0
+"
+        );
     }
 
     #[test]
