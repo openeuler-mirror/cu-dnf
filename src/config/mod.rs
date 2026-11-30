@@ -402,7 +402,28 @@ impl Config {
     /// 与 dnf 的 `config-manager --set-enabled/--set-disabled` 同源同口径：
     /// 按 ID（或通配符）匹配，写回该仓库所在的 `.repo` 文件。
     pub fn set_repo_enabled(&self, key: &str, enabled: bool) -> Result<Vec<PathBuf>> {
-        todo!()
+        let repos = self.matching_repos(key);
+        if repos.is_empty() {
+            anyhow::bail!("No matching repo to modify: {}", key);
+        }
+
+        let mut touched: Vec<PathBuf> = Vec::new();
+        for repo in repos {
+            let path = repo.source_file.clone().ok_or_else(|| {
+                anyhow::anyhow!(
+                    "Repository {} is not defined under {}",
+                    repo.id,
+                    self.repos_dir.display()
+                )
+            })?;
+
+            repo_file::set_repo_enabled(&path, &repo.id, enabled)?;
+            if !touched.contains(&path) {
+                touched.push(path);
+            }
+        }
+
+        Ok(touched)
     }
 
     /// 获取缓存目录
