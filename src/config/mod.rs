@@ -842,7 +842,24 @@ mod tests {
     /// `--disableexcludes` 三种取值的生效范围（T-23/P3）
     #[test]
     fn test_package_is_excluded_respects_disable() {
-        todo!()
+        let main = ["vim*".to_string()];
+        let repo = ["tree".to_string()];
+        let disable = ["main".to_string(), "Ba*".to_string()];
+
+        // main 被停用；Base 被 Ba* 通配符命中，其 excludepkgs 也一并停用
+        assert!(!package_is_excluded("vim-enhanced", "Base", &main, &[], &disable));
+        assert!(!package_is_excluded("tree", "Base", &[], &repo, &disable));
+        // 通配符不匹配的仓库不受影响
+        assert!(package_is_excluded("tree", "Extras", &[], &repo, &disable));
+
+        // all 全部放行
+        assert!(!package_is_excluded(
+            "tree",
+            "Base",
+            &main,
+            &repo,
+            &["all".to_string()]
+        ));
     }
 
     /// `Config::load()` 端到端：`--disableexcludes` 的取值（含逗号分隔）进入配置
