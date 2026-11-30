@@ -69,7 +69,7 @@ impl DepFlags {
 
     /// Check if GREATER flag is set
     pub fn is_greater(&self) -> bool {
-        todo!()
+        self.0 & Self::GREATER.0 != 0
     }
 
     /// Check if EQUAL flag is set
