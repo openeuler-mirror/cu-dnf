@@ -312,7 +312,14 @@ mod tests {
 
     #[test]
     fn test_unreadable_lock_is_treated_as_stale() {
-        todo!()
+        let path = temp_lock_path("unreadable");
+        let _ = fs::remove_file(&path);
+        fs::write(&path, "garbage without pid field\n").unwrap();
+
+        let lock = TransactionLock::acquire(Some(&path)).unwrap();
+        assert!(lock.is_held());
+        drop(lock);
+        assert!(!path.exists());
     }
 
     #[test]
