@@ -233,11 +233,30 @@ mod tests {
 
     #[test]
     fn test_parse_metadata_timer_sync() {
-        todo!()
+        // 默认值与 dnf 一致（3 小时）
+        assert_eq!(MainConfig::default().metadata_timer_sync, 10800);
+
+        let config = MainConfig::parse("[main]\nmetadata_timer_sync=0\n").unwrap();
+        assert_eq!(config.metadata_timer_sync, 0);
+
+        // 负数同样表示关闭定时刷新
+        let config = MainConfig::parse("[main]\nmetadata_timer_sync=-1\n").unwrap();
+        assert!(config.metadata_timer_sync < 0);
     }
 
     #[test]
     fn test_parse_config() {
-        todo!()
+        let content = r#"
+[main]
+cachedir=/var/cache/dnf
+keepcache=True
+debuglevel=2
+gpgcheck=1
+"#;
+        let config = MainConfig::parse(content).unwrap();
+        assert_eq!(config.cachedir, PathBuf::from("/var/cache/dnf"));
+        assert!(config.keepcache);
+        assert_eq!(config.debuglevel, 2);
+        assert!(config.gpgcheck);
     }
 }
