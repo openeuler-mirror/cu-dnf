@@ -80,7 +80,43 @@ impl Nevra {
     /// Parse from full NVRA string
     /// Format: name-epoch:version-release.arch or name-version-release.arch
     pub fn from_string(s: &str) -> Option<Self> {
-        todo!()
+        let parts: Vec<&str> = s.split('-').collect();
+        if parts.len() < 3 {
+            return None;
+        }
+
+        // Extract architecture (last part)
+        let arch_idx = parts.len() - 1;
+        let arch = parts[arch_idx].to_string();
+
+        // Extract release (second to last)
+        let release_idx = parts.len() - 2;
+        let release = parts[release_idx].to_string();
+
+        // Version may contain "-" in name
+        let version_idx = parts.len() - 3;
+        let version = parts[version_idx].to_string();
+
+        // Name is the preceding parts
+        let name = parts[0..version_idx].join("-");
+
+        // Check for epoch
+        let (name, epoch, version) = if let Some(colon_pos) = version.find(':') {
+            let (epoch_str, ver) = version.split_at(colon_pos);
+            let epoch: u32 = epoch_str.parse().ok()?;
+            let name_with_epoch = format!("{}-{}", name, epoch_str);
+            (name_with_epoch, epoch, ver[1..].to_string())
+        } else {
+            (name, 0, version)
+        };
+
+        Some(Nevra {
+            name,
+            epoch,
+            version,
+            release,
+            arch,
+        })
     }
 
     /// Compare versions (RPM version comparison: EVR = Epoch:Version-Release)
