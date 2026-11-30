@@ -360,7 +360,7 @@ impl Config {
 
 /// 是否含通配符（dnf `util.is_glob_pattern()`）
 fn is_glob_pattern(pattern: &str) -> bool {
-    todo!()
+    pattern.contains(['*', '?', '['])
 }
 
 /// 通配符匹配仓库 ID（dnf 用 `fnmatch.fnmatch(repo_id, key)`）
