@@ -428,7 +428,7 @@ impl Config {
 
     /// 获取缓存目录
     pub fn cache_dir(&self) -> &PathBuf {
-        todo!()
+        &self.main.cachedir
     }
 
     /// `--source`（T-26b）：为每个已启用的二进制仓库启用对应的源码仓库
