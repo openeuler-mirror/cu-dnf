@@ -115,7 +115,18 @@ fn get_arch() -> String {
 
 /// 获取基础架构
 fn get_basearch() -> String {
-    todo!()
+    // 对于某些架构，basearch 和 arch 相同
+    // 对于 x86_64, basearch 是 x86_64
+    // 对于 i686, basearch 是 i386
+    match std::env::consts::ARCH {
+        "x86_64" => "x86_64".to_string(),
+        "aarch64" => "aarch64".to_string(),
+        "armv7hl" => "armhfp".to_string(),
+        "i686" | "i586" | "i386" => "i386".to_string(),
+        "ppc64le" => "ppc64le".to_string(),
+        "s390x" => "s390x".to_string(),
+        other => other.to_string(),
+    }
 }
 
 /// 获取发行版本
