@@ -141,7 +141,39 @@ impl RepoConfig {
     /// 遇到未知 key 只告警（与 dnf 的 `Repo X did not have a Y attr.` 一致），
     /// 读 `.repo` 文件时则静默忽略。
     pub fn set(&mut self, key: &str, value: &str) -> anyhow::Result<bool> {
-        todo!()
+        match key {
+            "name" => self.name = value.to_string(),
+            "baseurl" => {
+                self.baseurl = value
+                    .split('\n')
+                    .map(|s| s.trim().to_string())
+                    .filter(|s| !s.is_empty())
+                    .collect();
+            }
+            "metalink" => self.metalink = Some(value.to_string()),
+            "mirrorlist" => self.mirrorlist = Some(value.to_string()),
+            "enabled" => self.enabled = parse_bool(value)?,
+            "gpgcheck" => self.gpgcheck = parse_bool(value)?,
+            "gpgkey" => {
+                self.gpgkey = value
+                    .split('\n')
+                    .map(|s| s.trim().to_string())
+                    .filter(|s| !s.is_empty())
+                    .collect();
+            }
+            "priority" => self.priority = value.parse()?,
+            "cost" => self.cost = value.parse().unwrap_or(1000),
+            "skip_if_unavailable" => self.skip_if_unavailable = parse_bool(value)?,
+            "sslcacert" => self.sslcacert = Some(PathBuf::from(value)),
+            "sslclientcert" => self.sslclientcert = Some(PathBuf::from(value)),
+            "sslclientkey" => self.sslclientkey = Some(PathBuf::from(value)),
+            "sslverify" => self.sslverify = parse_bool(value)?,
+            "includepkgs" => self.includepkgs = parse_list(value),
+            // dnf 里 `exclude` 是 `excludepkgs` 的旧写法，两者等价
+            "excludepkgs" | "exclude" => self.excludepkgs = parse_list(value),
+            _ => return Ok(false),
+        }
+        Ok(true)
     }
 }
 
