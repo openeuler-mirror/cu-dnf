@@ -23,7 +23,11 @@ const DEFAULT_REPOS_DIR: &str = "/etc/yum.repos.d";
 /// 这样 `--installroot` 指向一个还没放配置文件的空根目录时，仍然能用宿主的
 /// `/etc/dnf/dnf.conf` 与 `/etc/yum.repos.d` 工作，和 dnf 一致。
 fn inside_installroot_or_host(path: &str) -> PathBuf {
-    todo!()
+    let inside = crate::rpm::under_root(path);
+    if crate::rpm::installroot().is_none() || inside.exists() {
+        return inside;
+    }
+    PathBuf::from(path)
 }
 
 /// 统一配置
