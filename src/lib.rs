@@ -6,5 +6,6 @@ pub mod cli;
 pub mod config;
 pub mod error;
 pub mod logging;
+pub mod package;
 pub mod rpm;
 pub mod utils;
