@@ -78,7 +78,7 @@ pub struct RepoConfig {
 }
 
 fn default_true() -> bool {
-    todo!()
+    true
 }
 
 impl RepoConfig {
