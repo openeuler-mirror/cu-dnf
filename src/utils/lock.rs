@@ -167,7 +167,7 @@ impl TransactionLock {
 
     /// 主动释放锁
     pub fn release(mut self) {
-        todo!()
+        self.remove_file();
     }
 
     /// 删除锁文件
