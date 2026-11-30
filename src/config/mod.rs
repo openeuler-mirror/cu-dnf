@@ -151,7 +151,13 @@ pub fn apply_repo_edits(repos: &mut [RepoConfig], edits: &[RepoEdit]) -> Vec<Unm
 /// 与 dnf 一致：命令行上后出现的那个生效（clap 的 `overrides_with` 保证
 /// 两个不会同时为真），都没给时沿用配置文件里 `best` 的值。
 pub fn best_from_cli(cli: &Cli, configured: bool) -> bool {
-    todo!()
+    if cli.nobest {
+        false
+    } else if cli.best {
+        true
+    } else {
+        configured
+    }
 }
 
 /// 仓库 ID 是否匹配 key（精确相等或通配符）
