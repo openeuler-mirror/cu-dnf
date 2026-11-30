@@ -64,7 +64,7 @@ impl DepFlags {
 
     /// Check if LESS flag is set
     pub fn is_less(&self) -> bool {
-        todo!()
+        self.0 & Self::LESS.0 != 0
     }
 
     /// Check if GREATER flag is set
