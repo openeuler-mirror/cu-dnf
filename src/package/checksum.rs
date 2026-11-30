@@ -29,7 +29,13 @@ pub enum ChecksumType {
 impl ChecksumType {
     /// 按元数据中的算法名解析
     pub fn from_name(name: &str) -> Option<Self> {
-        todo!()
+        match name.trim().to_ascii_lowercase().as_str() {
+            "md5" => Some(Self::Md5),
+            "sha" | "sha1" => Some(Self::Sha1),
+            "sha256" => Some(Self::Sha256),
+            "sha512" => Some(Self::Sha512),
+            _ => None,
+        }
     }
 
     /// 按十六进制串长度推断算法
