@@ -141,7 +141,14 @@ impl Nevra {
 
     /// Check if this NEVRA satisfies the version requirement
     pub fn satisfies(&self, other: &Nevra, flag: CompareFlag) -> bool {
-        todo!()
+        let cmp = self.compare(other);
+        match flag {
+            CompareFlag::Less => cmp == Ordering::Less,
+            CompareFlag::Greater => cmp == Ordering::Greater,
+            CompareFlag::Equal => cmp == Ordering::Equal,
+            CompareFlag::LessOrEqual => cmp != Ordering::Greater,
+            CompareFlag::GreaterOrEqual => cmp != Ordering::Less,
+        }
     }
 
     /// Format for display
