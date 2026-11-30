@@ -208,4 +208,30 @@ fn parse_bool(s: &str) -> anyhow::Result<bool> {
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
 
+    #[test]
+    fn test_default_config() {
+        let config = MainConfig::default();
+        assert_eq!(config.cachedir, PathBuf::from("/var/cache/dnf"));
+        assert!(config.keepcache);
+        assert!(config.gpgcheck);
+    }
+
+    #[test]
+    fn test_parse_bool() {
+        todo!()
+    }
+
+    #[test]
+    fn test_parse_metadata_timer_sync() {
+        todo!()
+    }
+
+    #[test]
+    fn test_parse_config() {
+        todo!()
+    }
+}
