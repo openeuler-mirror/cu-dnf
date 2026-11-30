@@ -341,4 +341,66 @@ fn compare_rpm_seg(a: &RpmSeg, b: &RpmSeg) -> Ordering {
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
 
+    #[test]
+    fn test_from_filename() {
+        let nevra = Nevra::from_filename("vim-9.0-1.oe2403.x86_64.rpm").unwrap();
+        assert_eq!(nevra.name, "vim");
+        assert_eq!(nevra.version, "9.0");
+        assert_eq!(nevra.release, "1.oe2403");
+        assert_eq!(nevra.arch, "x86_64");
+    }
+
+    #[test]
+    fn test_from_filename_no_epoch() {
+        todo!()
+    }
+
+    #[test]
+    fn test_compare() {
+        todo!()
+    }
+
+    #[test]
+    fn test_satisfies() {
+        todo!()
+    }
+
+    #[test]
+    fn test_to_string() {
+        todo!()
+    }
+
+    #[test]
+    fn test_name_only() {
+        todo!()
+    }
+
+    #[test]
+    fn test_rpm_vercmp_numeric() {
+        todo!()
+    }
+
+    #[test]
+    fn test_rpm_vercmp_alpha() {
+        todo!()
+    }
+
+    #[test]
+    fn test_rpm_vercmp_separators_end_a_segment() {
+        todo!()
+    }
+
+    #[test]
+    fn test_rpm_vercmp_release_numeric() {
+        todo!()
+    }
+
+    #[test]
+    fn test_rpm_vercmp_equal() {
+        todo!()
+    }
+}
