@@ -55,7 +55,7 @@ pub enum CuDnfError {
 /// 实现 From<rusqlite::Error> for CuDnfError
 impl From<rusqlite::Error> for CuDnfError {
     fn from(err: rusqlite::Error) -> Self {
-        todo!()
+        CuDnfError::HistoryError(err.to_string())
     }
 }
 
