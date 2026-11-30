@@ -1024,7 +1024,12 @@ mod tests {
 
     #[test]
     fn test_repo_edits_expands_repo_to_disable_all_then_enable() {
-        todo!()
+        let cli = cli_with(&["extra"], &[], &[], false);
+
+        assert_eq!(
+            repo_edits(&cli),
+            vec![RepoEdit::disable("*"), RepoEdit::enable("extra")]
+        );
     }
 
     #[test]
