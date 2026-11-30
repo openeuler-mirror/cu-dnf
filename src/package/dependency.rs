@@ -74,7 +74,7 @@ impl DepFlags {
 
     /// Check if EQUAL flag is set
     pub fn is_equal(&self) -> bool {
-        todo!()
+        self.0 & Self::EQUAL.0 != 0
     }
 
     /// Check if ANY flag is set (no version requirement)
