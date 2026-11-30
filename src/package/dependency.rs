@@ -265,7 +265,34 @@ impl Dependency {
 
     /// Format dependency for display
     pub fn to_display_string(&self) -> String {
-        todo!()
+        if self.flags.is_any() {
+            return self.name.clone();
+        }
+
+        let mut result = self.name.clone();
+
+        if self.flags.is_less() {
+            result.push_str(" < ");
+        } else if self.flags.is_greater() {
+            result.push_str(" > ");
+        } else if self.flags.is_equal() {
+            result.push_str(" = ");
+        }
+
+        if let Some(epoch) = self.epoch {
+            result.push_str(&format!("{}:", epoch));
+        }
+
+        if let Some(ref version) = self.version {
+            result.push_str(version);
+        }
+
+        if let Some(ref release) = self.release {
+            result.push('-');
+            result.push_str(release);
+        }
+
+        result
     }
 }
 
