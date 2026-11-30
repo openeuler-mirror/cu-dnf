@@ -62,7 +62,7 @@ impl From<rusqlite::Error> for CuDnfError {
 /// 实现 From<serde_json::Error> for CuDnfError
 impl From<serde_json::Error> for CuDnfError {
     fn from(err: serde_json::Error) -> Self {
-        todo!()
+        CuDnfError::HistoryError(err.to_string())
     }
 }
 
