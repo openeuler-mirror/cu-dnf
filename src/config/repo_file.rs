@@ -134,7 +134,10 @@ mod tests {
 
     #[test]
     fn test_update_option_skips_commented_lines() {
-        todo!()
+        let content = "[base]\n#enabled=1\nname=Base\n";
+        let updated = update_option(content, "base", "enabled", "0").unwrap();
+
+        assert_eq!(updated, "[base]\n#enabled=1\nname=Base\nenabled=0\n");
     }
 
     #[test]
