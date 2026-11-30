@@ -20,7 +20,7 @@ pub fn set_repo_option(path: &Path, repo_id: &str, key: &str, value: &str) -> Re
 
 /// 写回 `enabled`（`1` / `0`）
 pub fn set_repo_enabled(path: &Path, repo_id: &str, enabled: bool) -> Result<()> {
-    todo!()
+    set_repo_option(path, repo_id, "enabled", if enabled { "1" } else { "0" })
 }
 
 /// 纯函数版改写：段内已有该配置项则替换，否则追加到该段末尾；找不到段返回 `None`
