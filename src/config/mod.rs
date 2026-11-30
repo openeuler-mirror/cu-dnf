@@ -556,4 +556,213 @@ fn glob_matches(id: &str, pattern: &str) -> bool {
         .unwrap_or(false)
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
 
+    fn config_with(repos: Vec<RepoConfig>) -> Config {
+        Config {
+            main: MainConfig::default(),
+            repos,
+            vars: Vars::new(),
+            config_file: PathBuf::from("/etc/dnf/dnf.conf"),
+            repos_dir: PathBuf::from("/etc/yum.repos.d"),
+            refresh: false,
+            installroot: None,
+            unmatched_repos: Vec::new(),
+            disable_excludes: Vec::new(),
+        }
+    }
+
+    /// `--installroot`：配置文件 / 仓库目录 / 缓存目录都相对根目录解析（P6）
+    #[test]
+    fn test_installroot_prefixes_paths() {
+        todo!()
+    }
+
+    /// `--setvar`（T-23/P1）：会话级变量被注入并参与替换
+    #[test]
+    fn test_setvar_sets_session_variables() {
+        todo!()
+    }
+
+    /// `--releasever` 在 `--setvar` 之后应用，显式参数优先级更高
+    #[test]
+    fn test_setvar_releasever_cli_wins() {
+        todo!()
+    }
+
+    /// `--setvar` 的变量替换进仓库 URL（对应 dnf 的 substitutions）
+    #[test]
+    fn test_setvar_substitutes_repo_urls() {
+        todo!()
+    }
+
+    /// 非法的 `--setvar` 参数（缺 `=` 或 key 为空）按 dnf 报错
+    #[test]
+    fn test_apply_setvar_rejects_invalid() {
+        todo!()
+    }
+
+    /// `--setopt`（T-23/P2）：`main.` 前缀覆盖主配置，不带前缀也视为主配置
+    #[test]
+    fn test_setopt_overrides_main_config() {
+        todo!()
+    }
+
+    /// `--setopt` 值里可以再出现 `=`，只有第一个 `=` 是分隔符
+    #[test]
+    fn test_setopt_value_may_contain_equal() {
+        todo!()
+    }
+
+    /// `--setopt` 按 ID 与通配符匹配仓库并覆盖仓库配置
+    #[test]
+    fn test_setopt_overrides_repo_by_id_and_glob() {
+        todo!()
+    }
+
+    /// 未知 key / 没有仓库匹配时只告警，不中止、不改值
+    #[test]
+    fn test_setopt_unknown_key_or_repo_warns_without_failing() {
+        todo!()
+    }
+
+    /// 格式非法（缺 `=`）按 dnf 报错，与 `--setvar` 同款文案风格
+    #[test]
+    fn test_setopt_invalid_format_errors() {
+        todo!()
+    }
+
+    /// `Config::load()` 端到端：setopt 覆盖主配置与仓库配置
+    #[test]
+    fn test_setopt_applied_by_config_load() {
+        todo!()
+    }
+
+    /// `excludepkgs`（T-23/P3）：主配置与仓库配置的 glob 都能命中
+    ///
+    /// 函数按「调用方已传入该包所属仓库的 excludepkgs」设计（query 层按
+    /// `pkg.repo_id` 取对应仓库的列表），仓库隔离由调用方保证。
+    #[test]
+    fn test_package_is_excluded_matches_globs() {
+        todo!()
+    }
+
+    /// `--disableexcludes` 三种取值的生效范围（T-23/P3）
+    #[test]
+    fn test_package_is_excluded_respects_disable() {
+        todo!()
+    }
+
+    /// `Config::load()` 端到端：`--disableexcludes` 的取值（含逗号分隔）进入配置
+    #[test]
+    fn test_disable_excludes_parsed_by_config_load() {
+        todo!()
+    }
+
+    /// `enable_source_repos`（T-26b）：`-rpms` 后缀与普通 id 的子仓库规则，
+    /// 缺失的源仓库静默忽略、已启用的不重复计数
+    #[test]
+    fn test_enable_source_repos() {
+        todo!()
+    }
+
+    /// 造一个只填了仓库筛选参数的 Cli
+    ///
+    /// `Cli` 是 clap 的 derive 结构，测试里直接构造太啰嗦，这里借用
+    /// clap 自己的解析器：只解析全局参数 + 一个不做事的子命令。
+    fn cli_with(repo: &[&str], enable: &[&str], disable: &[&str], refresh: bool) -> Cli {
+        todo!()
+    }
+
+    fn ids(config: &Config) -> Vec<&str> {
+        todo!()
+    }
+
+    fn repo(id: &str, enabled: bool, source_file: &std::path::Path) -> RepoConfig {
+        todo!()
+    }
+
+    #[test]
+    fn test_matching_repos_by_exact_id() {
+        todo!()
+    }
+
+    #[test]
+    fn test_matching_repos_by_glob() {
+        todo!()
+    }
+
+    #[test]
+    fn test_set_repo_enabled_writes_back_and_reports_file() {
+        todo!()
+    }
+
+    #[test]
+    fn test_matching_repos_keeps_the_last_definition() {
+        todo!()
+    }
+
+    #[test]
+    fn test_set_repo_enabled_reports_unknown_repo() {
+        todo!()
+    }
+
+    // === T-21：`--repo` / `--enablerepo` / `--disablerepo` ===
+
+    #[test]
+    fn test_repo_edits_expands_repo_to_disable_all_then_enable() {
+        todo!()
+    }
+
+    #[test]
+    fn test_repo_edits_splits_comma_separated_ids() {
+        todo!()
+    }
+
+    #[test]
+    fn test_repo_edits_applies_disables_before_enables() {
+        todo!()
+    }
+
+    #[test]
+    fn test_apply_repo_edits_enables_disabled_repo() {
+        todo!()
+    }
+
+    #[test]
+    fn test_apply_repo_edits_supports_glob_and_reports_unmatched() {
+        todo!()
+    }
+
+    #[test]
+    fn test_apply_repo_edits_marks_unmatched_enable_as_error() {
+        todo!()
+    }
+
+    #[test]
+    fn test_apply_repo_edits_of_repo_keeps_only_requested() {
+        todo!()
+    }
+
+    #[test]
+    fn test_refresh_flag_is_carried_into_cli() {
+        todo!()
+    }
+
+    #[test]
+    fn test_best_flags_override_the_configured_value() {
+        todo!()
+    }
+
+    #[test]
+    fn test_repo_id_matches_exact_and_glob() {
+        todo!()
+    }
+
+    #[test]
+    fn test_enabled_repos_follows_applied_edits() {
+        todo!()
+    }
+}
