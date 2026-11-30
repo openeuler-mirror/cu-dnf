@@ -152,7 +152,7 @@ impl TransactionLock {
 
     /// 锁文件路径
     pub fn path(&self) -> &Path {
-        todo!()
+        &self.path
     }
 
     /// 当前持有者 PID
