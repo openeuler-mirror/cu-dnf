@@ -61,7 +61,12 @@ impl ChecksumType {
 
     /// 摘要对应的十六进制长度
     pub fn hex_len(&self) -> usize {
-        todo!()
+        match self {
+            Self::Md5 => 32,
+            Self::Sha1 => 40,
+            Self::Sha256 => 64,
+            Self::Sha512 => 128,
+        }
     }
 }
 
