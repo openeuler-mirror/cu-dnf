@@ -228,7 +228,40 @@ pub fn apply_setopt(
     repos: &mut [RepoConfig],
     items: &[String],
 ) -> anyhow::Result<()> {
-    todo!()
+    for item in items {
+        let Some((target, value)) = item.split_once('=') else {
+            anyhow::bail!("Invalid setopt argument: {}", item);
+        };
+
+        // 第一段是作用域：`main` / repoid（可含通配符）；不带前缀视为主配置
+        let (scope, key) = match target.split_once('.') {
+            Some((scope, key)) if !scope.is_empty() && !key.is_empty() => (scope, key),
+            _ => ("main", target),
+        };
+
+        if scope == "main" {
+            if !main.set(key, value)? {
+                eprintln!("Warning: Main config did not have a {} attr. -- ignoring", key);
+            }
+            continue;
+        }
+
+        let mut matched = 0;
+        for repo in repos.iter_mut().filter(|r| repo_id_matches(&r.id, scope)) {
+            if !repo.set(key, value)? {
+                eprintln!(
+                    "Warning: Repo {} did not have a {} attr. -- ignoring",
+                    repo.id, key
+                );
+            } else {
+                matched += 1;
+            }
+        }
+        if matched == 0 {
+            eprintln!("No matching repo to modify: {}", scope);
+        }
+    }
+    Ok(())
 }
 
 /// exclude 判定（T-23/P3）：仓库里的这个包是否要被排除
