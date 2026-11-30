@@ -90,7 +90,49 @@ impl RepoConfig {
 
     /// 解析仓库配置
     pub fn parse(content: &str) -> anyhow::Result<Vec<Self>> {
-        todo!()
+        let mut repos = Vec::new();
+        let mut current_repo: Option<RepoConfig> = None;
+
+        for line in content.lines() {
+            let line = line.trim();
+
+            // 跳过注释和空行
+            if line.is_empty() || line.starts_with('#') {
+                continue;
+            }
+
+            // 新仓库段
+            if line.starts_with('[') && line.ends_with(']') {
+                if let Some(repo) = current_repo.take() {
+                    repos.push(repo);
+                }
+                let id = line[1..line.len() - 1].to_string();
+                current_repo = Some(RepoConfig {
+                    id: id.clone(),
+                    name: id,
+                    ..Default::default()
+                });
+                continue;
+            }
+
+            // 配置项
+            if let Some(ref mut repo) = current_repo {
+                if line.contains('=') {
+                    let parts: Vec<&str> = line.splitn(2, '=').collect();
+                    if parts.len() == 2 {
+                        let key = parts[0].trim();
+                        let value = parts[1].trim();
+                        repo.set(key, value)?;
+                    }
+                }
+            }
+        }
+
+        if let Some(repo) = current_repo {
+            repos.push(repo);
+        }
+
+        Ok(repos)
     }
 
     /// 设置配置项
