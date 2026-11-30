@@ -202,7 +202,7 @@ impl Nevra {
 
 impl std::fmt::Display for Nevra {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        todo!()
+        write!(f, "{}", self.to_full_string())
     }
 }
 
