@@ -51,7 +51,12 @@ impl ChecksumType {
 
     /// 算法名（用于日志与报错）
     pub fn name(&self) -> &'static str {
-        todo!()
+        match self {
+            Self::Md5 => "md5",
+            Self::Sha1 => "sha1",
+            Self::Sha256 => "sha256",
+            Self::Sha512 => "sha512",
+        }
     }
 
     /// 摘要对应的十六进制长度
