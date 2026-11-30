@@ -1,0 +1,243 @@
+//! Configuration management
+
+mod vars;
+
+
+
+
+pub use vars::Vars;
+
+use crate::cli::Cli;
+use anyhow::Result;
+use std::path::{Path, PathBuf};
+
+/// 默认仓库配置目录（installroot 生效时会被放到根目录下）
+const DEFAULT_REPOS_DIR: &str = "/etc/yum.repos.d";
+
+/// dnf `conf._search_inside_installroot()`：installroot 下有这份配置就用它，
+/// 没有则回退宿主的（P6）
+///
+/// 这样 `--installroot` 指向一个还没放配置文件的空根目录时，仍然能用宿主的
+/// `/etc/dnf/dnf.conf` 与 `/etc/yum.repos.d` 工作，和 dnf 一致。
+fn inside_installroot_or_host(path: &str) -> PathBuf {
+    todo!()
+}
+
+/// 统一配置
+#[derive(Debug, Clone)]
+pub struct Config {
+    /// 主配置
+    pub main: MainConfig,
+
+    /// 仓库配置列表
+    pub repos: Vec<RepoConfig>,
+
+    /// 变量系统
+    pub vars: Vars,
+
+    /// 配置文件路径
+    pub config_file: PathBuf,
+
+    /// 仓库配置目录
+    pub repos_dir: PathBuf,
+
+    /// `--refresh`：本次执行把元数据当作已过期，强制重新下载
+    ///
+    /// 对应 dnf 的 `demands.freshest_metadata`（`dnf --refresh`）。
+    pub refresh: bool,
+
+    /// `--installroot`：把整棵目录树换到该目录下（P6）
+    ///
+    /// 生效后 rpm 调用带 `--root`，`cachedir` / `repos_dir` / 配置文件 / 锁文件
+    /// 等系统路径都相对它解析（与 dnf 的 `conf.installroot` 同口径）。
+    pub installroot: Option<PathBuf>,
+
+    /// `--repo` / `--enablerepo` / `--disablerepo` 里没匹配到任何仓库的项
+    ///
+    /// dnf 对两种情况处理不同：禁用没匹配上只打印 `No repository match: <id>`
+    /// 警告后继续，启用没匹配上则报 `Unknown repo: '<id>'` 并以 1 退出。
+    pub unmatched_repos: Vec<UnmatchedRepo>,
+
+    /// `--disableexcludes`（T-23/P3）：本次执行要停用的 exclude 范围
+    ///
+    /// 取值与 dnf 一致：`main`（跳过 `[main] exclude`）、`all`（全部不排除）、
+    /// 或仓库 ID / 通配符（跳过对应仓库的 `excludepkgs`）。
+    pub disable_excludes: Vec<String>,
+}
+
+/// 一次没匹配上任何仓库的筛选操作（T-21）
+///
+/// 与 dnf `cli.py::_configure_repos` 一致：禁用没匹配上只是告警，启用没匹配
+/// 上要报错退出，所以这里连「当时是启用还是禁用」一起记住。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UnmatchedRepo {
+    /// 用户写的仓库 ID 或通配符
+    pub pattern: String,
+    /// 这次操作是启用（true）还是禁用（false）
+    pub enable: bool,
+}
+
+/// 一条仓库启用/禁用操作，对应 dnf `opts.repos_ed` 里的 `(repo, operation)`
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RepoEdit {
+    /// 仓库 ID 或通配符
+    pub pattern: String,
+    /// 真为启用，假为禁用
+    pub enable: bool,
+}
+
+impl RepoEdit {
+    /// 启用匹配 `pattern` 的仓库
+    pub fn enable(pattern: impl Into<String>) -> Self {
+        todo!()
+    }
+
+    /// 禁用匹配 `pattern` 的仓库
+    pub fn disable(pattern: impl Into<String>) -> Self {
+        todo!()
+    }
+}
+
+/// 把 `--repo` / `--enablerepo` / `--disablerepo` 展开成操作序列
+///
+/// dnf 按参数在命令行里的出现顺序处理（`dnf/cli/cli.py::_configure_repos`），
+/// `--repo` 等价于在最前面插入 `--disablerepo=*`。clap 拿不到「出现顺序」，
+/// 这里固定为「先禁用后启用」：`--disablerepo=* --enablerepo=x` 得到 x 一个仓库。
+pub fn repo_edits(cli: &Cli) -> Vec<RepoEdit> {
+    todo!()
+}
+
+/// 与 dnf 一致：这几个参数的值按逗号或空白再拆一次（`option_parser._SplitCallback`）
+fn split_repo_ids(values: &[String]) -> impl Iterator<Item = String> + '_ {
+    todo!()
+}
+
+/// 按顺序把启用/禁用操作应用到仓库列表，返回没有匹配到任何仓库的操作
+///
+/// 返回顺序与 `edits` 一致，调用方据此复现 dnf 的输出顺序：
+/// 禁用的没匹配上是 `No repository match`，启用的没匹配上是 `Unknown repo`。
+pub fn apply_repo_edits(repos: &mut [RepoConfig], edits: &[RepoEdit]) -> Vec<UnmatchedRepo> {
+    todo!()
+}
+
+/// `--best` / `--nobest` 覆盖配置里的 `best`（T-22）
+///
+/// 与 dnf 一致：命令行上后出现的那个生效（clap 的 `overrides_with` 保证
+/// 两个不会同时为真），都没给时沿用配置文件里 `best` 的值。
+pub fn best_from_cli(cli: &Cli, configured: bool) -> bool {
+    todo!()
+}
+
+/// 仓库 ID 是否匹配 key（精确相等或通配符）
+pub fn repo_id_matches(id: &str, key: &str) -> bool {
+    todo!()
+}
+
+/// `--setvar=KEY=VALUE`（T-23/P1）：设置会话级变量
+///
+/// 与 dnf 的 `conf.substitutions[name] = value` 同口径：只影响本次执行，
+/// 仓库配置里 `$KEY` / `$releasever` 之类的占位符会被替换。
+/// CLI 的 `--releasever` 等价于 `--setvar=releasever=...` 的特例，在
+/// setvar 之后应用，因此显式参数的优先级更高。
+/// 格式非法时按 dnf 报 `Invalid setvar argument` 并退出。
+pub fn apply_setvar(vars: &mut Vars, items: &[String]) -> anyhow::Result<()> {
+    todo!()
+}
+
+/// `--setopt=[REPO.]KEY=VALUE`（T-23/P2）：覆盖本次执行的配置项
+///
+/// 与 dnf 同口径：
+/// - `main.<key>=<value>` 覆盖主配置；不带作用域前缀时也视为主配置；
+/// - `<repoid>.<key>=<value>` 按 ID（或通配符）匹配仓库后覆盖仓库配置；
+/// - 未知 key 只告警不中止（与 dnf 的 `Main config did not have a X attr.`
+///   / `Repo X did not have a Y attr.` 一致）；没有仓库匹配时同样只告警；
+/// - 值里可以再出现 `=`（如 URL），只有第一个 `=` 是分隔符。
+///
+/// 格式非法（缺 `=`）时按 dnf 报错并退出，与 `--setvar` 的处理一致。
+pub fn apply_setopt(
+    main: &mut MainConfig,
+    repos: &mut [RepoConfig],
+    items: &[String],
+) -> anyhow::Result<()> {
+    todo!()
+}
+
+/// exclude 判定（T-23/P3）：仓库里的这个包是否要被排除
+///
+/// 与 dnf 的 sack 语义一致——exclude 只作用于仓库候选，不影响已安装包，
+/// 查询与事务求解共用同一份结果。规则：
+/// - `[main] exclude` / `excludepkgs` 与仓库 `excludepkgs` 都按 glob 匹配包名；
+/// - `--disableexcludes=all` 关闭全部排除；
+/// - `--disableexcludes=main` 只关 `[main]` 的；
+/// - `--disableexcludes=<repoid>`（支持通配符）只关对应仓库的。
+pub fn package_is_excluded(
+    name: &str,
+    repo_id: &str,
+    main_exclude: &[String],
+    repo_exclude: &[String],
+    disable_excludes: &[String],
+) -> bool {
+    todo!()
+}
+
+impl Config {
+    /// 加载配置
+    pub fn load(cli: &Cli) -> Result<Self> {
+        todo!()
+    }
+
+    /// 获取启用的仓库
+    pub fn enabled_repos(&self) -> Vec<&RepoConfig> {
+        todo!()
+    }
+
+    /// 根据 ID 获取仓库
+    pub fn get_repo(&self, id: &str) -> Option<&RepoConfig> {
+        todo!()
+    }
+
+    /// 按 ID 或通配符匹配仓库（对应 dnf `RepoDict.get_matching()`）
+    ///
+    /// 同一个 ID 在多个 `.repo` 文件里出现时只保留最后加载的那个，与 dnf 的
+    /// `RepoDict`（后者覆盖前者）一致，写回也只改生效的那份文件。
+    pub fn matching_repos(&self, key: &str) -> Vec<&RepoConfig> {
+        todo!()
+    }
+
+    /// 把仓库的 `enabled` 写回配置文件，返回被修改的文件
+    ///
+    /// 与 dnf 的 `config-manager --set-enabled/--set-disabled` 同源同口径：
+    /// 按 ID（或通配符）匹配，写回该仓库所在的 `.repo` 文件。
+    pub fn set_repo_enabled(&self, key: &str, enabled: bool) -> Result<Vec<PathBuf>> {
+        todo!()
+    }
+
+    /// 获取缓存目录
+    pub fn cache_dir(&self) -> &PathBuf {
+        todo!()
+    }
+
+    /// `--source`（T-26b）：为每个已启用的二进制仓库启用对应的源码仓库
+    ///
+    /// 与 dnf `repos.enable_source_repos()`（repodict.py）同口径：
+    /// - 子仓库名规则：id 以 `-rpms` 结尾时为 `<id 去后缀>-source-rpms`，
+    ///   否则为 `<id>-source`；
+    /// - 只在全部已定义仓库里查找，找不到则静默忽略（dnf 的
+    ///   `_enable_sub_repos` 对 get_matching 空结果不做任何事）；
+    /// - 返回本次新启用的仓库 ID（供日志/测试使用）。
+    pub fn enable_source_repos(&mut self) -> Vec<String> {
+        todo!()
+    }
+}
+
+/// 是否含通配符（dnf `util.is_glob_pattern()`）
+fn is_glob_pattern(pattern: &str) -> bool {
+    todo!()
+}
+
+/// 通配符匹配仓库 ID（dnf 用 `fnmatch.fnmatch(repo_id, key)`）
+fn glob_matches(id: &str, pattern: &str) -> bool {
+    todo!()
+}
+
+
