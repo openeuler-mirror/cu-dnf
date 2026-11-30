@@ -305,4 +305,33 @@ impl std::fmt::Display for Dependency {
 // Import Ordering for comparison
 use std::cmp::Ordering;
 
+#[cfg(test)]
+mod tests {
+    use super::*;
 
+    #[test]
+    fn test_dep_flags_from_str() {
+        let flags = DepFlags::parse("LT");
+        assert!(flags.is_less());
+        assert!(!flags.is_greater());
+
+        let flags = DepFlags::parse("GE");
+        assert!(flags.is_greater());
+        assert!(flags.is_equal());
+    }
+
+    #[test]
+    fn test_dependency_from_string() {
+        todo!()
+    }
+
+    #[test]
+    fn test_dependency_satisfies() {
+        todo!()
+    }
+
+    #[test]
+    fn test_dependency_to_string() {
+        todo!()
+    }
+}
