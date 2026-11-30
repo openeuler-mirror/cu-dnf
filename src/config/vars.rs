@@ -110,7 +110,7 @@ impl Default for Vars {
 
 /// 获取当前架构
 fn get_arch() -> String {
-    todo!()
+    std::env::consts::ARCH.to_string()
 }
 
 /// 获取基础架构
