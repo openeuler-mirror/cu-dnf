@@ -167,7 +167,26 @@ impl MainConfig {
     /// 对未知 key 只告警（与 dnf 的 `Main config did not have a X attr.` 一致），
     /// 读配置文件时则静默忽略。
     pub fn set(&mut self, key: &str, value: &str) -> anyhow::Result<bool> {
-        todo!()
+        match key {
+            "cachedir" => self.cachedir = PathBuf::from(value),
+            "keepcache" => self.keepcache = parse_bool(value)?,
+            "debuglevel" => self.debuglevel = value.parse()?,
+            "logfile" => self.logfile = PathBuf::from(value),
+            "exactarch" => self.exactarch = parse_bool(value)?,
+            "obsoletes" => self.obsoletes = parse_bool(value)?,
+            "gpgcheck" => self.gpgcheck = parse_bool(value)?,
+            "plugins" => self.plugins = parse_bool(value)?,
+            "installonly_limit" => self.installonly_limit = value.parse()?,
+            "best" => self.best = parse_bool(value)?,
+            "skip_unavailable" => self.skip_unavailable = parse_bool(value)?,
+            "installroot" => self.installroot = Some(PathBuf::from(value)),
+            "metadata_expire" => self.metadata_expire = value.parse()?,
+            "metadata_timer_sync" => self.metadata_timer_sync = value.parse()?,
+            // dnf 里 `excludepkgs` 是 `exclude` 的旧写法，两者等价
+            "exclude" | "excludepkgs" => self.exclude = parse_list(value),
+            _ => return Ok(false),
+        }
+        Ok(true)
     }
 }
 
