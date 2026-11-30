@@ -380,7 +380,21 @@ impl Config {
     /// 同一个 ID 在多个 `.repo` 文件里出现时只保留最后加载的那个，与 dnf 的
     /// `RepoDict`（后者覆盖前者）一致，写回也只改生效的那份文件。
     pub fn matching_repos(&self, key: &str) -> Vec<&RepoConfig> {
-        todo!()
+        let matched: Vec<&RepoConfig> = self
+            .repos
+            .iter()
+            .filter(|r| repo_id_matches(&r.id, key))
+            .collect();
+
+        let mut result: Vec<&RepoConfig> = Vec::new();
+        for repo in matched {
+            match result.iter().position(|r| r.id == repo.id) {
+                Some(pos) => result[pos] = repo,
+                None => result.push(repo),
+            }
+        }
+
+        result
     }
 
     /// 把仓库的 `enabled` 写回配置文件，返回被修改的文件
