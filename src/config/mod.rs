@@ -729,7 +729,29 @@ mod tests {
     /// `--setopt` 按 ID 与通配符匹配仓库并覆盖仓库配置
     #[test]
     fn test_setopt_overrides_repo_by_id_and_glob() {
-        todo!()
+        let mut main = MainConfig::default();
+        let mut repos = vec![
+            RepoConfig {
+                id: "Base".to_string(),
+                ..Default::default()
+            },
+            RepoConfig {
+                id: "Base-debug".to_string(),
+                ..Default::default()
+            },
+        ];
+
+        apply_setopt(
+            &mut main,
+            &mut repos,
+            &["Base.priority=1".to_string(), "Ba*.cost=100".to_string()],
+        )
+        .unwrap();
+
+        assert_eq!(repos[0].priority, 1);
+        assert_eq!(repos[1].priority, 99); // 未被 Base. 精确匹配命中
+        assert_eq!(repos[0].cost, 100);
+        assert_eq!(repos[1].cost, 100);
     }
 
     /// 未知 key / 没有仓库匹配时只告警，不中止、不改值
