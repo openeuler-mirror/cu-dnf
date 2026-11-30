@@ -790,7 +790,36 @@ mod tests {
     /// `Config::load()` 端到端：setopt 覆盖主配置与仓库配置
     #[test]
     fn test_setopt_applied_by_config_load() {
-        todo!()
+        use clap::Parser;
+        use tempfile::TempDir;
+
+        let root = TempDir::new().unwrap();
+        std::fs::create_dir_all(root.path().join("etc/dnf")).unwrap();
+        std::fs::create_dir_all(root.path().join("etc/yum.repos.d")).unwrap();
+        std::fs::write(root.path().join("etc/dnf/dnf.conf"), "[main]\n").unwrap();
+        std::fs::write(
+            root.path().join("etc/yum.repos.d/base.repo"),
+            "[Base]\nname=Base\nenabled=1\n",
+        )
+        .unwrap();
+
+        let root_str = root.path().to_string_lossy().to_string();
+        let cli = Cli::parse_from([
+            "cu-dnf",
+            "--installroot",
+            &root_str,
+            "--setopt",
+            "main.keepcache=false",
+            "--setopt",
+            "Base.priority=1",
+            "list",
+        ]);
+        let config = Config::load(&cli).unwrap();
+        // 全局 installroot 是进程级状态，用完立刻还原，避免影响其它测试
+        crate::rpm::set_installroot(None);
+
+        assert!(!config.main.keepcache);
+        assert_eq!(config.repos[0].priority, 1);
     }
 
     /// `excludepkgs`（T-23/P3）：主配置与仓库配置的 glob 都能命中
