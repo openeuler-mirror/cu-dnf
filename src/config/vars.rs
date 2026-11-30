@@ -89,7 +89,16 @@ impl Vars {
     ///
     /// `--installroot` 时读根目录下的那份（dnf 的 `conf.releasever` 同口径）。
     pub fn detect_releasever(&self) -> Option<String> {
-        todo!()
+        let path = crate::rpm::under_root("/etc/os-release");
+        if let Ok(content) = std::fs::read_to_string(path) {
+            for line in content.lines() {
+                if line.starts_with("VERSION_ID=") {
+                    let value = line.split('=').nth(1)?;
+                    return Some(value.trim_matches('"').to_string());
+                }
+            }
+        }
+        None
     }
 }
 
