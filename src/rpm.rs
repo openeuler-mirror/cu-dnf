@@ -181,6 +181,12 @@ mod tests {
 
     #[test]
     fn test_command_without_root_has_no_args() {
-        todo!()
+        with_root(None, || {
+            let args: Vec<String> = command()
+                .get_args()
+                .map(|a| a.to_string_lossy().to_string())
+                .collect();
+            assert!(args.is_empty());
+        });
     }
 }
