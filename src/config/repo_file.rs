@@ -205,6 +205,11 @@ enabled=0
 
     #[test]
     fn test_set_repo_enabled_fails_for_unknown_repo() {
-        todo!()
+        let tmp = TempDir::new().unwrap();
+        let path = tmp.path().join("test.repo");
+        std::fs::write(&path, "[base]\nenabled=1\n").unwrap();
+
+        let err = set_repo_enabled(&path, "nosuch", false).unwrap_err();
+        assert!(err.to_string().contains("[nosuch]"));
     }
 }
