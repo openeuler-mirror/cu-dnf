@@ -930,7 +930,12 @@ mod tests {
     }
 
     fn ids(config: &Config) -> Vec<&str> {
-        todo!()
+        config
+            .repos
+            .iter()
+            .filter(|r| r.enabled)
+            .map(|r| r.id.as_str())
+            .collect()
     }
 
     fn repo(id: &str, enabled: bool, source_file: &std::path::Path) -> RepoConfig {
