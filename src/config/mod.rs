@@ -104,7 +104,10 @@ impl RepoEdit {
 
     /// 禁用匹配 `pattern` 的仓库
     pub fn disable(pattern: impl Into<String>) -> Self {
-        todo!()
+        Self {
+            pattern: pattern.into(),
+            enable: false,
+        }
     }
 }
 
