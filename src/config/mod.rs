@@ -691,7 +691,23 @@ mod tests {
     /// `--setopt`（T-23/P2）：`main.` 前缀覆盖主配置，不带前缀也视为主配置
     #[test]
     fn test_setopt_overrides_main_config() {
-        todo!()
+        let mut main = MainConfig::default();
+        let mut repos = Vec::new();
+
+        apply_setopt(
+            &mut main,
+            &mut repos,
+            &[
+                "main.best=false".to_string(),
+                "keepcache=0".to_string(),
+                "excludepkgs=vim emacs".to_string(),
+            ],
+        )
+        .unwrap();
+
+        assert!(!main.best);
+        assert!(!main.keepcache);
+        assert_eq!(main.exclude, ["vim", "emacs"]);
     }
 
     /// `--setopt` 值里可以再出现 `=`，只有第一个 `=` 是分隔符
