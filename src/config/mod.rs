@@ -907,7 +907,26 @@ mod tests {
     /// `Cli` 是 clap 的 derive 结构，测试里直接构造太啰嗦，这里借用
     /// clap 自己的解析器：只解析全局参数 + 一个不做事的子命令。
     fn cli_with(repo: &[&str], enable: &[&str], disable: &[&str], refresh: bool) -> Cli {
-        todo!()
+        let mut args = vec!["cu-dnf"];
+        if refresh {
+            args.push("--refresh");
+        }
+        for id in repo {
+            args.push("--repo");
+            args.push(id);
+        }
+        for id in enable {
+            args.push("--enablerepo");
+            args.push(id);
+        }
+        for id in disable {
+            args.push("--disablerepo");
+            args.push(id);
+        }
+        args.push("version");
+
+        use clap::Parser;
+        Cli::try_parse_from(args).expect("cli should parse")
     }
 
     fn ids(config: &Config) -> Vec<&str> {
