@@ -88,4 +88,64 @@ fn join(lines: &[String], newline: &str, original: &str) -> String {
     out
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tempfile::TempDir;
 
+    #[test]
+    fn test_update_option_replaces_existing_value() {
+        let content = "[base]\nname=Base\nenabled=1\nbaseurl=http://example.com\n";
+        let updated = update_option(content, "base", "enabled", "0").unwrap();
+
+        assert_eq!(
+            updated,
+            "[base]\nname=Base\nenabled=0\nbaseurl=http://example.com\n"
+        );
+    }
+
+    #[test]
+    fn test_update_option_appends_when_missing() {
+        todo!()
+    }
+
+    #[test]
+    fn test_update_option_appends_at_section_end() {
+        todo!()
+    }
+
+    #[test]
+    fn test_update_option_is_case_insensitive_and_keeps_indent() {
+        todo!()
+    }
+
+    #[test]
+    fn test_update_option_skips_commented_lines() {
+        todo!()
+    }
+
+    #[test]
+    fn test_update_option_preserves_comments_and_other_sections() {
+        todo!()
+    }
+
+    #[test]
+    fn test_update_option_returns_none_for_unknown_section() {
+        todo!()
+    }
+
+    #[test]
+    fn test_update_option_keeps_crlf() {
+        todo!()
+    }
+
+    #[test]
+    fn test_set_repo_enabled_writes_back_the_file() {
+        todo!()
+    }
+
+    #[test]
+    fn test_set_repo_enabled_fails_for_unknown_repo() {
+        todo!()
+    }
+}
