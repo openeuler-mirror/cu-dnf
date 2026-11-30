@@ -1070,7 +1070,28 @@ mod tests {
 
     #[test]
     fn test_apply_repo_edits_supports_glob_and_reports_unmatched() {
-        todo!()
+        let tmp = tempfile::TempDir::new().unwrap();
+        let mut repos = vec![
+            repo("os", true, &tmp.path().join("a.repo")),
+            repo("os-update", true, &tmp.path().join("a.repo")),
+            repo("extra", true, &tmp.path().join("a.repo")),
+        ];
+
+        let unmatched = apply_repo_edits(
+            &mut repos,
+            &[RepoEdit::disable("os*"), RepoEdit::disable("nosuch")],
+        );
+
+        assert_eq!(
+            unmatched,
+            vec![UnmatchedRepo {
+                pattern: "nosuch".to_string(),
+                enable: false
+            }]
+        );
+        assert!(!repos[0].enabled);
+        assert!(!repos[1].enabled);
+        assert!(repos[2].enabled);
     }
 
     #[test]
