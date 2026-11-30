@@ -251,7 +251,27 @@ mod tests {
 
     #[test]
     fn test_acquire_creates_lock_with_pid() {
-        todo!()
+        let path = temp_lock_path("acquire");
+        let _ = fs::remove_file(&path);
+
+        let lock = TransactionLock::acquire(Some(&path)).unwrap();
+        assert!(path.exists());
+        assert!(lock.is_held());
+        assert_eq!(lock.pid(), std::process::id());
+
+        let mut content = String::new();
+        fs::File::open(&path)
+            .unwrap()
+            .read_to_string(&mut content)
+            .unwrap();
+        assert_eq!(
+            TransactionLock::read_owner_pid(&path),
+            Some(std::process::id())
+        );
+        assert!(content.contains("program=cu-dnf"));
+
+        drop(lock);
+        assert!(!path.exists(), "lock file should be removed on drop");
     }
 
     #[test]
