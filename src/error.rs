@@ -95,7 +95,8 @@ mod tests {
 
     #[test]
     fn test_package_error() {
-        todo!()
+        let err = CuDnfError::PackageError("Package corrupted".to_string());
+        assert_eq!(err.to_string(), "Package error: Package corrupted");
     }
 
     #[test]
