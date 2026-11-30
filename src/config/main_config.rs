@@ -105,7 +105,25 @@ fn default_metadata_timer_sync() -> i64 {
 
 impl Default for MainConfig {
     fn default() -> Self {
-        todo!()
+        Self {
+            cachedir: default_cachedir(),
+            keepcache: true,
+            debuglevel: 2,
+            logfile: default_logfile(),
+            exactarch: true,
+            obsoletes: true,
+            gpgcheck: true,
+            plugins: true,
+            installonly_limit: 3,
+            best: true,
+            skip_unavailable: false,
+            installroot: None,
+            enabled_repos: vec![],
+            disabled_repos: vec![],
+            metadata_expire: default_metadata_expire(),
+            metadata_timer_sync: default_metadata_timer_sync(),
+            exclude: vec![],
+        }
     }
 }
 
