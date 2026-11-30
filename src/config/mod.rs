@@ -713,7 +713,17 @@ mod tests {
     /// `--setopt` 值里可以再出现 `=`，只有第一个 `=` 是分隔符
     #[test]
     fn test_setopt_value_may_contain_equal() {
-        todo!()
+        let mut main = MainConfig::default();
+        let mut repos = Vec::new();
+
+        apply_setopt(
+            &mut main,
+            &mut repos,
+            &["main.logfile=/var/log/a=b.log".to_string()],
+        )
+        .unwrap();
+
+        assert_eq!(main.logfile, PathBuf::from("/var/log/a=b.log"));
     }
 
     /// `--setopt` 按 ID 与通配符匹配仓库并覆盖仓库配置
