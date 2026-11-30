@@ -1,0 +1,136 @@
+//! Dependency management - models RPM package dependencies
+
+use crate::package::nevra::Nevra;
+use serde::{Deserialize, Serialize};
+
+/// Dependency type
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum DepType {
+    /// Requires - package dependencies
+    #[default]
+    Requires,
+    /// Provides - capabilities provided by package
+    Provides,
+    /// Conflicts - packages that cannot coexist
+    Conflicts,
+    /// Obsoletes - packages that are replaced
+    Obsoletes,
+    /// Recommends - weak dependencies
+    Recommends,
+    /// Suggests - even weaker recommendations
+    Suggests,
+    /// Supplements - enhance other packages
+    Supplements,
+    /// Enhances - enhanced by other packages
+    Enhances,
+}
+
+/// Dependency flags combination
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub struct DepFlags(u8);
+
+impl DepFlags {
+    /// Less than flag
+    pub const LESS: Self = Self(1);
+    /// Greater than flag
+    pub const GREATER: Self = Self(2);
+    /// Equal flag
+    pub const EQUAL: Self = Self(4);
+    /// Any version flag
+    pub const ANY: Self = Self(8);
+
+    /// Create DepFlags from string representation
+    /// Examples: "LT", "GT", "EQ", "LE", "GE"
+    pub fn parse(s: &str) -> Self {
+        todo!()
+    }
+
+    /// Check if LESS flag is set
+    pub fn is_less(&self) -> bool {
+        todo!()
+    }
+
+    /// Check if GREATER flag is set
+    pub fn is_greater(&self) -> bool {
+        todo!()
+    }
+
+    /// Check if EQUAL flag is set
+    pub fn is_equal(&self) -> bool {
+        todo!()
+    }
+
+    /// Check if ANY flag is set (no version requirement)
+    pub fn is_any(&self) -> bool {
+        todo!()
+    }
+
+    /// Check if this is a simple version requirement (EQ with specific version)
+    pub fn is_version_locked(&self) -> bool {
+        todo!()
+    }
+
+    /// 从原始位值构造 DepFlags
+    pub fn from_raw(raw: u8) -> Self {
+        todo!()
+    }
+
+    /// 从 RPM sense 数值标志构造 DepFlags
+    /// RPM sense 标志: RPMSENSE_LESS=0x02, RPMSENSE_GREATER=0x04, RPMSENSE_EQUAL=0x08
+    /// cu-dnf DepFlags: LESS=1, GREATER=2, EQUAL=4
+    pub fn from_rpm_sense(sense: u32) -> Self {
+        todo!()
+    }
+}
+
+/// Dependency relationship
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Dependency {
+    /// Dependency name (or capability)
+    pub name: String,
+    /// Dependency flags
+    pub flags: DepFlags,
+    /// Epoch (optional)
+    pub epoch: Option<u32>,
+    /// Version (optional)
+    pub version: Option<String>,
+    /// Release (optional)
+    pub release: Option<String>,
+    /// Pre-requires flag
+    pub pre: bool,
+}
+
+impl Dependency {
+    /// Create a new dependency with name only
+    pub fn new(name: String) -> Self {
+        todo!()
+    }
+
+    /// Parse dependency from string
+    /// Format: name or name <flags> version
+    /// Example: "bash", "vim >= 8.0", "glibc(LT 2.17)"
+    pub fn from_string(s: &str) -> Option<Self> {
+        todo!()
+    }
+
+    /// Check if this dependency is satisfied by the given capability and NEVRA
+    pub fn satisfies(&self, provide: &str, nevra: Option<&Nevra>) -> bool {
+        todo!()
+    }
+
+    /// Format dependency for display
+    pub fn to_display_string(&self) -> String {
+        todo!()
+    }
+}
+
+impl std::fmt::Display for Dependency {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        todo!()
+    }
+}
+
+// Import Ordering for comparison
+use std::cmp::Ordering;
+
+
