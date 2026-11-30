@@ -964,7 +964,18 @@ mod tests {
 
     #[test]
     fn test_matching_repos_by_glob() {
-        todo!()
+        let tmp = tempfile::TempDir::new().unwrap();
+        let config = config_with(vec![
+            repo("os", true, &tmp.path().join("a.repo")),
+            repo("os-update", true, &tmp.path().join("a.repo")),
+        ]);
+
+        let ids: Vec<&str> = config
+            .matching_repos("os*")
+            .iter()
+            .map(|r| r.id.as_str())
+            .collect();
+        assert_eq!(ids, ["os", "os-update"]);
     }
 
     #[test]
