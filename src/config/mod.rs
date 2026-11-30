@@ -865,7 +865,19 @@ mod tests {
     /// `Config::load()` 端到端：`--disableexcludes` 的取值（含逗号分隔）进入配置
     #[test]
     fn test_disable_excludes_parsed_by_config_load() {
-        todo!()
+        use clap::Parser;
+
+        let cli = Cli::parse_from([
+            "cu-dnf",
+            "--disableexcludes",
+            "main,Base",
+            "--disableexcludes",
+            "Up*",
+            "list",
+        ]);
+        let config = Config::load(&cli).unwrap();
+
+        assert_eq!(config.disable_excludes, ["main", "Base", "Up*"]);
     }
 
     /// `enable_source_repos`（T-26b）：`-rpms` 后缀与普通 id 的子仓库规则，
