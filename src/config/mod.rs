@@ -950,7 +950,16 @@ mod tests {
 
     #[test]
     fn test_matching_repos_by_exact_id() {
-        todo!()
+        let tmp = tempfile::TempDir::new().unwrap();
+        let config = config_with(vec![
+            repo("base", true, &tmp.path().join("a.repo")),
+            repo("extra", false, &tmp.path().join("b.repo")),
+        ]);
+
+        let matched = config.matching_repos("extra");
+        assert_eq!(matched.len(), 1);
+        assert_eq!(matched[0].id, "extra");
+        assert!(config.matching_repos("nosuch").is_empty());
     }
 
     #[test]
