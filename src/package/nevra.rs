@@ -49,7 +49,32 @@ impl Nevra {
     /// Format: name-version-release.arch.rpm
     /// Example: vim-9.0-1.oe2403.x86_64.rpm
     pub fn from_filename(filename: &str) -> Option<Self> {
-        todo!()
+        let filename = filename.trim_end_matches(".rpm");
+
+        // Find the last . to get arch
+        let last_dot = filename.rfind('.')?;
+        let arch = filename[last_dot + 1..].to_string();
+
+        // Find the last - before arch to separate version-release from name
+        let before_arch = &filename[..last_dot];
+        let last_dash = before_arch.rfind('-')?;
+
+        let release = before_arch[last_dash + 1..].to_string();
+
+        // Now find the - before release to get version
+        let version_release = &before_arch[..last_dash];
+        let last_dash2 = version_release.rfind('-')?;
+
+        let version = version_release[last_dash2 + 1..].to_string();
+        let name = version_release[..last_dash2].to_string();
+
+        Some(Nevra {
+            name,
+            epoch: 0,
+            version,
+            release,
+            arch,
+        })
     }
 
     /// Parse from full NVRA string
