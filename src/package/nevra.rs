@@ -302,7 +302,16 @@ fn rpm_segments(s: &str) -> Vec<RpmSeg> {
 }
 
 fn flush_segment(current: &mut String, is_digit: &mut Option<bool>, segs: &mut Vec<RpmSeg>) {
-    todo!()
+    if current.is_empty() {
+        return;
+    }
+    let seg = if is_digit.unwrap() {
+        RpmSeg::Digits(std::mem::take(current))
+    } else {
+        RpmSeg::Alpha(std::mem::take(current))
+    };
+    segs.push(seg);
+    *is_digit = None;
 }
 
 /// Compare two RPM version segments
