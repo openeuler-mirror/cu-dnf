@@ -356,7 +356,12 @@ mod tests {
 
     #[test]
     fn test_from_filename_no_epoch() {
-        todo!()
+        let nevra = Nevra::from_filename("bash-5.1-8.el8.x86_64.rpm").unwrap();
+        assert_eq!(nevra.name, "bash");
+        assert_eq!(nevra.version, "5.1");
+        assert_eq!(nevra.release, "8.el8");
+        assert_eq!(nevra.arch, "x86_64");
+        assert_eq!(nevra.epoch, 0);
     }
 
     #[test]
