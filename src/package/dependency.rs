@@ -72,7 +72,7 @@ impl DepFlags {
 
     /// 从原始位值构造 DepFlags
     pub fn from_raw(raw: u8) -> Self {
-        todo!()
+        Self(raw)
     }
 
     /// 从 RPM sense 数值标志构造 DepFlags
