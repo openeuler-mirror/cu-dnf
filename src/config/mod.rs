@@ -367,7 +367,7 @@ impl Config {
 
     /// 获取启用的仓库
     pub fn enabled_repos(&self) -> Vec<&RepoConfig> {
-        todo!()
+        self.repos.iter().filter(|r| r.enabled).collect()
     }
 
     /// 根据 ID 获取仓库
