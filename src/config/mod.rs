@@ -1139,7 +1139,8 @@ mod tests {
 
     #[test]
     fn test_refresh_flag_is_carried_into_cli() {
-        todo!()
+        assert!(cli_with(&[], &[], &[], true).refresh);
+        assert!(!cli_with(&[], &[], &[], false).refresh);
     }
 
     #[test]
