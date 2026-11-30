@@ -338,11 +338,37 @@ mod tests {
 
     #[test]
     fn test_dependency_satisfies() {
-        todo!()
+        let dep = Dependency::from_string("bash").unwrap();
+        assert!(dep.satisfies("bash", None));
+
+        // Use GE for greater than or equal
+        let dep = Dependency::from_string("vim GE 8.0").unwrap();
+        let vim_nevra = Nevra::new(
+            "vim".to_string(),
+            0,
+            "9.0".to_string(),
+            "1.el8".to_string(),
+            "x86_64".to_string(),
+        );
+        assert!(dep.satisfies("vim", Some(&vim_nevra)));
+
+        let vim_old = Nevra::new(
+            "vim".to_string(),
+            0,
+            "7.0".to_string(),
+            "1.el8".to_string(),
+            "x86_64".to_string(),
+        );
+        assert!(!dep.satisfies("vim", Some(&vim_old)));
     }
 
     #[test]
     fn test_dependency_to_string() {
-        todo!()
+        let dep = Dependency::new("bash".to_string());
+        assert_eq!(dep.to_display_string(), "bash");
+
+        let dep = Dependency::from_string("vim >= 8.0").unwrap();
+        let s = dep.to_display_string();
+        assert!(s.contains("vim"));
     }
 }
