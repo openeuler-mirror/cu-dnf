@@ -111,7 +111,10 @@ mod tests {
 
     #[test]
     fn test_join_root_slash_is_no_op() {
-        todo!()
+        assert_eq!(
+            join_root(Some(Path::new("/")), "/var/cache/dnf"),
+            PathBuf::from("/var/cache/dnf")
+        );
     }
 
     #[test]
