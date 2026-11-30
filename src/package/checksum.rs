@@ -88,7 +88,11 @@ pub fn normalize(value: &str) -> String {
 
 /// 推断校验和使用的算法（无法识别时返回 `None`）
 pub fn detect_type(expected: &str) -> Option<ChecksumType> {
-    todo!()
+    let normalized = normalize(expected);
+    if normalized.is_empty() || !normalized.chars().all(|c| c.is_ascii_hexdigit()) {
+        return None;
+    }
+    ChecksumType::from_hex_len(normalized.len())
 }
 
 /// 计算文件的校验和（十六进制小写）
