@@ -158,7 +158,7 @@ impl RpmPackage {
 
 impl Default for RpmPackage {
     fn default() -> Self {
-        todo!()
+        Self::new(String::new(), String::new(), String::new(), String::new())
     }
 }
 
