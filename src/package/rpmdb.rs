@@ -83,7 +83,7 @@ impl InstalledPackage {
 
     /// `name.arch`，与 dnf 列表第一列一致
     pub fn na(&self) -> String {
-        todo!()
+        format!("{}.{}", self.name, self.arch)
     }
 }
 
