@@ -277,16 +277,26 @@ mod tests {
 
     #[test]
     fn test_verify_file_checksum_mismatch() {
-        todo!()
+        let path = write_temp("verify-mismatch", b"payload");
+        let err = verify_file_checksum(&path, Some(&"0".repeat(64))).unwrap_err();
+        let msg = err.to_string();
+        assert!(msg.contains("Checksum mismatch"), "{}", msg);
+        assert!(msg.contains("sha256"), "{}", msg);
+        let _ = std::fs::remove_file(&path);
     }
 
     #[test]
     fn test_verify_file_checksum_skips_unknown_or_empty() {
-        todo!()
+        let path = write_temp("verify-skip", b"payload");
+        assert!(verify_file_checksum(&path, None).is_ok());
+        assert!(verify_file_checksum(&path, Some("")).is_ok());
+        assert!(verify_file_checksum(&path, Some("deadbeef")).is_ok());
+        let _ = std::fs::remove_file(&path);
     }
 
     #[test]
     fn test_file_checksum_missing_file() {
-        todo!()
+        let path = std::path::PathBuf::from("/definitely/not/exists.rpm");
+        assert!(file_checksum(&path, ChecksumType::Sha256).is_err());
     }
 }
