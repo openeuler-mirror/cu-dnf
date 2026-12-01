@@ -70,7 +70,33 @@ impl GpgPolicy {
 
 /// 校验 RPM 包的 GPG 签名
 pub fn check_package_signature(path: &Path, policy: GpgPolicy) -> GpgCheckOutcome {
-    todo!()
+    if !policy.is_enabled() {
+        return GpgCheckOutcome::Skipped;
+    }
+
+    if !path.exists() {
+        return GpgCheckOutcome::Missing;
+    }
+
+    // 强制 C locale：rpm 的 `--checksig` 简略输出会被本地化
+    // （中文环境下为 "digests 签名 确定"，英文为 "digests signatures OK"），
+    // 而且简略模式在缺公钥时同样返回 SIGNATURES NOT OK，无法区分
+    // “缺公钥”和“签名损坏”，因此统一使用详细的 `-Kv` 输出。
+    let output = match crate::rpm::command()
+        .env("LC_ALL", "C")
+        .arg("-Kv")
+        .arg(path)
+        .output()
+    {
+        Ok(output) => output,
+        Err(e) => {
+            return GpgCheckOutcome::Failed(format!("Failed to execute rpm -Kv: {}", e))
+        }
+    };
+
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    parse_checksig_output(&format!("{}{}", stdout, stderr))
 }
 
 /// 解析 `rpm -Kv` / `rpm --checksig` 输出
