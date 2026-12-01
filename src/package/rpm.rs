@@ -154,7 +154,7 @@ impl RpmPackage {
 
     /// Check if package conflicts with another
     pub fn conflicts_with(&self, other: &str) -> bool {
-        todo!()
+        self.conflicts.iter().any(|c| c.name == other)
     }
 
     /// Check if package obsoletes another
