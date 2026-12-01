@@ -135,7 +135,24 @@ impl GpgContext {
 
     /// 使用已加载的密钥验证包
     fn verify_with_loaded_keys(&self, package_path: &str, package_name: &str) -> VerifyResult {
-        todo!()
+        // 检查包文件是否存在
+        let path = PathBuf::from(package_path);
+        if !path.exists() {
+            return VerifyResult::invalid(
+                package_name.to_string(),
+                format!("Package file not found: {}", package_path),
+            );
+        }
+
+        // 首先尝试导入已加载的密钥到RPM
+        for key in self.loaded_keys.values() {
+            if let Err(e) = self.import_key_to_rpm(key) {
+                tracing::warn!("Failed to import key {}: {}", key.id, e);
+            }
+        }
+
+        // 使用rpm命令验证签名
+        self.rpm_verify_signature(package_path, package_name)
     }
 
     /// 使用系统密钥验证包
