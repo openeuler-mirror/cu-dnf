@@ -202,7 +202,11 @@ mod tests {
 
     #[test]
     fn test_gpg_key_display_name() {
-        todo!()
+        let key = GpgKey::from_url(
+            "ABC123".to_string(),
+            "http://example.com/gpg.key".to_string(),
+        );
+        assert_eq!(key.display_name(), "ABC123");
     }
 
     #[test]
