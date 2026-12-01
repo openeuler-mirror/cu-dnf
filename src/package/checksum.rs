@@ -229,7 +229,13 @@ mod tests {
 
     #[test]
     fn test_detect_type_by_hex_len() {
-        todo!()
+        assert_eq!(detect_type(&"0".repeat(32)), Some(ChecksumType::Md5));
+        assert_eq!(detect_type(&"a".repeat(40)), Some(ChecksumType::Sha1));
+        assert_eq!(detect_type(&"A".repeat(64)), Some(ChecksumType::Sha256));
+        assert_eq!(detect_type(&"f".repeat(128)), Some(ChecksumType::Sha512));
+        assert_eq!(detect_type("deadbeef"), None);
+        assert_eq!(detect_type(""), None);
+        assert_eq!(detect_type("zz"), None);
     }
 
     #[test]
