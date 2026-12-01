@@ -24,7 +24,13 @@ pub enum VerifierError {
 
 impl std::fmt::Display for VerifierError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        todo!()
+        match self {
+            VerifierError::KeyLoadFailed(msg) => write!(f, "Failed to load GPG key: {}", msg),
+            VerifierError::VerifyFailed(msg) => write!(f, "Signature verification failed: {}", msg),
+            VerifierError::PackageNotFound(msg) => write!(f, "Package not found: {}", msg),
+            VerifierError::KeyUnavailable(msg) => write!(f, "GPG key unavailable: {}", msg),
+            VerifierError::CommandFailed(msg) => write!(f, "Command execution failed: {}", msg),
+        }
     }
 }
 
