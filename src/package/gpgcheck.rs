@@ -301,19 +301,25 @@ mod tests {
     /// 真实输出（包被篡改：signature tag BAD）
     #[test]
     fn test_parse_real_corrupted_output() {
-        todo!()
+        let output = "error: /tmp/pkg.rpm: signature tag[4]: BAD, tag 1004 type 7 offset 66051 count 1734439522 len 4\n";
+        let outcome = parse_checksig_output(output);
+        assert!(!outcome.is_accepted());
+        assert!(!outcome.is_missing_key());
     }
 
     /// 真实输出（篡改 payload 时 rpm 走错误分支）
     #[test]
     fn test_parse_real_not_ok_output() {
-        todo!()
+        let outcome = parse_checksig_output("/tmp/pkg.rpm: digests SIGNATURES NOT OK\n");
+        assert!(!outcome.is_accepted());
+        assert!(!outcome.is_missing_key());
     }
 
     /// 中文 locale 下的 `--checksig` 简明输出（已签名且校验通过）
     #[test]
     fn test_parse_localized_signed_output() {
-        todo!()
+        let outcome = parse_checksig_output("/tmp/pkg.rpm: digests 签名 确定\n");
+        assert!(outcome.is_accepted());
     }
 
     /// 摘要校验失败的另一种真实输出：BAD 出现在摘要行
