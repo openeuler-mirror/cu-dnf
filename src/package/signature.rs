@@ -1,0 +1,118 @@
+//! Signature information structures
+
+use serde::{Deserialize, Serialize};
+
+/// 签名类型
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum SignatureType {
+    /// RSA
+    #[default]
+    Rsa,
+    /// DSA
+    Dsa,
+    /// ECDSA
+    Ecdsa,
+    /// EdDSA
+    Eddsa,
+}
+
+/// 验证状态
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum VerifyStatus {
+    /// 未验证
+    #[default]
+    NotVerified,
+    /// 验证通过
+    Valid,
+    /// 验证失败
+    Invalid,
+    /// 密钥不存在
+    KeyNotFound,
+    /// 签名不存在
+    SignatureNotFound,
+    /// 过期
+    Expired,
+}
+
+/// 签名信息
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SignatureInfo {
+    /// 签名类型
+    pub signature_type: SignatureType,
+    /// 密钥 ID
+    pub key_id: String,
+    /// 签名时间戳
+    pub timestamp: Option<u64>,
+    /// 验证状态
+    pub status: VerifyStatus,
+    /// 签名算法
+    pub algorithm: Option<String>,
+}
+
+impl Default for SignatureInfo {
+    fn default() -> Self {
+        todo!()
+    }
+}
+
+impl SignatureInfo {
+    /// 创建新的签名信息
+    pub fn new(key_id: String) -> Self {
+        todo!()
+    }
+
+    /// 检查签名是否有效
+    pub fn is_valid(&self) -> bool {
+        todo!()
+    }
+
+    /// 获取状态的描述
+    pub fn status_description(&self) -> &'static str {
+        todo!()
+    }
+}
+
+/// 验证结果
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct VerifyResult {
+    /// 验证状态
+    pub status: VerifyStatus,
+    /// 错误信息
+    pub error_message: Option<String>,
+    /// 签名详情
+    pub signature_info: Option<SignatureInfo>,
+    /// 密钥指纹
+    pub key_fingerprint: Option<String>,
+    /// 包名（被验证的包）
+    pub package_name: Option<String>,
+}
+
+impl Default for VerifyResult {
+    fn default() -> Self {
+        todo!()
+    }
+}
+
+impl VerifyResult {
+    /// 创建验证通过的结果
+    pub fn valid(package_name: String) -> Self {
+        todo!()
+    }
+
+    /// 创建验证失败的结果
+    pub fn invalid(package_name: String, error: String) -> Self {
+        todo!()
+    }
+
+    /// 创建密钥不存在的结果
+    pub fn key_not_found(package_name: String, key_id: String) -> Self {
+        todo!()
+    }
+
+    /// 检查是否验证通过
+    pub fn is_valid(&self) -> bool {
+        todo!()
+    }
+}
+
+
