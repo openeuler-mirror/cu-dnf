@@ -154,7 +154,15 @@ pub fn parse_checksig_output(output: &str) -> GpgCheckOutcome {
 
 /// 取输出中的签名行（用于日志与报错信息）
 fn first_signature_line(output: &str) -> String {
-    todo!()
+    output
+        .lines()
+        .map(str::trim)
+        .find(|line| {
+            let upper = line.to_ascii_uppercase();
+            upper.contains("SIGNATURE") || upper.contains("NOKEY")
+        })
+        .unwrap_or_else(|| output.trim())
+        .to_string()
 }
 
 /// 校验 RPM 包签名，不通过时返回错误（供事务执行链路使用）
