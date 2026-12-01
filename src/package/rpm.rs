@@ -44,7 +44,7 @@ impl PackageSize {
 
     /// Get formatted package size
     pub fn formatted_package(&self) -> String {
-        todo!()
+        Self::format_size(self.package)
     }
 
     /// Get formatted installed size
