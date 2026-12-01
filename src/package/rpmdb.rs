@@ -155,7 +155,37 @@ pub fn fill_files(packages: &mut [InstalledPackage]) -> Result<()> {
 
 /// 解析 description / URL 输出，返回按 `name.arch` 索引的 `(url, description)`
 pub fn parse_details(output: &str) -> HashMap<String, (String, String)> {
-    todo!()
+    let mut result: HashMap<String, (String, String)> = HashMap::new();
+    let mut key = String::new();
+    let mut url = String::new();
+    let mut description = String::new();
+    let mut in_package = false;
+
+    for line in output.lines() {
+        if let Some(rest) = line.strip_prefix("===PKG===\t") {
+            let mut fields = rest.splitn(3, '\t');
+            key = fields.next().unwrap_or("").trim().to_string();
+            url = fields.next().unwrap_or("").trim().to_string();
+            description = fields.next().unwrap_or("").trim_end().to_string();
+            in_package = true;
+        } else if line.trim() == "===END===" {
+            if in_package && !key.is_empty() {
+                result.insert(key.clone(), (url.clone(), description.clone()));
+            }
+            in_package = false;
+            key.clear();
+            url.clear();
+            description.clear();
+        } else if in_package {
+            // description 的续行：保留换行，dnf 也是拿整段文本去匹配
+            if !description.is_empty() {
+                description.push('\n');
+            }
+            description.push_str(line.trim_end());
+        }
+    }
+
+    result
 }
 
 /// 给已安装包填充 description / URL（`search --all` 需要）
