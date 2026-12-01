@@ -154,7 +154,10 @@ impl GpgConfig {
 
     /// 创建宽松模式的配置
     pub fn relaxed() -> Self {
-        todo!()
+        Self {
+            mode: GpgMode::Relaxed,
+            ..Default::default()
+        }
     }
 
     /// 创建禁用验证的配置
