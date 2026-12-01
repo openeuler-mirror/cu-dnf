@@ -6,6 +6,7 @@ mod gpg;
 mod gpgcheck;
 mod local_rpm;
 mod nevra;
+mod rpm;
 mod signature;
 mod verifier;
 
@@ -18,7 +19,7 @@ pub use gpgcheck::{
 pub use local_rpm::{LocalRpm, CMDLINE_REPO_ID};
 pub use nevra::{CompareFlag, Nevra};
 
-
+pub use rpm::RpmPackage;
 
 pub use signature::{SignatureInfo, VerifyResult, VerifyStatus};
 pub use verifier::{GpgContext, PackageVerifier};
