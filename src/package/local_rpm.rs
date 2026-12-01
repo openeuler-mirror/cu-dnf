@@ -302,7 +302,11 @@ mod tests {
 
     #[test]
     fn test_is_srpm_spec() {
-        todo!()
+        assert!(LocalRpm::is_srpm_spec("hello-1.0-1.oe2403.src.rpm"));
+        assert!(LocalRpm::is_srpm_spec("./pkgs/hello.nosrc.rpm"));
+        // 普通 .rpm 是二进制包，不是 SRPM
+        assert!(!LocalRpm::is_srpm_spec("hello-1.0-1.oe2403.x86_64.rpm"));
+        assert!(!LocalRpm::is_srpm_spec("hello"));
     }
 
     /// `build_require_names`：版本约束丢弃、rich 依赖跳过、去重保序（T-25）
