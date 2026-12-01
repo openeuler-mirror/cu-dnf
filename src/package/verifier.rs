@@ -142,7 +142,28 @@ impl GpgContext {
 
     /// 执行实际验证
     fn perform_verification(&self, package_path: &str, package_name: &str) -> VerifyResult {
-        todo!()
+        // 首先确保有可用的密钥
+        if self.loaded_keys.is_empty() {
+            // 尝试从系统导入密钥
+            if let Ok(system_keys) = self.load_system_keys() {
+                if system_keys.is_empty() {
+                    return VerifyResult::key_not_found(
+                        package_name.to_string(),
+                        "No GPG key available".to_string(),
+                    );
+                }
+                // 将系统密钥添加到上下文中（不保存到loaded_keys，只用于验证）
+                return self.verify_with_system_keys(package_path, package_name, &system_keys);
+            } else {
+                return VerifyResult::key_not_found(
+                    package_name.to_string(),
+                    "No GPG key configured".to_string(),
+                );
+            }
+        }
+
+        // 使用已加载的密钥进行验证
+        self.verify_with_loaded_keys(package_path, package_name)
     }
 
     /// 使用已加载的密钥验证包
@@ -250,12 +271,70 @@ impl GpgContext {
 
     /// 从rpm输出中提取密钥ID
     fn extract_key_id_from_output(&self, output: &str) -> String {
-        todo!()
+        // 尝试从输出中提取密钥ID
+        // 输出格式通常类似于：bash-5.1.8-3.oe2203.x86_64: (RSA, MD5, SHA1: OK)
+        // 或者：bash-5.1.8-3.oe2203.x86_64: (RSA, SHA256, ID: ABC123DEF456): OK
+
+        // 查找ID:模式
+        if let Some(start) = output.find("ID:") {
+            let rest = &output[start + 3..];
+            // 跳过空格，提取ID（通常是16进制字符串）
+            let id: String = rest
+                .chars()
+                .skip_while(|c| c.is_whitespace())
+                .take_while(|c| c.is_alphanumeric())
+                .collect();
+            if !id.is_empty() {
+                return id;
+            }
+        }
+
+        "unknown".to_string()
     }
 
     /// 导入密钥到RPM数据库
     fn import_key_to_rpm(&self, key: &GpgKey) -> Result<()> {
-        todo!()
+        // 如果有本地路径，导入密钥
+        if let Some(ref local_path) = key.local_path {
+            if local_path.exists() {
+                let output = crate::rpm::command()
+                    .args(["--import", local_path.to_str().unwrap_or("")])
+                    .output()
+                    .map_err(|e| VerifierError::CommandFailed(e.to_string()))?;
+
+                if !output.status.success() {
+                    let stderr = String::from_utf8_lossy(&output.stderr);
+                    tracing::warn!("Failed to import key from {:?}: {}", local_path, stderr);
+                } else {
+                    tracing::info!("Successfully imported GPG key from {:?}", local_path);
+                }
+            }
+        }
+
+        // 如果有远程URL，尝试下载并导入
+        if let Some(ref url) = key.url {
+            if url.starts_with("http://")
+                || url.starts_with("https://")
+                || url.starts_with("ftp://")
+            {
+                // 下载密钥到临时文件
+                let temp_dir = std::env::temp_dir();
+                let key_filename = url.split('/').last().unwrap_or("gpg.key");
+                let temp_path = temp_dir.join(key_filename);
+
+                // 下载密钥
+                if let Ok(response) = reqwest::blocking::get(url) {
+                    if let Ok(bytes) = response.bytes() {
+                        if std::fs::write(&temp_path, &bytes).is_ok() {
+                            let _ = self.import_key_from_path(&temp_path);
+                            let _ = std::fs::remove_file(&temp_path);
+                        }
+                    }
+                }
+            }
+        }
+
+        Ok(())
     }
 
     /// 从文件路径导入密钥
