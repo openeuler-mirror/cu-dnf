@@ -79,7 +79,18 @@ impl LocalRpm {
 
     /// 转成参与求解的 `Solvable`（仓库标记为 `@commandline`，携带本地文件路径）
     pub fn to_solvable(&self) -> Solvable {
-        todo!()
+        Solvable {
+            nevra: self.nevra.clone(),
+            repo_id: CMDLINE_REPO_ID.to_string(),
+            requires: self.requires.clone(),
+            provides: self.provides.clone(),
+            installed: false,
+            local_path: Some(self.path.clone()),
+            download_size: self.file_size,
+            installed_size: self.installed_size,
+            location: Some(self.path.display().to_string()),
+            ..Default::default()
+        }
     }
 
     /// 是否应被当作「本地 RPM 文件路径」而不是包名
