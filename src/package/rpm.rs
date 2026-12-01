@@ -18,7 +18,11 @@ pub struct PackageSize {
 impl PackageSize {
     /// Create new PackageSize
     pub fn new(package: u64, archive: u64, installed: u64) -> Self {
-        todo!()
+        Self {
+            package,
+            archive,
+            installed,
+        }
     }
 
     /// Format size for display (human readable)
