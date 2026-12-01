@@ -87,7 +87,11 @@ impl LocalRpm {
     /// 取 dnf `_parse_specs()`（`.rpm` 后缀 / URL）与 cu-dnf 既有约定
     /// （`/`、`./`、`../` 开头的路径）的并集。
     pub fn is_local_spec(spec: &str) -> bool {
-        todo!()
+        spec.ends_with(".rpm")
+            || spec.starts_with('/')
+            || spec.starts_with("./")
+            || spec.starts_with("../")
+            || FILE_SCHEMES.iter().any(|s| spec.starts_with(s))
     }
 
     /// 是否应被当作「源码 RPM 文件」（T-25，`builddep` 的 BuildRequires 来源）
