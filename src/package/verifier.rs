@@ -546,8 +546,53 @@ impl PackageVerifier {
 
     /// 导入所有已配置的密钥到RPM
     pub fn import_keys(&self) -> Result<()> {
-        todo!()
+        self.gpg_context.import_all_keys()
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
 
+    #[test]
+    fn test_gpg_context_new() {
+        let context = GpgContext::new(GpgConfig::default());
+        assert!(context.is_verification_enabled());
+    }
+
+    #[test]
+    fn test_gpg_context_disabled() {
+        let context = GpgContext::new(GpgConfig::disabled());
+        assert!(!context.is_verification_enabled());
+    }
+
+    #[test]
+    fn test_gpg_context_add_key() {
+        todo!()
+    }
+
+    #[test]
+    fn test_package_verifier_disabled() {
+        todo!()
+    }
+
+    #[test]
+    fn test_should_abort_on_failure_strict() {
+        todo!()
+    }
+
+    #[test]
+    fn test_cache_stats() {
+        todo!()
+    }
+
+    #[test]
+    fn test_clear_cache() {
+        todo!()
+    }
+
+    #[test]
+    fn test_extract_key_id_from_output() {
+        todo!()
+    }
+}
