@@ -110,7 +110,8 @@ impl LocalRpm {
     ///
     /// 返回（源码包名，BuildRequires 包名列表，被跳过的 rich 依赖）。
     pub fn load_build_requires(path: &Path) -> Result<(String, Vec<String>, Vec<String>)> {
-        todo!()
+        let rpm = LocalRpm::load(path)?;
+        Ok(build_require_names(&rpm))
     }
 
     /// 从 sourcerpm 文件名解析（name, version, release）（T-26b）
