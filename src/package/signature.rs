@@ -51,7 +51,13 @@ pub struct SignatureInfo {
 
 impl Default for SignatureInfo {
     fn default() -> Self {
-        todo!()
+        Self {
+            signature_type: SignatureType::Rsa,
+            key_id: String::new(),
+            timestamp: None,
+            status: VerifyStatus::NotVerified,
+            algorithm: None,
+        }
     }
 }
 
