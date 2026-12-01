@@ -103,7 +103,7 @@ impl GpgMode {
 
     /// 检查是否为严格模式
     pub fn is_strict(&self) -> bool {
-        todo!()
+        matches!(self, GpgMode::Strict)
     }
 }
 
