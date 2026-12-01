@@ -168,7 +168,11 @@ mod tests {
 
     #[test]
     fn test_signature_info_is_valid() {
-        todo!()
+        let mut sig = SignatureInfo::default();
+        assert!(!sig.is_valid());
+
+        sig.status = VerifyStatus::Valid;
+        assert!(sig.is_valid());
     }
 
     #[test]
