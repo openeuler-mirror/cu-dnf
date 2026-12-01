@@ -52,7 +52,11 @@ pub enum GpgPolicy {
 impl GpgPolicy {
     /// 由仓库 gpgcheck 开关构造策略
     pub fn from_gpgcheck(enabled: bool) -> Self {
-        todo!()
+        if enabled {
+            Self::Strict
+        } else {
+            Self::Disabled
+        }
     }
 
     /// 是否需要真正执行校验
