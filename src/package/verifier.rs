@@ -150,7 +150,53 @@ impl GpgContext {
 
     /// 从系统加载密钥
     fn load_system_keys(&self) -> Result<Vec<GpgKey>> {
-        todo!()
+        let mut keys = Vec::new();
+
+        // 检查常见的 GPG 密钥目录，首先检查自定义密钥目录
+        let mut key_paths = Vec::new();
+
+        // 添加自定义密钥目录（如果配置）
+        if let Some(ref custom_key_dir) = self.config.key_dir {
+            key_paths.push(custom_key_dir.clone());
+        }
+
+        // 添加默认密钥目录（`--installroot` 时读根目录下的那份，P6）
+        key_paths.extend(vec![
+            crate::rpm::under_root("/etc/pki/rpm-gpg"),
+            crate::rpm::under_root("/etc/yum/vars/gpgkey"),
+            PathBuf::from("/usr/share/distribution-gpg-keys"),
+            crate::rpm::under_root("/etc/dnf/protected.d"),
+        ]);
+
+        for key_dir in key_paths {
+            if key_dir.exists() && key_dir.is_dir() {
+                if let Ok(entries) = std::fs::read_dir(&key_dir) {
+                    for entry in entries.flatten() {
+                        let path = entry.path();
+                        if path.extension().map(|e| e == "gpg").unwrap_or(false)
+                            || path.extension().map(|e| e == "key").unwrap_or(false)
+                            || path.extension().map(|e| e == "pub").unwrap_or(false)
+                        {
+                            let id = path
+                                .file_name()
+                                .and_then(|n| n.to_str())
+                                .unwrap_or("unknown")
+                                .to_string();
+                            keys.push(GpgKey::from_local_path(id, path));
+                        }
+                    }
+                }
+            }
+        }
+
+        // 如果系统目录没有密钥，尝试从RPM数据库获取已导入的密钥信息
+        if keys.is_empty() {
+            if let Ok(rpm_keys) = self.get_imported_rpm_keys() {
+                keys.extend(rpm_keys);
+            }
+        }
+
+        Ok(keys)
     }
 
     /// 获取RPM数据库中已导入的密钥信息
