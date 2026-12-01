@@ -401,18 +401,45 @@ mod tests {
 
     #[test]
     fn test_load_reports_missing_file_with_dnf_wording() {
-        todo!()
+        let err = LocalRpm::load(Path::new("/definitely/not/here.rpm")).unwrap_err();
+        assert!(err.to_string().contains("Can not load RPM file: /definitely/not/here.rpm."));
     }
 
     #[test]
     fn test_load_rejects_non_rpm_file() {
-        todo!()
+        let tmp = tempfile::TempDir::new().unwrap();
+        let path = tmp.path().join("not-an-rpm.rpm");
+        std::fs::write(&path, "definitely not an rpm").unwrap();
+
+        // `rpm -qp` 解析失败，同样按 "Can not load RPM file" 处理
+        let err = LocalRpm::load(&path).unwrap_err();
+        assert!(err.to_string().contains("Can not load RPM file"));
     }
 
     /// 有真实 rpm 可执行时才跑：构造一个最小 src.rpm 之外的场景较难，
     /// 这里只验证 `to_solvable()` 的字段填充。
     #[test]
     fn test_to_solvable_carries_local_path() {
-        todo!()
+        let rpm = LocalRpm {
+            path: PathBuf::from("/tmp/words-3.0-34.ule4.noarch.rpm"),
+            nevra: Nevra {
+                name: "words".to_string(),
+                epoch: 0,
+                version: "3.0".to_string(),
+                release: "34.ule4".to_string(),
+                arch: "noarch".to_string(),
+            },
+            requires: vec![Dependency::new("filesystem".to_string())],
+            provides: vec![Dependency::new("words".to_string())],
+            file_size: 2048,
+            installed_size: 4096,
+        };
+
+        let solvable = rpm.to_solvable();
+        assert_eq!(solvable.repo_id, CMDLINE_REPO_ID);
+        assert_eq!(solvable.local_path.as_deref(), Some(rpm.path.as_path()));
+        assert_eq!(solvable.download_size, 2048);
+        assert_eq!(solvable.installed_size, 4096);
+        assert!(!solvable.installed);
     }
 }
