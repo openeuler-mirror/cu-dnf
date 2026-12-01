@@ -377,7 +377,15 @@ impl PackageVerifier {
 
     /// 验证单个包
     pub fn verify(&mut self, package_path: &str, package_name: &str) -> VerifyResult {
-        todo!()
+        if !self.gpgcheck_enabled {
+            tracing::debug!(
+                "GPG check is disabled, skipping verification for {}",
+                package_name
+            );
+            return VerifyResult::valid(package_name.to_string());
+        }
+
+        self.gpg_context.verify_package(package_path, package_name)
     }
 
     /// 验证多个包
