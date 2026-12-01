@@ -551,4 +551,141 @@ fn run_rpm(queryformat: &str) -> Result<String> {
     Ok(String::from_utf8_lossy(&output.stdout).to_string())
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
 
+    fn pkg(name: &str, version: &str, release: &str) -> InstalledPackage {
+        InstalledPackage {
+            name: name.to_string(),
+            epoch: 0,
+            version: version.to_string(),
+            release: release.to_string(),
+            arch: "x86_64".to_string(),
+            summary: format!("{name} summary"),
+            description: String::new(),
+            url: String::new(),
+            provides: vec![name.to_string()],
+            requires: Vec::new(),
+            files: Vec::new(),
+        }
+    }
+
+    fn names(packages: &[InstalledPackage]) -> Vec<&str> {
+        packages.iter().map(|p| p.name.as_str()).collect()
+    }
+
+    fn available(name: &str, version: &str, obsoletes: Vec<Dependency>) -> PackageInfo {
+        available_in(name, version, "baseos", obsoletes)
+    }
+
+    fn available_in(
+        name: &str,
+        version: &str,
+        repo_id: &str,
+        obsoletes: Vec<Dependency>,
+    ) -> PackageInfo {
+        todo!()
+    }
+
+    fn obsoletes_dep(name: &str, flags: DepFlags, version: &str) -> Dependency {
+        todo!()
+    }
+
+    #[test]
+    fn test_parse_installed_basic() {
+        todo!()
+    }
+
+    #[test]
+    fn test_parse_installed_skips_gpg_pubkey_and_broken_lines() {
+        todo!()
+    }
+
+    #[test]
+    fn test_fill_deps_provides_and_requires() {
+        todo!()
+    }
+
+    #[test]
+    fn test_parse_details_keeps_multiline_description() {
+        todo!()
+    }
+
+    #[test]
+    fn test_fill_details_fills_url_and_description() {
+        todo!()
+    }
+
+    #[test]
+    fn test_fill_deps_ignores_unknown_package() {
+        todo!()
+    }
+
+    #[test]
+    fn test_select_extras_excludes_packages_present_in_repos() {
+        todo!()
+    }
+
+    #[test]
+    fn test_select_extras_empty_repo_set_lists_everything() {
+        todo!()
+    }
+
+    #[test]
+    fn test_select_obsoletes_matches_by_name() {
+        todo!()
+    }
+
+    #[test]
+    fn test_select_obsoletes_respects_version_constraint() {
+        todo!()
+    }
+
+    #[test]
+    fn test_keep_highest_priority_repos_drops_lower_priority_versions() {
+        todo!()
+    }
+
+    #[test]
+    fn test_keep_highest_priority_repos_keeps_everything_without_priorities() {
+        todo!()
+    }
+
+    #[test]
+    fn test_select_obsoletes_excludes_newer_installed_package() {
+        todo!()
+    }
+
+    #[test]
+    fn test_select_obsoletes_lists_every_obsoleting_version() {
+        todo!()
+    }
+
+    #[test]
+    fn test_select_obsoletes_ignores_unrelated_packages() {
+        todo!()
+    }
+
+
+    #[test]
+    fn test_select_autoremovable_skips_user_installed_and_needed_packages() {
+        todo!()
+    }
+
+    /// 保守默认：无 dependency 记录的叶子包不进入候选
+    #[test]
+    fn test_select_autoremovable_conservative_untracked() {
+        todo!()
+    }
+
+    #[test]
+    fn test_select_autoremovable_ignores_self_reference() {
+        todo!()
+    }
+
+    #[test]
+    fn test_select_autoremovable_resolves_provides() {
+        todo!()
+    }
+}
