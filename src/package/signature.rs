@@ -140,7 +140,13 @@ impl VerifyResult {
 
     /// 创建密钥不存在的结果
     pub fn key_not_found(package_name: String, key_id: String) -> Self {
-        todo!()
+        Self {
+            status: VerifyStatus::KeyNotFound,
+            error_message: Some(format!("GPG key not found: {}", key_id)),
+            signature_info: None,
+            key_fingerprint: None,
+            package_name: Some(package_name),
+        }
     }
 
     /// 检查是否验证通过
