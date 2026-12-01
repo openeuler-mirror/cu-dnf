@@ -98,7 +98,7 @@ impl GpgMode {
 
     /// 检查是否启用验证
     pub fn is_enabled(&self) -> bool {
-        todo!()
+        !matches!(self, GpgMode::None)
     }
 
     /// 检查是否为严格模式
