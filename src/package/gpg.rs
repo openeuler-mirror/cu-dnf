@@ -25,7 +25,15 @@ pub struct GpgKey {
 impl GpgKey {
     /// 从 URL 创建密钥
     pub fn from_url(id: String, url: String) -> Self {
-        todo!()
+        Self {
+            id,
+            name: None,
+            url: Some(url),
+            local_path: None,
+            fingerprint: None,
+            trusted: false,
+            expires: None,
+        }
     }
 
     /// 从本地路径创建密钥
