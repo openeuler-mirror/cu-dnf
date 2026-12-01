@@ -129,7 +129,7 @@ impl RpmPackage {
 
     /// Get the package version string
     pub fn version_string(&self) -> String {
-        todo!()
+        format!("{}-{}", self.nevra.version, self.nevra.release)
     }
 
     /// Get the full package NEVRA string
