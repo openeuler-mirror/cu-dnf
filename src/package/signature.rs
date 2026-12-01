@@ -72,7 +72,7 @@ impl SignatureInfo {
 
     /// 检查签名是否有效
     pub fn is_valid(&self) -> bool {
-        todo!()
+        self.status == VerifyStatus::Valid
     }
 
     /// 获取状态的描述
