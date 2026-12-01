@@ -228,7 +228,13 @@ mod tests {
 
     #[test]
     fn test_parse_signature_ok_with_fingerprint() {
-        todo!()
+        let outcome = parse_checksig_output(
+            "vim-9.0-1.x86_64.rpm: rsa sha256 signature: OK, key fingerprint: 1234abcd\n",
+        );
+        match outcome {
+            GpgCheckOutcome::Valid { info } => assert!(info.contains("fingerprint")),
+            other => panic!("unexpected outcome: {:?}", other),
+        }
     }
 
     #[test]
