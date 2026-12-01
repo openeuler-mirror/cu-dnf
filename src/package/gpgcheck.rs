@@ -159,7 +159,22 @@ fn first_signature_line(output: &str) -> String {
 
 /// 校验 RPM 包签名，不通过时返回错误（供事务执行链路使用）
 pub fn verify_package_signature_or_error(path: &Path, package: &str, policy: GpgPolicy) -> Result<()> {
-    todo!()
+    match check_package_signature(path, policy) {
+        outcome if outcome.is_accepted() => Ok(()),
+        outcome if outcome.is_missing_key() => Err(CuDnfError::GpgError(format!(
+            "Public key for {} is not installed; import it with 'cu-dnf gpg-import <key-file>'",
+            package
+        ))),
+        GpgCheckOutcome::Failed(msg) => Err(CuDnfError::GpgError(format!(
+            "Signature verification failed for {}: {}",
+            package, msg
+        ))),
+        GpgCheckOutcome::Missing => Err(CuDnfError::GpgError(format!(
+            "Cannot verify signature of {}: package file not found",
+            package
+        ))),
+        _ => Ok(()),
+    }
 }
 
 
