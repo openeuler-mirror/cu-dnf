@@ -1,0 +1,205 @@
+//! GPG signature verifier implementation
+
+use super::gpg::{GpgConfig, GpgKey, GpgMode};
+use super::signature::{SignatureInfo, VerifyResult, VerifyStatus};
+use crate::config::RepoConfig;
+use crate::error::{CuDnfError, Result};
+use std::collections::HashMap;
+use std::path::PathBuf;
+
+/// 验证器错误
+#[derive(Debug, Clone)]
+pub enum VerifierError {
+    /// 密钥加载失败
+    KeyLoadFailed(String),
+    /// 签名验证失败
+    VerifyFailed(String),
+    /// 包不存在
+    PackageNotFound(String),
+    /// 密钥不可用
+    KeyUnavailable(String),
+    /// 执行命令失败
+    CommandFailed(String),
+}
+
+impl std::fmt::Display for VerifierError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        todo!()
+    }
+}
+
+impl std::error::Error for VerifierError {}
+
+impl From<VerifierError> for CuDnfError {
+    fn from(err: VerifierError) -> Self {
+        todo!()
+    }
+}
+
+/// GPG 上下文
+pub struct GpgContext {
+    /// 配置
+    config: GpgConfig,
+    /// 已加载的密钥
+    loaded_keys: HashMap<String, GpgKey>,
+    /// 缓存的验证结果
+    cache: HashMap<String, VerifyResult>,
+}
+
+impl GpgContext {
+    /// 创建新的 GPG 上下文
+    pub fn new(config: GpgConfig) -> Self {
+        todo!()
+    }
+
+    /// 从仓库配置创建 GPG 上下文
+    pub fn from_repo_config(repo_config: &RepoConfig) -> Self {
+        todo!()
+    }
+
+    /// 添加密钥
+    pub fn add_key(&mut self, key: GpgKey) {
+        todo!()
+    }
+
+    /// 获取密钥
+    pub fn get_key(&self, key_id: &str) -> Option<&GpgKey> {
+        todo!()
+    }
+
+    /// 获取配置
+    pub fn config(&self) -> &GpgConfig {
+        todo!()
+    }
+
+    /// 检查是否启用验证
+    pub fn is_verification_enabled(&self) -> bool {
+        todo!()
+    }
+
+    /// 验证包签名
+    pub fn verify_package(&mut self, package_path: &str, package_name: &str) -> VerifyResult {
+        todo!()
+    }
+
+    /// 执行实际验证
+    fn perform_verification(&self, package_path: &str, package_name: &str) -> VerifyResult {
+        todo!()
+    }
+
+    /// 使用已加载的密钥验证包
+    fn verify_with_loaded_keys(&self, package_path: &str, package_name: &str) -> VerifyResult {
+        todo!()
+    }
+
+    /// 使用系统密钥验证包
+    fn verify_with_system_keys(
+        &self,
+        package_path: &str,
+        package_name: &str,
+        _keys: &[GpgKey],
+    ) -> VerifyResult {
+        todo!()
+    }
+
+    /// 使用rpm命令验证签名
+    fn rpm_verify_signature(&self, package_path: &str, package_name: &str) -> VerifyResult {
+        todo!()
+    }
+
+    /// 从rpm输出中提取密钥ID
+    fn extract_key_id_from_output(&self, output: &str) -> String {
+        todo!()
+    }
+
+    /// 导入密钥到RPM数据库
+    fn import_key_to_rpm(&self, key: &GpgKey) -> Result<()> {
+        todo!()
+    }
+
+    /// 从文件路径导入密钥
+    pub fn import_key_from_path(&self, path: &PathBuf) -> Result<()> {
+        todo!()
+    }
+
+    /// 从系统加载密钥
+    fn load_system_keys(&self) -> Result<Vec<GpgKey>> {
+        todo!()
+    }
+
+    /// 获取RPM数据库中已导入的密钥信息
+    fn get_imported_rpm_keys(&self) -> Result<Vec<GpgKey>> {
+        todo!()
+    }
+
+    /// 导入所有已加载的密钥到RPM
+    pub fn import_all_keys(&self) -> Result<()> {
+        todo!()
+    }
+
+    /// 直接验证 RPM 包的 GPG 签名（使用 RPM 数据库已导入的密钥）
+    ///
+    /// 此方法不依赖内部缓存或配置模式，直接调用 `rpm --checksig`
+    /// 验证指定的 RPM 包文件。适用于 CLI 层面的签名检查。
+    pub fn verify_package_signature(&self, package_path: &str, package_name: &str) -> VerifyResult {
+        todo!()
+    }
+
+    /// 清除缓存
+    pub fn clear_cache(&mut self) {
+        todo!()
+    }
+
+    /// 获取缓存统计
+    pub fn cache_stats(&self) -> (usize, usize) {
+        todo!()
+    }
+}
+
+impl Default for GpgContext {
+    fn default() -> Self {
+        todo!()
+    }
+}
+
+/// 包验证器
+pub struct PackageVerifier {
+    /// GPG 上下文
+    gpg_context: GpgContext,
+    /// 全局 GPG 检查是否启用
+    gpgcheck_enabled: bool,
+}
+
+impl PackageVerifier {
+    /// 创建新的包验证器
+    pub fn new(gpgcheck_enabled: bool) -> Self {
+        todo!()
+    }
+
+    /// 从仓库配置创建验证器
+    pub fn from_repo_config(repo_config: &RepoConfig) -> Self {
+        todo!()
+    }
+
+    /// 验证单个包
+    pub fn verify(&mut self, package_path: &str, package_name: &str) -> VerifyResult {
+        todo!()
+    }
+
+    /// 验证多个包
+    pub fn verify_batch(&mut self, packages: &[(&str, &str)]) -> Vec<VerifyResult> {
+        todo!()
+    }
+
+    /// 检查验证失败时是否终止
+    pub fn should_abort_on_failure(&self, result: &VerifyResult) -> bool {
+        todo!()
+    }
+
+    /// 导入所有已配置的密钥到RPM
+    pub fn import_keys(&self) -> Result<()> {
+        todo!()
+    }
+}
+
+
