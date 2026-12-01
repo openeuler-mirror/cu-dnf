@@ -177,7 +177,63 @@ impl GpgContext {
 
     /// 使用rpm命令验证签名
     fn rpm_verify_signature(&self, package_path: &str, package_name: &str) -> VerifyResult {
-        todo!()
+        // 使用rpm --checksig命令验证签名
+        let output = crate::rpm::command()
+            .args(["--checksig", package_path])
+            .output();
+
+        match output {
+            Ok(result) => {
+                let stdout = String::from_utf8_lossy(&result.stdout);
+                let stderr = String::from_utf8_lossy(&result.stderr);
+                let output_str = format!("{}{}", stdout, stderr);
+
+                // rpm --checksig 返回以下标识：
+                // - OK: 签名验证通过
+                // - NOKEY: 密钥未找到
+                // - BAD: 签名无效
+                // - FAILURE: 验证失败
+
+                if output_str.contains("OK")
+                    && !output_str.contains("NOKEY")
+                    && !output_str.contains("BAD")
+                {
+                    // 提取密钥ID（如果可用）
+                    let key_id = self.extract_key_id_from_output(&output_str);
+
+                    let mut sig_info = SignatureInfo::new(key_id.clone());
+                    sig_info.status = VerifyStatus::Valid;
+
+                    VerifyResult {
+                        status: VerifyStatus::Valid,
+                        error_message: None,
+                        signature_info: Some(sig_info),
+                        key_fingerprint: Some(key_id),
+                        package_name: Some(package_name.to_string()),
+                    }
+                } else if output_str.contains("NOKEY") {
+                    VerifyResult::key_not_found(
+                        package_name.to_string(),
+                        "GPG key not found in RPM database".to_string(),
+                    )
+                } else if output_str.contains("BAD") || output_str.contains("FAILURE") {
+                    VerifyResult::invalid(
+                        package_name.to_string(),
+                        format!("Signature verification failed: {}", output_str.trim()),
+                    )
+                } else {
+                    // 不确定的状态，视为验证失败
+                    VerifyResult::invalid(
+                        package_name.to_string(),
+                        format!("Unknown verification result: {}", output_str.trim()),
+                    )
+                }
+            }
+            Err(e) => VerifyResult::invalid(
+                package_name.to_string(),
+                format!("Failed to execute rpm --checksig: {}", e),
+            ),
+        }
     }
 
     /// 从rpm输出中提取密钥ID
