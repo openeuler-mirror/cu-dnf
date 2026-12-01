@@ -56,7 +56,16 @@ impl GpgKey {
 
     /// 获取密钥的显示名称
     pub fn display_name(&self) -> String {
-        todo!()
+        if let Some(ref name) = self.name {
+            name.clone()
+        } else if let Some(ref path) = self.local_path {
+            path.file_name()
+                .and_then(|n| n.to_str())
+                .unwrap_or(&self.id)
+                .to_string()
+        } else {
+            self.id.clone()
+        }
     }
 }
 
