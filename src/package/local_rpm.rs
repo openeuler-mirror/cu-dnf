@@ -198,7 +198,14 @@ fn parse_nevra(header: &str) -> Option<Nevra> {
 
 /// 把 `%{*FLAGS:depflags}` 的输出（`<` `<=` `>` `>=` `=`）转成 `DepFlags`
 fn parse_dep_flags(raw: &str) -> DepFlags {
-    todo!()
+    match raw.trim() {
+        "<" | "LT" => DepFlags::parse("LT"),
+        "<=" | "LE" => DepFlags::parse("LE"),
+        ">" | "GT" => DepFlags::parse("GT"),
+        ">=" | "GE" => DepFlags::parse("GE"),
+        "=" | "EQ" => DepFlags::parse("EQ"),
+        _ => DepFlags::ANY,
+    }
 }
 
 
