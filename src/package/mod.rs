@@ -2,11 +2,12 @@
 
 mod checksum;
 mod dependency;
+mod gpg;
 mod nevra;
 
 pub use checksum::{file_checksum, verify_file_checksum, ChecksumType};
 pub use dependency::{DepFlags, DepType, Dependency};
-
+pub use gpg::{GpgConfig, GpgKey, GpgMode};
 
 
 pub use nevra::{CompareFlag, Nevra};

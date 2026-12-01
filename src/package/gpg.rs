@@ -1,0 +1,125 @@
+//! GPG key management
+
+use serde::{Deserialize, Serialize};
+use std::path::PathBuf;
+
+/// GPG 密钥结构
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct GpgKey {
+    /// 密钥 ID
+    pub id: String,
+    /// 密钥名称
+    pub name: Option<String>,
+    /// 密钥 URL (远程)
+    pub url: Option<String>,
+    /// 本地密钥路径
+    pub local_path: Option<PathBuf>,
+    /// 密钥指纹
+    pub fingerprint: Option<String>,
+    /// 密钥是否可信
+    pub trusted: bool,
+    /// 密钥过期时间
+    pub expires: Option<u64>,
+}
+
+impl GpgKey {
+    /// 从 URL 创建密钥
+    pub fn from_url(id: String, url: String) -> Self {
+        todo!()
+    }
+
+    /// 从本地路径创建密钥
+    pub fn from_local_path(id: String, path: PathBuf) -> Self {
+        todo!()
+    }
+
+    /// 检查密钥是否可用
+    pub fn is_available(&self) -> bool {
+        todo!()
+    }
+
+    /// 获取密钥的显示名称
+    pub fn display_name(&self) -> String {
+        todo!()
+    }
+}
+
+impl Default for GpgKey {
+    fn default() -> Self {
+        todo!()
+    }
+}
+
+/// GPG 验证模式
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum GpgMode {
+    /// 严格模式：签名验证失败则终止操作
+    #[default]
+    Strict,
+    /// 宽松模式：签名验证失败仅记录警告，继续执行
+    Relaxed,
+    /// 无验证：跳过 GPG 验证
+    None,
+}
+
+impl GpgMode {
+    /// 从布尔值创建模式
+    pub fn from_bool(enabled: bool) -> Self {
+        todo!()
+    }
+
+    /// 检查是否启用验证
+    pub fn is_enabled(&self) -> bool {
+        todo!()
+    }
+
+    /// 检查是否为严格模式
+    pub fn is_strict(&self) -> bool {
+        todo!()
+    }
+}
+
+/// GPG 上下文配置
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct GpgConfig {
+    /// 验证模式
+    pub mode: GpgMode,
+    /// 允许不安全的 HTTP 密钥下载
+    pub allow_insecure: bool,
+    /// 密钥服务器
+    pub key_server: Option<String>,
+    /// 自定义密钥目录
+    pub key_dir: Option<PathBuf>,
+    /// 跳过已知密钥检查
+    pub skip_unknown_keys: bool,
+}
+
+impl Default for GpgConfig {
+    fn default() -> Self {
+        todo!()
+    }
+}
+
+impl GpgConfig {
+    /// 创建严格模式的配置
+    pub fn strict() -> Self {
+        todo!()
+    }
+
+    /// 创建宽松模式的配置
+    pub fn relaxed() -> Self {
+        todo!()
+    }
+
+    /// 创建禁用验证的配置
+    pub fn disabled() -> Self {
+        todo!()
+    }
+
+    /// 检查是否启用 GPG 验证
+    pub fn is_enabled(&self) -> bool {
+        todo!()
+    }
+}
+
+
