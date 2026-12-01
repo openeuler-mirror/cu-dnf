@@ -174,4 +174,43 @@ impl GpgConfig {
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
 
+    #[test]
+    fn test_gpg_key_from_url() {
+        let key = GpgKey::from_url(
+            "ABC123".to_string(),
+            "http://example.com/gpg.key".to_string(),
+        );
+        assert_eq!(key.id, "ABC123");
+        assert_eq!(key.url, Some("http://example.com/gpg.key".to_string()));
+        assert!(key.is_available());
+    }
+
+    #[test]
+    fn test_gpg_key_from_local_path() {
+        todo!()
+    }
+
+    #[test]
+    fn test_gpg_key_display_name() {
+        todo!()
+    }
+
+    #[test]
+    fn test_gpg_mode_from_bool() {
+        todo!()
+    }
+
+    #[test]
+    fn test_gpg_mode_is_enabled() {
+        todo!()
+    }
+
+    #[test]
+    fn test_gpg_config_is_enabled() {
+        todo!()
+    }
+}
