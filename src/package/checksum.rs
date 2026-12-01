@@ -267,7 +267,12 @@ mod tests {
 
     #[test]
     fn test_verify_file_checksum_ok() {
-        todo!()
+        let path = write_temp("verify-ok", b"payload");
+        let expected = file_checksum(&path, ChecksumType::Sha256).unwrap();
+        assert!(verify_file_checksum(&path, Some(&expected)).is_ok());
+        // 大小写与上前缀不影响比对
+        assert!(verify_file_checksum(&path, Some(&expected.to_uppercase())).is_ok());
+        let _ = std::fs::remove_file(&path);
     }
 
     #[test]
