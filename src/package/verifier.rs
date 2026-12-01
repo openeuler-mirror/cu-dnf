@@ -38,7 +38,13 @@ impl std::error::Error for VerifierError {}
 
 impl From<VerifierError> for CuDnfError {
     fn from(err: VerifierError) -> Self {
-        todo!()
+        match err {
+            VerifierError::KeyLoadFailed(msg) => CuDnfError::GpgError(msg),
+            VerifierError::VerifyFailed(msg) => CuDnfError::GpgError(msg),
+            VerifierError::PackageNotFound(msg) => CuDnfError::PackageNotFound(msg),
+            VerifierError::KeyUnavailable(msg) => CuDnfError::GpgError(msg),
+            VerifierError::CommandFailed(msg) => CuDnfError::GpgError(msg),
+        }
     }
 }
 
