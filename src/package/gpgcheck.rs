@@ -264,7 +264,7 @@ mod tests {
 
     #[test]
     fn test_parse_empty_output_is_failure() {
-        todo!()
+        assert!(!parse_checksig_output("   ").is_accepted());
     }
 
     /// 真实输出（`LC_ALL=C rpm -Kv <已签名且公钥已导入的包>`）
