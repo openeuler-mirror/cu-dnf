@@ -720,17 +720,51 @@ is a shell compatible with the Bourne shell.
 
     #[test]
     fn test_select_extras_empty_repo_set_lists_everything() {
-        todo!()
+        let installed = vec![pkg("bash", "5.2", "1"), pkg("docker-ce", "29.1.3", "1.el9")];
+        let repo_names = HashSet::new();
+
+        assert_eq!(select_extras(&installed, &repo_names).len(), 2);
     }
 
     #[test]
     fn test_select_obsoletes_matches_by_name() {
-        todo!()
+        let installed = vec![pkg("openEuler-release", "24.03", "55.oe2403sp1")];
+        let available = vec![available(
+            "cuos-release",
+            "4.0",
+            vec![obsoletes_dep(
+                "openEuler-release",
+                DepFlags::default(),
+                "",
+            )],
+        )];
+
+        let obsoleted = select_obsoletes(&installed, &available);
+        assert_eq!(obsoleted.len(), 1);
+        assert_eq!(obsoleted[0].installed.name, "openEuler-release");
+        assert_eq!(obsoleted[0].obsoleted_by, "cuos-release-4.0-1.noarch");
+        assert_eq!(obsoleted[0].obsoleted_by_repo, "baseos");
     }
 
     #[test]
     fn test_select_obsoletes_respects_version_constraint() {
-        todo!()
+        let installed = vec![pkg("foo", "2.5", "1")];
+        let available = vec![
+            available(
+                "foo-new",
+                "3.0",
+                vec![obsoletes_dep("foo", DepFlags::LESS, "3.0")],
+            ),
+            available(
+                "foo-old",
+                "1.0",
+                vec![obsoletes_dep("foo", DepFlags::GREATER, "3.0")],
+            ),
+        ];
+
+        let obsoleted = select_obsoletes(&installed, &available);
+        assert_eq!(obsoleted.len(), 1);
+        assert_eq!(obsoleted[0].obsoleted_by, "foo-new-3.0-1.noarch");
     }
 
     #[test]
