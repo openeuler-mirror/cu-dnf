@@ -152,7 +152,38 @@ pub fn parse_installed(output: &str) -> Vec<InstalledPackage> {
 
 /// 把 provides / requires 输出填充到对应的已安装包上
 pub fn fill_deps(packages: &mut [InstalledPackage], output: &str, kind: DepKind) {
-    todo!()
+    let dep_prefix = match kind {
+        DepKind::Provides => "===PROV===\t",
+        DepKind::Requires => "===REQ===\t",
+    };
+
+    // 同名包可能装了多个（如 kernel），全部填充
+    let mut index: HashMap<String, Vec<usize>> = HashMap::new();
+    for (i, pkg) in packages.iter().enumerate() {
+        index.entry(pkg.name.clone()).or_default().push(i);
+    }
+
+    let mut current: Vec<usize> = Vec::new();
+    for line in output.lines() {
+        let line = line.trim();
+        if line.is_empty() {
+            continue;
+        }
+        if let Some(name) = line.strip_prefix("===PKG===\t") {
+            current = index.get(name).cloned().unwrap_or_default();
+        } else if let Some(dep) = line.strip_prefix(dep_prefix) {
+            let dep = dep.trim().to_string();
+            if dep.is_empty() {
+                continue;
+            }
+            for &i in &current {
+                match kind {
+                    DepKind::Provides => packages[i].provides.push(dep.clone()),
+                    DepKind::Requires => packages[i].requires.push(dep.clone()),
+                }
+            }
+        }
+    }
 }
 
 /// 给已安装包填充文件清单（%{FILENAMES}）
