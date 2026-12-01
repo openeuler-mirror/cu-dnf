@@ -246,7 +246,23 @@ mod tests {
 
     #[test]
     fn test_file_checksum_known_vectors() {
-        todo!()
+        let path = write_temp("known-vectors", b"abc");
+        assert_eq!(
+            file_checksum(&path, ChecksumType::Md5).unwrap(),
+            "900150983cd24fb0d6963f7d28e17f72"
+        );
+        assert_eq!(
+            file_checksum(&path, ChecksumType::Sha1).unwrap(),
+            "a9993e364706816aba3e25717850c26c9cd0d89d"
+        );
+        assert_eq!(
+            file_checksum(&path, ChecksumType::Sha256).unwrap(),
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        );
+        assert!(file_checksum(&path, ChecksumType::Sha512)
+            .unwrap()
+            .starts_with("ddaf35a193617aba"));
+        let _ = std::fs::remove_file(&path);
     }
 
     #[test]
