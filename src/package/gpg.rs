@@ -51,7 +51,7 @@ impl GpgKey {
 
     /// 检查密钥是否可用
     pub fn is_available(&self) -> bool {
-        todo!()
+        self.url.is_some() || self.local_path.is_some()
     }
 
     /// 获取密钥的显示名称
