@@ -155,4 +155,39 @@ impl VerifyResult {
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
 
+    #[test]
+    fn test_signature_info_new() {
+        let sig = SignatureInfo::new("ABC123".to_string());
+        assert_eq!(sig.key_id, "ABC123");
+        assert_eq!(sig.status, VerifyStatus::NotVerified);
+    }
+
+    #[test]
+    fn test_signature_info_is_valid() {
+        todo!()
+    }
+
+    #[test]
+    fn test_verify_result_valid() {
+        todo!()
+    }
+
+    #[test]
+    fn test_verify_result_invalid() {
+        todo!()
+    }
+
+    #[test]
+    fn test_verify_result_key_not_found() {
+        todo!()
+    }
+
+    #[test]
+    fn test_signature_status_description() {
+        todo!()
+    }
+}
