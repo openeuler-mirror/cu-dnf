@@ -99,7 +99,7 @@ impl LocalRpm {
     /// `--srpm` 时所有参数都按此处理；不带标志时按 dnf 的自动判别口径，
     /// 只有 `.src.rpm` / `.nosrc.rpm` 后缀才算 SRPM（普通 `.rpm` 是二进制包）。
     pub fn is_srpm_spec(spec: &str) -> bool {
-        todo!()
+        spec.ends_with(".src.rpm") || spec.ends_with(".nosrc.rpm")
     }
 
     /// 解析 src.rpm 的 BuildRequires（T-25，`builddep` / `builddep --srpm`）
