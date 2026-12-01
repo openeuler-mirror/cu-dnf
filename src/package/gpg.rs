@@ -211,16 +211,23 @@ mod tests {
 
     #[test]
     fn test_gpg_mode_from_bool() {
-        todo!()
+        assert_eq!(GpgMode::from_bool(true), GpgMode::Strict);
+        assert_eq!(GpgMode::from_bool(false), GpgMode::None);
     }
 
     #[test]
     fn test_gpg_mode_is_enabled() {
-        todo!()
+        assert!(GpgMode::Strict.is_enabled());
+        assert!(GpgMode::Relaxed.is_enabled());
+        assert!(!GpgMode::None.is_enabled());
     }
 
     #[test]
     fn test_gpg_config_is_enabled() {
-        todo!()
+        let strict_config = GpgConfig::strict();
+        assert!(strict_config.is_enabled());
+
+        let disabled_config = GpgConfig::disabled();
+        assert!(!disabled_config.is_enabled());
     }
 }
