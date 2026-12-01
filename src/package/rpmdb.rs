@@ -197,7 +197,26 @@ pub fn fill_details(packages: &mut [InstalledPackage]) -> Result<()> {
 
 /// 解析文件清单输出，返回按 `name.arch` 索引的文件列表（供测试使用）
 pub fn parse_files(output: &str) -> HashMap<String, Vec<String>> {
-    todo!()
+    let mut result: HashMap<String, Vec<String>> = HashMap::new();
+    let mut current = String::new();
+
+    for line in output.lines() {
+        let line = line.trim_end();
+        if line.is_empty() {
+            continue;
+        }
+        if let Some(key) = line.strip_prefix("===PKG===\t") {
+            current = key.trim().to_string();
+            result.entry(current.clone()).or_default();
+        } else if let Some(file) = line.strip_prefix("===FILE===\t") {
+            let file = file.trim().to_string();
+            if !file.is_empty() {
+                result.entry(current.clone()).or_default().push(file);
+            }
+        }
+    }
+
+    result
 }
 
 /// 找出文件清单里包含指定路径的已安装包
