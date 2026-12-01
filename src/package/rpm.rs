@@ -139,7 +139,7 @@ impl RpmPackage {
 
     /// Get the package file name
     pub fn filename(&self) -> String {
-        todo!()
+        self.nevra.to_filename()
     }
 
     /// Check if package provides a capability
