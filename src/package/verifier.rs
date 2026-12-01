@@ -317,7 +317,14 @@ impl GpgContext {
     /// 此方法不依赖内部缓存或配置模式，直接调用 `rpm --checksig`
     /// 验证指定的 RPM 包文件。适用于 CLI 层面的签名检查。
     pub fn verify_package_signature(&self, package_path: &str, package_name: &str) -> VerifyResult {
-        todo!()
+        let path = PathBuf::from(package_path);
+        if !path.exists() {
+            return VerifyResult::invalid(
+                package_name.to_string(),
+                format!("Package file not found: {}", package_path),
+            );
+        }
+        self.rpm_verify_signature(package_path, package_name)
     }
 
     /// 清除缓存
