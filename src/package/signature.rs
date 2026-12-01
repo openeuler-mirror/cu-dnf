@@ -198,6 +198,11 @@ mod tests {
 
     #[test]
     fn test_signature_status_description() {
-        todo!()
+        let sig = SignatureInfo::default();
+        assert_eq!(sig.status_description(), "Not verified");
+
+        let mut sig_valid = SignatureInfo::default();
+        sig_valid.status = VerifyStatus::Valid;
+        assert_eq!(sig_valid.status_description(), "Valid");
     }
 }
