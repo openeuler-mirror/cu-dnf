@@ -502,7 +502,7 @@ fn version_matches(pkg: &InstalledPackage, obsoletes: &Dependency) -> bool {
 }
 
 fn sort_packages(packages: &mut [InstalledPackage]) {
-    todo!()
+    packages.sort_by(|a, b| a.name.cmp(&b.name).then_with(|| a.arch.cmp(&b.arch)));
 }
 
 fn parse_epoch(s: &str) -> u32 {
@@ -520,11 +520,35 @@ fn parse_epoch(s: &str) -> u32 {
 /// 做切分（`Output.latest_changelogs()`），这里同口径。
 /// 包没有 changelog 或未安装时返回 `None`。
 pub fn latest_changelog_time(name: &str) -> Option<i64> {
-    todo!()
+    let output = crate::rpm::command()
+        .args(["-q", "--queryformat", "[%{CHANGELOGTIME}\n]", name])
+        .output()
+        .ok()?;
+
+    if !output.status.success() {
+        return None;
+    }
+
+    String::from_utf8_lossy(&output.stdout)
+        .lines()
+        .filter_map(|line| line.trim().parse::<i64>().ok())
+        .max()
 }
 
 fn run_rpm(queryformat: &str) -> Result<String> {
-    todo!()
+    let output = crate::rpm::command()
+        .args(["-qa", "--queryformat", queryformat])
+        .output()
+        .map_err(|e| CuDnfError::PackageError(format!("failed to run rpm: {e}")))?;
+
+    if !output.status.success() {
+        return Err(CuDnfError::PackageError(format!(
+            "rpm -qa failed: {}",
+            String::from_utf8_lossy(&output.stderr).trim()
+        )));
+    }
+
+    Ok(String::from_utf8_lossy(&output.stdout).to_string())
 }
 
 
