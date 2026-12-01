@@ -3,13 +3,16 @@
 mod checksum;
 mod dependency;
 mod gpg;
+mod gpgcheck;
 mod nevra;
 mod signature;
 
 pub use checksum::{file_checksum, verify_file_checksum, ChecksumType};
 pub use dependency::{DepFlags, DepType, Dependency};
 pub use gpg::{GpgConfig, GpgKey, GpgMode};
-
+pub use gpgcheck::{
+    check_package_signature, verify_package_signature_or_error, GpgCheckOutcome, GpgPolicy,
+};
 
 pub use nevra::{CompareFlag, Nevra};
 

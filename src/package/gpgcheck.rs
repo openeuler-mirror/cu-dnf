@@ -1,0 +1,97 @@
+//! RPM 包 GPG 签名校验
+//!
+//! 与 dnf 的 `gpgcheck` 语义对齐：仓库开启 `gpgcheck=1` 时，下载完成的 RPM
+//! 必须能通过 `rpm --checksig` 的公钥签名校验，否则拒绝安装。全局
+//! `--nogpgcheck`（`GpgPolicy::Disabled`）可跳过校验。
+//!
+//! 校验只使用 rpm 数据库中**已导入**的公钥，不会在事务过程中隐式导入密钥
+//! （dnf 需要用户确认后才导入），密钥缺失时报 `NOKEY` 并给出导入提示。
+
+use crate::error::{CuDnfError, Result};
+use std::path::Path;
+
+/// 单次校验的结论
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum GpgCheckOutcome {
+    /// 未启用 GPG 校验，直接放行
+    Skipped,
+    /// 包无签名（dnf 默认 `localpkg_gpgcheck=0`，不阻断安装）
+    Unsigned,
+    /// 签名校验通过
+    Valid {
+        /// 签名算法与密钥指纹等信息（来自 rpm --checksig 输出）
+        info: String,
+    },
+    /// 包文件不存在
+    Missing,
+    /// 校验不通过（签名无效 / 无可用公钥 / 其它错误）
+    Failed(String),
+}
+
+impl GpgCheckOutcome {
+    /// 是否允许继续安装
+    pub fn is_accepted(&self) -> bool {
+        todo!()
+    }
+
+    /// 是否为“无可用公钥”，调用方据此提示用户导入密钥
+    pub fn is_missing_key(&self) -> bool {
+        todo!()
+    }
+}
+
+/// GPG 校验策略
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GpgPolicy {
+    /// 仓库未开启 gpgcheck，跳过校验
+    Disabled,
+    /// 仓库开启 gpgcheck，执行严格校验
+    Strict,
+}
+
+impl GpgPolicy {
+    /// 由仓库 gpgcheck 开关构造策略
+    pub fn from_gpgcheck(enabled: bool) -> Self {
+        todo!()
+    }
+
+    /// 是否需要真正执行校验
+    pub fn is_enabled(&self) -> bool {
+        todo!()
+    }
+}
+
+/// 校验 RPM 包的 GPG 签名
+pub fn check_package_signature(path: &Path, policy: GpgPolicy) -> GpgCheckOutcome {
+    todo!()
+}
+
+/// 解析 `rpm -Kv` / `rpm --checksig` 输出
+///
+/// 校验通过（`rpm -Kv` 输出，`LC_ALL=C`）：
+/// ```text
+/// pkg.rpm:
+///     Header V4 RSA/SHA256 Signature, key ID e6c60fe0: OK
+///     Header SHA256 digest: OK
+///     Payload SHA256 digest: OK
+/// ```
+/// 无可用公钥时签名的状态码为 `NOKEY`；签名被破坏时为 `BAD`。
+///
+/// 摘要不匹配（篡改 payload）时 rpm 走错误分支，输出为：
+/// `error: pkg.rpm: digests SIGNATURES NOT OK` 或
+/// `pkg.rpm: signature tag[4]: BAD, ...`。
+pub fn parse_checksig_output(output: &str) -> GpgCheckOutcome {
+    todo!()
+}
+
+/// 取输出中的签名行（用于日志与报错信息）
+fn first_signature_line(output: &str) -> String {
+    todo!()
+}
+
+/// 校验 RPM 包签名，不通过时返回错误（供事务执行链路使用）
+pub fn verify_package_signature_or_error(path: &Path, package: &str, policy: GpgPolicy) -> Result<()> {
+    todo!()
+}
+
+
