@@ -240,7 +240,8 @@ mod tests {
 
     #[test]
     fn test_normalize_strips_prefix_and_case() {
-        todo!()
+        assert_eq!(normalize(" sha256:ABCDEF "), "abcdef");
+        assert_eq!(normalize("ABCDEF"), "abcdef");
     }
 
     #[test]
