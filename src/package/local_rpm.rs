@@ -145,7 +145,7 @@ impl LocalRpm {
     }
 
     fn load_error(path: &Path) -> CuDnfError {
-        todo!()
+        CuDnfError::PackageError(format!("Can not load RPM file: {}.", path.display()))
     }
 
     /// 解析 requires / provides
