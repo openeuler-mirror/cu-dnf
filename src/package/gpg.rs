@@ -152,7 +152,7 @@ impl GpgConfig {
 
     /// 检查是否启用 GPG 验证
     pub fn is_enabled(&self) -> bool {
-        todo!()
+        self.mode.is_enabled()
     }
 }
 
