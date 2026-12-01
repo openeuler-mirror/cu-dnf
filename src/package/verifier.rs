@@ -100,7 +100,7 @@ impl GpgContext {
 
     /// 检查是否启用验证
     pub fn is_verification_enabled(&self) -> bool {
-        todo!()
+        self.config.is_enabled()
     }
 
     /// 验证包签名
