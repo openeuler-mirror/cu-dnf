@@ -162,7 +162,17 @@ impl GpgContext {
         package_name: &str,
         _keys: &[GpgKey],
     ) -> VerifyResult {
-        todo!()
+        // 检查包文件是否存在
+        let path = PathBuf::from(package_path);
+        if !path.exists() {
+            return VerifyResult::invalid(
+                package_name.to_string(),
+                format!("Package file not found: {}", package_path),
+            );
+        }
+
+        // 尝试使用rpm命令验证签名（rpm会使用已导入的系统密钥）
+        self.rpm_verify_signature(package_path, package_name)
     }
 
     /// 使用rpm命令验证签名
