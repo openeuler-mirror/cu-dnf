@@ -184,7 +184,9 @@ mod tests {
 
     #[test]
     fn test_verify_result_invalid() {
-        todo!()
+        let result = VerifyResult::invalid("bash".to_string(), "Signature mismatch".to_string());
+        assert!(!result.is_valid());
+        assert_eq!(result.status, VerifyStatus::Invalid);
     }
 
     #[test]
