@@ -365,17 +365,38 @@ mod tests {
 
     #[test]
     fn test_is_local_spec() {
-        todo!()
+        // dnf `_parse_specs()` 的口径
+        assert!(LocalRpm::is_local_spec("./words-3.0-34.ule4.noarch.rpm"));
+        assert!(LocalRpm::is_local_spec("/tmp/pkg.rpm"));
+        assert!(LocalRpm::is_local_spec("../pkg.rpm"));
+        assert!(LocalRpm::is_local_spec("pkg.rpm"));
+        assert!(LocalRpm::is_local_spec("https://example.com/pkg.rpm"));
+        assert!(LocalRpm::is_local_spec("file:///tmp/pkg.rpm"));
+
+        // 包名（含版本）不是文件
+        assert!(!LocalRpm::is_local_spec("vim"));
+        assert!(!LocalRpm::is_local_spec("vim-9.0"));
+        assert!(!LocalRpm::is_local_spec("bash-5.1.8-3.oe2203"));
     }
 
     #[test]
     fn test_parse_dep_flags() {
-        todo!()
+        assert_eq!(parse_dep_flags(">="), DepFlags::parse("GE"));
+        assert_eq!(parse_dep_flags("<="), DepFlags::parse("LE"));
+        assert_eq!(parse_dep_flags("="), DepFlags::EQUAL);
+        assert_eq!(parse_dep_flags(">"), DepFlags::parse("GT"));
+        assert_eq!(parse_dep_flags("<"), DepFlags::parse("LT"));
+        assert!(parse_dep_flags("").is_any());
     }
 
     #[test]
     fn test_parse_nevra() {
-        todo!()
+        let nevra = parse_nevra("words\t(none)\t3.0\t34.ule4\tnoarch\t1234\n").unwrap();
+        assert_eq!(nevra.name, "words");
+        assert_eq!(nevra.epoch, 0);
+        assert_eq!(nevra.version, "3.0");
+        assert_eq!(nevra.release, "34.ule4");
+        assert_eq!(nevra.arch, "noarch");
     }
 
     #[test]
