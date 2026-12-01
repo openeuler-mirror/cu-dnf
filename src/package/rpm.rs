@@ -124,7 +124,7 @@ impl RpmPackage {
 
     /// Get the package name
     pub fn name(&self) -> &str {
-        todo!()
+        &self.nevra.name
     }
 
     /// Get the package version string
