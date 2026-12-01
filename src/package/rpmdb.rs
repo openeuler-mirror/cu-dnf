@@ -374,7 +374,32 @@ pub fn select_obsoletes(
     installed: &[InstalledPackage],
     available: &[PackageInfo],
 ) -> Vec<ObsoletedPackage> {
-    todo!()
+    // 输出顺序与 dnf 一致：先按「废弃者」的包名、再按其 EVR 升序
+    let mut obsoleters: Vec<&PackageInfo> = available.iter().collect();
+    obsoleters.sort_by(|a, b| {
+        a.name
+            .cmp(&b.name)
+            .then_with(|| repo_nevra(&a.nevra).compare(&repo_nevra(&b.nevra)))
+    });
+
+    let mut selected = Vec::new();
+    for candidate in obsoleters {
+        for pkg in installed {
+            let obsoleted = candidate
+                .obsoletes
+                .iter()
+                .any(|o| o.name == pkg.name && version_matches(pkg, o));
+            if obsoleted {
+                selected.push(ObsoletedPackage {
+                    installed: pkg.clone(),
+                    obsoleted_by: candidate.nevra.to_string(),
+                    obsoleted_by_repo: candidate.repo_id.clone(),
+                });
+            }
+        }
+    }
+
+    selected
 }
 
 /// `--autoremovable`：没有被任何已安装包依赖、未被标记为用户安装、
