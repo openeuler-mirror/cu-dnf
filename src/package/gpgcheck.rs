@@ -64,7 +64,7 @@ impl GpgPolicy {
 
     /// 是否需要真正执行校验
     pub fn is_enabled(&self) -> bool {
-        todo!()
+        matches!(self, Self::Strict)
     }
 }
 
