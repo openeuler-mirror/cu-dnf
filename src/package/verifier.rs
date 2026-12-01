@@ -97,17 +97,17 @@ impl GpgContext {
 
     /// 添加密钥
     pub fn add_key(&mut self, key: GpgKey) {
-        todo!()
+        self.loaded_keys.insert(key.id.clone(), key);
     }
 
     /// 获取密钥
     pub fn get_key(&self, key_id: &str) -> Option<&GpgKey> {
-        todo!()
+        self.loaded_keys.get(key_id)
     }
 
     /// 获取配置
     pub fn config(&self) -> &GpgConfig {
-        todo!()
+        &self.config
     }
 
     /// 检查是否启用验证
