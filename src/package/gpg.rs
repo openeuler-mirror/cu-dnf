@@ -38,7 +38,15 @@ impl GpgKey {
 
     /// 从本地路径创建密钥
     pub fn from_local_path(id: String, path: PathBuf) -> Self {
-        todo!()
+        Self {
+            id,
+            name: None,
+            url: None,
+            local_path: Some(path),
+            fingerprint: None,
+            trusted: false,
+            expires: None,
+        }
     }
 
     /// 检查密钥是否可用
