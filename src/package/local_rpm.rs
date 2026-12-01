@@ -345,7 +345,22 @@ mod tests {
     /// `parse_sourcerpm_name`：标准文件名、带 epoch、非法输入（T-26b）
     #[test]
     fn test_parse_sourcerpm_name() {
-        todo!()
+        assert_eq!(
+            LocalRpm::parse_sourcerpm_name("tree-2.1.1-1.ule4.src.rpm"),
+            Some(("tree".to_string(), "2.1.1".to_string(), "1.ule4".to_string()))
+        );
+        // 包名含 `-`：最长已知后缀优先
+        assert_eq!(
+            LocalRpm::parse_sourcerpm_name("perl-tree-1.0-2.el8.src.rpm"),
+            Some(("perl-tree".to_string(), "1.0".to_string(), "2.el8".to_string()))
+        );
+        // epoch 前缀
+        assert_eq!(
+            LocalRpm::parse_sourcerpm_name("1:tree-2.1.1-1.src.rpm"),
+            Some(("tree".to_string(), "2.1.1".to_string(), "1".to_string()))
+        );
+        assert_eq!(LocalRpm::parse_sourcerpm_name("not-a-rpm"), None);
+        assert_eq!(LocalRpm::parse_sourcerpm_name("x.src.rpm"), None);
     }
 
     #[test]
