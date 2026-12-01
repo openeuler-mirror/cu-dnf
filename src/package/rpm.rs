@@ -87,7 +87,27 @@ pub struct RpmPackage {
 impl RpmPackage {
     /// Create a new RPM package
     pub fn new(name: String, version: String, release: String, arch: String) -> Self {
-        todo!()
+        Self {
+            nevra: Nevra::new(name, 0, version, release, arch),
+            summary: String::new(),
+            description: String::new(),
+            url: String::new(),
+            license: String::new(),
+            vendor: String::new(),
+            group: String::new(),
+            size: PackageSize::default(),
+            source_rpm: None,
+            build_host: None,
+            location: String::new(),
+            checksum: String::new(),
+            is_installed: false,
+            repo_id: String::new(),
+            provides: Vec::new(),
+            requires: Vec::new(),
+            conflicts: Vec::new(),
+            obsoletes: Vec::new(),
+            files: Vec::new(),
+        }
     }
 
     /// Get the package name
