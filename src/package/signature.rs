@@ -77,7 +77,14 @@ impl SignatureInfo {
 
     /// 获取状态的描述
     pub fn status_description(&self) -> &'static str {
-        todo!()
+        match self.status {
+            VerifyStatus::NotVerified => "Not verified",
+            VerifyStatus::Valid => "Valid",
+            VerifyStatus::Invalid => "Invalid signature",
+            VerifyStatus::KeyNotFound => "Key not found",
+            VerifyStatus::SignatureNotFound => "Signature not found",
+            VerifyStatus::Expired => "Signature expired",
+        }
     }
 }
 
