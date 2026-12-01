@@ -1,0 +1,223 @@
+//! 已安装包（rpmdb）读取与 `list --extras` / `--obsoletes` / `--autoremovable` 的判定
+//!
+//! 这三个过滤条件都作用在「系统已安装的包」上：
+//! - `extras`：已安装，但仓库里已经没有同名包（装过但仓库不再提供）；
+//! - `obsoletes`：已安装，但被仓库中某个包声明废弃；
+//! - `autoremovable`：作为依赖装进来、现在没有任何已安装包依赖它的包。
+//!
+//! 判定逻辑与 rpmdb 的读取方式解耦，纯函数可以直接单测。
+
+use std::collections::{HashMap, HashSet};
+
+use crate::error::{CuDnfError, Result};
+use crate::package::{CompareFlag, Nevra};
+use crate::repo::{DepFlags, Dependency, PackageInfo};
+
+/// `list` 输出已安装包时使用的仓库列（dnf 显示 `@<repo>`，这里统一为 installed）
+pub const INSTALLED_REPO_ID: &str = "installed";
+
+/// 未配置 `priority` 的仓库使用的默认优先级（数字越小优先级越高）
+const DEFAULT_REPO_PRIORITY: u8 = 99;
+
+/// 基本信息查询格式：name / epoch / version / release / arch / summary
+const BASE_FORMAT: &str = "%{NAME}\t%{EPOCHNUM}\t%{VERSION}\t%{RELEASE}\t%{ARCH}\t%{SUMMARY}\n";
+/// provides 查询格式（单值字段放在 [...] 外，数组字段放在 [...] 内）
+const PROVIDES_FORMAT: &str = "===PKG===\t%{NAME}\n[===PROV===\t%{PROVIDENAME}\n]";
+/// requires 查询格式
+const REQUIRES_FORMAT: &str = "===PKG===\t%{NAME}\n[===REQ===\t%{REQUIRENAME}\n]";
+/// 文件清单查询格式（只在按路径查询时才会执行，输出量很大）
+const FILES_FORMAT: &str = "===PKG===\t%{NAME}.%{ARCH}\n[===FILE===\t%{FILENAMES}\n]";
+/// description / URL 查询格式（只在 `search --all` 时执行）
+///
+/// description 是多行文本，因此用 `===END===` 标记包的结束，
+/// 中间的行都算作 description 的续行。
+const DETAILS_FORMAT: &str = "===PKG===\t%{NAME}.%{ARCH}\t%{URL}\t%{DESCRIPTION}\n===END===\n";
+
+/// rpmdb 中的一个已安装包
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct InstalledPackage {
+    /// 包名
+    pub name: String,
+    /// epoch
+    pub epoch: u32,
+    /// 版本
+    pub version: String,
+    /// release
+    pub release: String,
+    /// 架构
+    pub arch: String,
+    /// 摘要（%{SUMMARY}）
+    pub summary: String,
+    /// 详细描述（%{DESCRIPTION}），只有调用过 `fill_details()` 才有值
+    pub description: String,
+    /// 主页（%{URL}），只有调用过 `fill_details()` 才有值
+    pub url: String,
+    /// 提供的能力名（%{PROVIDENAME}）
+    pub provides: Vec<String>,
+    /// 依赖的能力名（%{REQUIRENAME}）
+    pub requires: Vec<String>,
+    /// 包内文件清单（%{FILENAMES}），只有调用过 `fill_files()` 才有值
+    pub files: Vec<String>,
+}
+
+impl InstalledPackage {
+    /// 构造 NEVRA
+    pub fn nevra(&self) -> Nevra {
+        todo!()
+    }
+
+    /// 构造 EVR（epoch 非 0 时带 `epoch:` 前缀）
+    pub fn evr(&self) -> String {
+        todo!()
+    }
+
+    /// `name.arch`，与 dnf 列表第一列一致
+    pub fn na(&self) -> String {
+        todo!()
+    }
+}
+
+/// 依赖填充目标
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DepKind {
+    /// PROVIDENAME
+    Provides,
+    /// REQUIRENAME
+    Requires,
+}
+
+/// 已安装包被仓库中的哪个包废弃
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ObsoletedPackage {
+    /// 被废弃的已安装包
+    pub installed: InstalledPackage,
+    /// 废弃它的仓库包（NEVRA）
+    pub obsoleted_by: String,
+    /// 废弃它的仓库包所在仓库
+    pub obsoleted_by_repo: String,
+}
+
+/// 读取 rpmdb 中所有已安装包（含 provides / requires）
+pub fn load_installed() -> Result<Vec<InstalledPackage>> {
+    todo!()
+}
+
+/// 解析 `rpm -qa` 的基本信息输出
+pub fn parse_installed(output: &str) -> Vec<InstalledPackage> {
+    todo!()
+}
+
+/// 把 provides / requires 输出填充到对应的已安装包上
+pub fn fill_deps(packages: &mut [InstalledPackage], output: &str, kind: DepKind) {
+    todo!()
+}
+
+/// 给已安装包填充文件清单（%{FILENAMES}）
+///
+/// 输出量很大（本机约数十万行），只在按文件路径查询时才调用。
+/// 同名包可能有多个架构，因此按 `name.arch` 索引。
+pub fn fill_files(packages: &mut [InstalledPackage]) -> Result<()> {
+    todo!()
+}
+
+/// 解析 description / URL 输出，返回按 `name.arch` 索引的 `(url, description)`
+pub fn parse_details(output: &str) -> HashMap<String, (String, String)> {
+    todo!()
+}
+
+/// 给已安装包填充 description / URL（`search --all` 需要）
+///
+/// 输出量比基本信息大（每个包一段描述文本），因此只在需要时调用。
+pub fn fill_details(packages: &mut [InstalledPackage]) -> Result<()> {
+    todo!()
+}
+
+/// 解析文件清单输出，返回按 `name.arch` 索引的文件列表（供测试使用）
+pub fn parse_files(output: &str) -> HashMap<String, Vec<String>> {
+    todo!()
+}
+
+/// 找出文件清单里包含指定路径的已安装包
+///
+/// `/bin` 等目录是 usrmerge 后的符号链接，rpm 记录的都是 `/usr/bin/...`，
+/// 因此 `/bin/ls` 这类写法也要匹配 `/usr/bin/ls`（与 dnf 一致）。
+pub fn select_by_file<'a>(
+    installed: &'a [InstalledPackage],
+    path: &str,
+) -> Vec<&'a InstalledPackage> {
+    todo!()
+}
+
+/// `--extras`：已安装但仓库中不存在同名包
+pub fn select_extras(
+    installed: &[InstalledPackage],
+    repo_names: &HashSet<String>,
+) -> Vec<InstalledPackage> {
+    todo!()
+}
+
+/// 同名包只保留优先级最高（数字最小）的仓库中的版本
+///
+/// 对应 dnf 的 `filter(obsoletes_by_priority=...)`：低优先级仓库里的旧版本
+/// 不参与废弃判定，否则同一个包会在两个仓库里重复出现。
+pub fn keep_highest_priority_repos(
+    available: &[PackageInfo],
+    repo_priority: &HashMap<String, u8>,
+) -> Vec<PackageInfo> {
+    todo!()
+}
+
+/// `--obsoletes`：已安装且被仓库中某个包声明废弃
+///
+/// 与 dnf 一致：仓库里每个声明了废弃关系的包都会单独列一行，
+/// 因此同一个已安装包可能出现多次（被多个版本/多个包废弃）。
+pub fn select_obsoletes(
+    installed: &[InstalledPackage],
+    available: &[PackageInfo],
+) -> Vec<ObsoletedPackage> {
+    todo!()
+}
+
+/// `--autoremovable`：没有被任何已安装包依赖、未被标记为用户安装、
+/// 且 reason 记录为 dependency（保守默认：无记录的包不进入候选）
+pub fn select_autoremovable(
+    installed: &[InstalledPackage],
+    user_installed: &HashSet<String>,
+    dependency_candidates: &HashSet<String>,
+) -> Vec<InstalledPackage> {
+    todo!()
+}
+
+/// 把仓库里的 NEVRA 转成带版本比较能力的 `package::Nevra`
+fn repo_nevra(nevra: &crate::repo::Nevra) -> Nevra {
+    todo!()
+}
+
+/// 判断已安装包是否满足废弃声明上的版本约束
+fn version_matches(pkg: &InstalledPackage, obsoletes: &Dependency) -> bool {
+    todo!()
+}
+
+fn sort_packages(packages: &mut [InstalledPackage]) {
+    todo!()
+}
+
+fn parse_epoch(s: &str) -> u32 {
+    todo!()
+}
+
+/// 已安装包的最新 changelog 时间（Unix 秒）
+///
+/// `check-update --changelog` 只显示**比已安装版本更新**的条目，而 rpm 的
+/// changelog 条目本身不带版本号，dnf 用 rpmdb 里 `CHANGELOGTIME` 的最大值
+/// 做切分（`Output.latest_changelogs()`），这里同口径。
+/// 包没有 changelog 或未安装时返回 `None`。
+pub fn latest_changelog_time(name: &str) -> Option<i64> {
+    todo!()
+}
+
+fn run_rpm(queryformat: &str) -> Result<String> {
+    todo!()
+}
+
+
