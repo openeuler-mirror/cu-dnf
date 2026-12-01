@@ -156,7 +156,23 @@ impl LocalRpm {
     /// `-qp` 查的是 RPM 文件本身而非 rpmdb，不需要 `--root`（`--installroot`
     /// 影响的只是“装到哪”，本地文件的元数据与根无关）。
     fn query(path: &Path, format: &str) -> Result<String> {
-        todo!()
+        if !path.is_file() {
+            return Err(Self::load_error(path));
+        }
+
+        let output = Command::new("rpm")
+            .arg("-qp")
+            .arg("--queryformat")
+            .arg(format)
+            .arg(path)
+            .output()
+            .map_err(|e| CuDnfError::PackageError(format!("Failed to execute rpm: {}", e)))?;
+
+        if !output.status.success() {
+            return Err(Self::load_error(path));
+        }
+
+        Ok(String::from_utf8_lossy(&output.stdout).to_string())
     }
 
     fn load_error(path: &Path) -> CuDnfError {
