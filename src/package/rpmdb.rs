@@ -629,17 +629,54 @@ mod tests {
 
     #[test]
     fn test_parse_installed_skips_gpg_pubkey_and_broken_lines() {
-        todo!()
+        let packages =
+            parse_installed("gpg-pubkey\t(none)\t1\t1\tnoarch\tkey\n\nweird\tline\n\t\t\t\n");
+        assert!(packages.is_empty());
     }
 
     #[test]
     fn test_fill_deps_provides_and_requires() {
-        todo!()
+        let mut packages = parse_installed("glibc\t(none)\t2.38\t1\tx86_64\tC library\n");
+        fill_deps(
+            &mut packages,
+            "===PKG===\tglibc\n===PROV===\tglibc\n===PROV===\tlibm.so.6\n",
+            DepKind::Provides,
+        );
+        fill_deps(
+            &mut packages,
+            "===PKG===\tglibc\n===REQ===\tglibc-common\n",
+            DepKind::Requires,
+        );
+
+        assert_eq!(packages[0].provides, vec!["glibc", "libm.so.6"]);
+        assert_eq!(packages[0].requires, vec!["glibc-common"]);
     }
 
     #[test]
     fn test_parse_details_keeps_multiline_description() {
-        todo!()
+        let output = "\
+===PKG===\tbash.x86_64\thttps://www.gnu.org/software/bash/\tThe GNU Bourne Again shell
+is a shell compatible with the Bourne shell.
+===END===
+===PKG===\tglibc.x86_64\t\tThe GNU C Library
+===END===
+";
+        let details = parse_details(output);
+
+        assert_eq!(
+            details.get("bash.x86_64").map(|(url, _)| url.as_str()),
+            Some("https://www.gnu.org/software/bash/")
+        );
+        assert_eq!(
+            details.get("bash.x86_64").map(|(_, desc)| desc.as_str()),
+            Some(
+                "The GNU Bourne Again shell\nis a shell compatible with the Bourne shell."
+            )
+        );
+        assert_eq!(
+            details.get("glibc.x86_64"),
+            Some(&(String::new(), "The GNU C Library".to_string()))
+        );
     }
 
     #[test]
