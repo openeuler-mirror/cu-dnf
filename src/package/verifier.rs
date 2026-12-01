@@ -568,17 +568,29 @@ mod tests {
 
     #[test]
     fn test_gpg_context_add_key() {
-        todo!()
+        let mut context = GpgContext::new(GpgConfig::default());
+        let key = GpgKey::from_url(
+            "test-key".to_string(),
+            "http://example.com/key.gpg".to_string(),
+        );
+        context.add_key(key);
+
+        assert!(context.get_key("test-key").is_some());
     }
 
     #[test]
     fn test_package_verifier_disabled() {
-        todo!()
+        let mut verifier = PackageVerifier::new(false);
+        let result = verifier.verify("/path/to/package.rpm", "test-package");
+        assert!(result.is_valid());
     }
 
     #[test]
     fn test_should_abort_on_failure_strict() {
-        todo!()
+        let strict_verifier = PackageVerifier::new(true);
+        let failed_result = VerifyResult::invalid("test".to_string(), "Error".to_string());
+
+        assert!(strict_verifier.should_abort_on_failure(&failed_result));
     }
 
     #[test]
