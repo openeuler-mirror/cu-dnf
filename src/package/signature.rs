@@ -111,7 +111,13 @@ impl Default for VerifyResult {
 impl VerifyResult {
     /// 创建验证通过的结果
     pub fn valid(package_name: String) -> Self {
-        todo!()
+        Self {
+            status: VerifyStatus::Valid,
+            error_message: None,
+            signature_info: None,
+            key_fingerprint: None,
+            package_name: Some(package_name),
+        }
     }
 
     /// 创建验证失败的结果
