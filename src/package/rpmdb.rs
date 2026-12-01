@@ -453,12 +453,52 @@ pub fn select_autoremovable(
 
 /// 把仓库里的 NEVRA 转成带版本比较能力的 `package::Nevra`
 fn repo_nevra(nevra: &crate::repo::Nevra) -> Nevra {
-    todo!()
+    Nevra::new(
+        nevra.name.clone(),
+        nevra.epoch,
+        nevra.version.clone(),
+        nevra.release.clone(),
+        nevra.arch.clone(),
+    )
 }
 
 /// 判断已安装包是否满足废弃声明上的版本约束
 fn version_matches(pkg: &InstalledPackage, obsoletes: &Dependency) -> bool {
-    todo!()
+    // 没有版本约束时按包名判定
+    if obsoletes.version.is_empty() {
+        return true;
+    }
+
+    let raw = obsoletes.flags.raw();
+    let flag = if raw == DepFlags::LESS.raw() {
+        CompareFlag::Less
+    } else if raw == DepFlags::GREATER.raw() {
+        CompareFlag::Greater
+    } else if raw == DepFlags::EQUAL.raw() {
+        CompareFlag::Equal
+    } else if raw == DepFlags::LESS.raw() | DepFlags::EQUAL.raw() {
+        CompareFlag::LessOrEqual
+    } else if raw == DepFlags::GREATER.raw() | DepFlags::EQUAL.raw() {
+        CompareFlag::GreaterOrEqual
+    } else {
+        return true;
+    };
+
+    // 声明上没有 release 时不参与比较，否则 "foo < 2.0" 会被 release 影响
+    let release = if obsoletes.release.is_empty() {
+        pkg.release.clone()
+    } else {
+        obsoletes.release.clone()
+    };
+    let other = Nevra::new(
+        obsoletes.name.clone(),
+        obsoletes.epoch,
+        obsoletes.version.clone(),
+        release,
+        String::new(),
+    );
+
+    pkg.nevra().satisfies(&other, flag)
 }
 
 fn sort_packages(packages: &mut [InstalledPackage]) {
