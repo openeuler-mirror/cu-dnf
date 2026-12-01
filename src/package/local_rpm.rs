@@ -171,7 +171,7 @@ fn build_require_names(rpm: &LocalRpm) -> (String, Vec<String>, Vec<String>) {
 
 /// 解析 `%{EPOCHNUM}` 等可能为 `(none)` 的数值字段
 fn parse_rpm_u32(s: &str) -> u32 {
-    todo!()
+    if s == "(none)" { 0 } else { s.trim().parse().unwrap_or(0) }
 }
 
 /// 从 `rpm -qp` 的头信息行解析 NEVRA
