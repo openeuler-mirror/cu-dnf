@@ -239,7 +239,11 @@ mod tests {
 
     #[test]
     fn test_parse_nokey_is_rejected() {
-        todo!()
+        let outcome = parse_checksig_output(
+            "vim-9.0-1.x86_64.rpm: RSA sha256 signature: NOKEY, key ID abcdef123456\n",
+        );
+        assert!(!outcome.is_accepted());
+        assert!(outcome.is_missing_key());
     }
 
     #[test]
