@@ -184,7 +184,7 @@ impl GpgContext {
 
 impl Default for GpgContext {
     fn default() -> Self {
-        todo!()
+        Self::new(GpgConfig::default())
     }
 }
 
