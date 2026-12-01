@@ -189,4 +189,36 @@ impl std::fmt::Display for RpmPackage {
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
 
+    #[test]
+    fn test_package_creation() {
+        let pkg = RpmPackage::new(
+            "vim".to_string(),
+            "9.0".to_string(),
+            "1.oe2403".to_string(),
+            "x86_64".to_string(),
+        );
+
+        assert_eq!(pkg.name(), "vim");
+        assert_eq!(pkg.version_string(), "9.0-1.oe2403");
+        assert_eq!(pkg.full_name(), "vim-9.0-1.oe2403.x86_64");
+    }
+
+    #[test]
+    fn test_package_size_format() {
+        todo!()
+    }
+
+    #[test]
+    fn test_provides_capability() {
+        todo!()
+    }
+
+    #[test]
+    fn test_requires_capability() {
+        todo!()
+    }
+}
