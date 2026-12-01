@@ -270,13 +270,32 @@ mod tests {
     /// 真实输出（`LC_ALL=C rpm -Kv <已签名且公钥已导入的包>`）
     #[test]
     fn test_parse_real_verbose_signed_output() {
-        todo!()
+        let output = "\
+/tmp/cucdp-1.0-117.ule4.x86_64.rpm:
+    Header V4 RSA/SHA256 Signature, key ID e6c60fe0: OK
+    Header SHA256 digest: OK
+    Header SHA1 digest: OK
+    Payload SHA256 digest: OK
+    MD5 digest: OK
+";
+        match parse_checksig_output(output) {
+            GpgCheckOutcome::Valid { info } => assert!(info.contains("key ID e6c60fe0")),
+            other => panic!("unexpected outcome: {:?}", other),
+        }
     }
 
     /// 真实输出（公钥未导入：签名状态为 NOKEY，摘要仍为 OK）
     #[test]
     fn test_parse_real_verbose_nokey_output() {
-        todo!()
+        let output = "\
+/tmp/pkg.rpm:
+    Header V4 RSA/SHA256 Signature, key ID e6c60fe0: NOKEY
+    Header SHA256 digest: OK
+    Payload SHA256 digest: OK
+";
+        let outcome = parse_checksig_output(output);
+        assert!(!outcome.is_accepted());
+        assert!(outcome.is_missing_key(), "{:?}", outcome);
     }
 
     /// 真实输出（包被篡改：signature tag BAD）
