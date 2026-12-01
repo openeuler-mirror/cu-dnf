@@ -185,7 +185,42 @@ impl LocalRpm {
     /// - `rpmlib(...)`：由 rpm 自身提供，dnf 由 libsolv 的 rpmlib provides 满足；
     /// - `config(<pkg>)`：由本包自己提供，属于自依赖。
     fn query_deps(path: &Path, format: &str, is_require: bool) -> Vec<Dependency> {
-        todo!()
+        let raw = match Self::query(path, format) {
+            Ok(raw) => raw,
+            Err(_) => return Vec::new(),
+        };
+
+        let mut deps = Vec::new();
+        for line in raw.lines() {
+            let fields: Vec<&str> = line.split('\t').collect();
+            let name = fields.first().unwrap_or(&"").trim();
+            if name.is_empty() {
+                continue;
+            }
+
+            let deptype = fields.get(1).copied().unwrap_or("").trim();
+            let flags = parse_dep_flags(fields.get(2).copied().unwrap_or(""));
+            let version = fields.get(3).copied().unwrap_or("").trim();
+
+            if is_require && (deptype == "rpmlib" || name.starts_with("config(")) {
+                continue;
+            }
+
+            deps.push(Dependency {
+                name: name.to_string(),
+                flags,
+                epoch: None,
+                version: if version.is_empty() {
+                    None
+                } else {
+                    Some(version.to_string())
+                },
+                release: None,
+                pre: deptype == "pre",
+            });
+        }
+
+        deps
     }
 }
 
