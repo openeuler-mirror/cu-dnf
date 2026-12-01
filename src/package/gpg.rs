@@ -89,7 +89,11 @@ pub enum GpgMode {
 impl GpgMode {
     /// 从布尔值创建模式
     pub fn from_bool(enabled: bool) -> Self {
-        todo!()
+        if enabled {
+            GpgMode::Strict
+        } else {
+            GpgMode::None
+        }
     }
 
     /// 检查是否启用验证
