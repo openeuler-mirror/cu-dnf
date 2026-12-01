@@ -257,7 +257,9 @@ mod tests {
 
     #[test]
     fn test_parse_unsigned_package() {
-        todo!()
+        let outcome = parse_checksig_output("vim-9.0-1.x86_64.rpm: digests OK\n");
+        assert_eq!(outcome, GpgCheckOutcome::Unsigned);
+        assert!(outcome.is_accepted());
     }
 
     #[test]
