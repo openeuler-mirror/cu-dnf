@@ -149,7 +149,7 @@ impl RpmPackage {
 
     /// Check if package requires a capability
     pub fn requires_capability(&self, capability: &str) -> bool {
-        todo!()
+        self.requires.iter().any(|r| r.name == capability)
     }
 
     /// Check if package conflicts with another
