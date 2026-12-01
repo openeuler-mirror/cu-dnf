@@ -1,0 +1,147 @@
+//! RPM package handling - represents and processes RPM packages
+
+use crate::package::dependency::Dependency;
+use crate::package::nevra::Nevra;
+use serde::{Deserialize, Serialize};
+
+/// Package size information
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PackageSize {
+    /// Compressed package size (download size)
+    pub package: u64,
+    /// Uncompressed archive size (installed size)
+    pub archive: u64,
+    /// Installed size (after installation)
+    pub installed: u64,
+}
+
+impl PackageSize {
+    /// Create new PackageSize
+    pub fn new(package: u64, archive: u64, installed: u64) -> Self {
+        todo!()
+    }
+
+    /// Format size for display (human readable)
+    pub fn format_size(size: u64) -> String {
+        todo!()
+    }
+
+    /// Get formatted package size
+    pub fn formatted_package(&self) -> String {
+        todo!()
+    }
+
+    /// Get formatted installed size
+    pub fn formatted_installed(&self) -> String {
+        todo!()
+    }
+}
+
+/// RPM package representation
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RpmPackage {
+    /// NEVRA identifier
+    pub nevra: Nevra,
+    /// Package summary
+    pub summary: String,
+    /// Package description
+    pub description: String,
+    /// Package URL
+    pub url: String,
+    /// License information
+    pub license: String,
+    /// Vendor name
+    pub vendor: String,
+    /// Package group
+    pub group: String,
+    /// Package size information
+    pub size: PackageSize,
+    /// Source RPM name
+    pub source_rpm: Option<String>,
+    /// Build host
+    pub build_host: Option<String>,
+    /// Package location path (relative to repository)
+    pub location: String,
+    /// Checksum
+    pub checksum: String,
+    /// Whether the package is installed
+    pub is_installed: bool,
+    /// Repository ID where this package belongs
+    pub repo_id: String,
+    /// Files provided by this package
+    pub provides: Vec<Dependency>,
+    /// Files required by this package
+    pub requires: Vec<Dependency>,
+    /// Packages that conflict with this package
+    pub conflicts: Vec<Dependency>,
+    /// Packages that are obsoleted by this package
+    pub obsoletes: Vec<Dependency>,
+    /// Files contained in the package
+    pub files: Vec<String>,
+}
+
+impl RpmPackage {
+    /// Create a new RPM package
+    pub fn new(name: String, version: String, release: String, arch: String) -> Self {
+        todo!()
+    }
+
+    /// Get the package name
+    pub fn name(&self) -> &str {
+        todo!()
+    }
+
+    /// Get the package version string
+    pub fn version_string(&self) -> String {
+        todo!()
+    }
+
+    /// Get the full package NEVRA string
+    pub fn full_name(&self) -> String {
+        todo!()
+    }
+
+    /// Get the package file name
+    pub fn filename(&self) -> String {
+        todo!()
+    }
+
+    /// Check if package provides a capability
+    pub fn provides_capability(&self, capability: &str) -> bool {
+        todo!()
+    }
+
+    /// Check if package requires a capability
+    pub fn requires_capability(&self, capability: &str) -> bool {
+        todo!()
+    }
+
+    /// Check if package conflicts with another
+    pub fn conflicts_with(&self, other: &str) -> bool {
+        todo!()
+    }
+
+    /// Check if package obsoletes another
+    pub fn obsoletes(&self, other: &str) -> bool {
+        todo!()
+    }
+
+    /// Get formatted size info for display
+    pub fn size_info(&self) -> String {
+        todo!()
+    }
+}
+
+impl Default for RpmPackage {
+    fn default() -> Self {
+        todo!()
+    }
+}
+
+impl std::fmt::Display for RpmPackage {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        todo!()
+    }
+}
+
+
