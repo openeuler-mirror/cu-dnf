@@ -63,7 +63,13 @@ pub struct InstalledPackage {
 impl InstalledPackage {
     /// 构造 NEVRA
     pub fn nevra(&self) -> Nevra {
-        todo!()
+        Nevra::new(
+            self.name.clone(),
+            self.epoch,
+            self.version.clone(),
+            self.release.clone(),
+            self.arch.clone(),
+        )
     }
 
     /// 构造 EVR（epoch 非 0 时带 `epoch:` 前缀）
