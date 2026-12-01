@@ -164,7 +164,11 @@ impl RpmPackage {
 
     /// Get formatted size info for display
     pub fn size_info(&self) -> String {
-        todo!()
+        format!(
+            "{}:{}",
+            self.size.formatted_package(),
+            self.size.formatted_installed()
+        )
     }
 }
 
