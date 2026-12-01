@@ -191,7 +191,33 @@ pub fn fill_deps(packages: &mut [InstalledPackage], output: &str, kind: DepKind)
 /// 输出量很大（本机约数十万行），只在按文件路径查询时才调用。
 /// 同名包可能有多个架构，因此按 `name.arch` 索引。
 pub fn fill_files(packages: &mut [InstalledPackage]) -> Result<()> {
-    todo!()
+    let output = run_rpm(FILES_FORMAT)?;
+
+    let mut index: HashMap<String, Vec<usize>> = HashMap::new();
+    for (i, pkg) in packages.iter().enumerate() {
+        index.entry(pkg.na()).or_default().push(i);
+    }
+
+    let mut current: Vec<usize> = Vec::new();
+    for line in output.lines() {
+        let line = line.trim_end();
+        if line.is_empty() {
+            continue;
+        }
+        if let Some(key) = line.strip_prefix("===PKG===\t") {
+            current = index.get(key.trim()).cloned().unwrap_or_default();
+        } else if let Some(file) = line.strip_prefix("===FILE===\t") {
+            let file = file.trim().to_string();
+            if file.is_empty() {
+                continue;
+            }
+            for &i in &current {
+                packages[i].files.push(file.clone());
+            }
+        }
+    }
+
+    Ok(())
 }
 
 /// 解析 description / URL 输出，返回按 `name.arch` 索引的 `(url, description)`
