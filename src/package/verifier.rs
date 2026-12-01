@@ -199,7 +199,15 @@ pub struct PackageVerifier {
 impl PackageVerifier {
     /// 创建新的包验证器
     pub fn new(gpgcheck_enabled: bool) -> Self {
-        todo!()
+        let config = if gpgcheck_enabled {
+            GpgConfig::strict()
+        } else {
+            GpgConfig::disabled()
+        };
+        Self {
+            gpg_context: GpgContext::new(config),
+            gpgcheck_enabled,
+        }
     }
 
     /// 从仓库配置创建验证器
