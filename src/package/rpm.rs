@@ -159,7 +159,7 @@ impl RpmPackage {
 
     /// Check if package obsoletes another
     pub fn obsoletes(&self, other: &str) -> bool {
-        todo!()
+        self.obsoletes.iter().any(|o| o.name == other)
     }
 
     /// Get formatted size info for display
