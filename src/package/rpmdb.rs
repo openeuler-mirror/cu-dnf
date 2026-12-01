@@ -108,7 +108,36 @@ pub fn load_installed() -> Result<Vec<InstalledPackage>> {
 
 /// 解析 `rpm -qa` 的基本信息输出
 pub fn parse_installed(output: &str) -> Vec<InstalledPackage> {
-    todo!()
+    let mut packages = Vec::new();
+
+    for line in output.lines() {
+        let fields: Vec<&str> = line.splitn(6, '\t').collect();
+        if fields.len() < 5 {
+            continue;
+        }
+
+        let name = fields[0].trim().to_string();
+        // gpg-pubkey 是 rpm 的密钥伪包，dnf 从不把它当作普通包列出
+        if name.is_empty() || name == "gpg-pubkey" {
+            continue;
+        }
+
+        packages.push(InstalledPackage {
+            name,
+            epoch: parse_epoch(fields[1].trim()),
+            version: fields[2].trim().to_string(),
+            release: fields[3].trim().to_string(),
+            arch: fields[4].trim().to_string(),
+            summary: fields.get(5).unwrap_or(&"").trim().to_string(),
+            description: String::new(),
+            url: String::new(),
+            provides: Vec::new(),
+            requires: Vec::new(),
+            files: Vec::new(),
+        });
+    }
+
+    packages
 }
 
 /// 把 provides / requires 输出填充到对应的已安装包上
