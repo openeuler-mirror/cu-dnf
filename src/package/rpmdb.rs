@@ -585,16 +585,46 @@ mod tests {
         repo_id: &str,
         obsoletes: Vec<Dependency>,
     ) -> PackageInfo {
-        todo!()
+        PackageInfo {
+            name: name.to_string(),
+            nevra: crate::repo::Nevra {
+                name: name.to_string(),
+                epoch: 0,
+                version: version.to_string(),
+                release: "1".to_string(),
+                arch: "noarch".to_string(),
+            },
+            obsoletes,
+            repo_id: repo_id.to_string(),
+            ..Default::default()
+        }
     }
 
     fn obsoletes_dep(name: &str, flags: DepFlags, version: &str) -> Dependency {
-        todo!()
+        Dependency {
+            name: name.to_string(),
+            flags,
+            epoch: 0,
+            version: version.to_string(),
+            release: String::new(),
+        }
     }
 
     #[test]
     fn test_parse_installed_basic() {
-        todo!()
+        let packages = parse_installed(
+            "bash\t(none)\t5.2\t1.oe2403\tx86_64\tGNU Bourne Again shell\n\
+             docker-ce\t1\t29.1.3\t1.el9\tx86_64\tDocker\n",
+        );
+
+        assert_eq!(packages.len(), 2);
+        assert_eq!(packages[0].name, "bash");
+        assert_eq!(packages[0].epoch, 0);
+        assert_eq!(packages[0].evr(), "5.2-1.oe2403");
+        assert_eq!(packages[0].na(), "bash.x86_64");
+        assert_eq!(packages[0].summary, "GNU Bourne Again shell");
+        assert_eq!(packages[1].epoch, 1);
+        assert_eq!(packages[1].evr(), "1:29.1.3-1.el9");
     }
 
     #[test]
