@@ -4,6 +4,7 @@ mod checksum;
 mod dependency;
 mod gpg;
 mod gpgcheck;
+mod local_rpm;
 mod nevra;
 mod signature;
 mod verifier;
@@ -14,7 +15,7 @@ pub use gpg::{GpgConfig, GpgKey, GpgMode};
 pub use gpgcheck::{
     check_package_signature, verify_package_signature_or_error, GpgCheckOutcome, GpgPolicy,
 };
-
+pub use local_rpm::{LocalRpm, CMDLINE_REPO_ID};
 pub use nevra::{CompareFlag, Nevra};
 
 

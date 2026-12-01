@@ -1,0 +1,149 @@
+//! 本地 RPM 文件解析（`install ./x.rpm` / `install --local`）
+//!
+//! 对应 dnf 的 `sack.add_cmdline_package()`：把命令行上的 `.rpm` 文件解析成一个
+//! 来自 `@commandline` 仓库的 `Solvable`，参与正常的依赖求解，但执行安装时直接
+//! 使用该本地文件，不经过下载。
+//!
+//! dnf 侧的关键实现（`dnf/cli/commands/install.py` + `dnf/base.py`）：
+//! - `dnf.util._parse_specs()` 把以 `.rpm` 结尾或 `http(s)/ftp/file` 开头的参数
+//!   归到 `filenames`，其余归到 `pkg_specs`；
+//! - `Base.add_remote_rpms()` → `sack.add_cmdline_package()`，失败时报
+//!   `Can not load RPM file: <path>.`，strict 模式下再抛 `Could not open: <paths>`；
+//! - `localinstall` 对非文件路径参数打印 `Not a valid rpm file path: <spec>`；
+//! - 命令行包在事务表里的仓库列显示为 `@commandline`，且走 `localpkg_gpgcheck`
+//!   （默认 0，即不校验签名）。
+
+use crate::error::{CuDnfError, Result};
+use crate::package::{DepFlags, Dependency, Nevra};
+use crate::solver::Solvable;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+/// dnf / libsolv 给命令行包打的仓库标记
+pub const CMDLINE_REPO_ID: &str = "@commandline";
+
+/// 参数的 URL scheme（dnf `_parse_specs()` 认可的远程文件形式）
+const FILE_SCHEMES: [&str; 4] = ["http://", "https://", "ftp://", "file://"];
+
+/// 本地 RPM 文件的头信息
+#[derive(Debug, Clone)]
+pub struct LocalRpm {
+    /// RPM 文件路径
+    pub path: PathBuf,
+    /// NEVRA
+    pub nevra: Nevra,
+    /// 依赖（已过滤 rpmlib / config 等无法按名求解的项）
+    pub requires: Vec<Dependency>,
+    /// 提供的能力
+    pub provides: Vec<Dependency>,
+    /// RPM 文件自身大小（dnf 事务表 Size 列显示的就是这个值）
+    pub file_size: u64,
+    /// 安装后占用空间（`%{SIZE}`）
+    pub installed_size: u64,
+}
+
+impl LocalRpm {
+    /// 读取本地 RPM 文件的头信息
+    ///
+    /// 文件不存在、不是普通文件或 `rpm -qp` 解析失败时返回
+    /// `Can not load RPM file: <path>.`（与 dnf/hawkey 的告警文案一致）。
+    pub fn load(path: &Path) -> Result<Self> {
+        todo!()
+    }
+
+    /// 转成参与求解的 `Solvable`（仓库标记为 `@commandline`，携带本地文件路径）
+    pub fn to_solvable(&self) -> Solvable {
+        todo!()
+    }
+
+    /// 是否应被当作「本地 RPM 文件路径」而不是包名
+    ///
+    /// 取 dnf `_parse_specs()`（`.rpm` 后缀 / URL）与 cu-dnf 既有约定
+    /// （`/`、`./`、`../` 开头的路径）的并集。
+    pub fn is_local_spec(spec: &str) -> bool {
+        todo!()
+    }
+
+    /// 是否应被当作「源码 RPM 文件」（T-25，`builddep` 的 BuildRequires 来源）
+    ///
+    /// `--srpm` 时所有参数都按此处理；不带标志时按 dnf 的自动判别口径，
+    /// 只有 `.src.rpm` / `.nosrc.rpm` 后缀才算 SRPM（普通 `.rpm` 是二进制包）。
+    pub fn is_srpm_spec(spec: &str) -> bool {
+        todo!()
+    }
+
+    /// 解析 src.rpm 的 BuildRequires（T-25，`builddep` / `builddep --srpm`）
+    ///
+    /// src.rpm 的 requires 即 BuildRequires（`rpm -qp --requires` 的输出），
+    /// `LocalRpm::load()` 已过滤 `rpmlib(...)` 与 `config(...)`；这里再把依赖名
+    /// 剥离出来供按名求解：
+    /// - 带版本约束的项（`gcc >= 4.8`）只保留包名——cu-dnf 求解器按名匹配，
+    ///   版本约束交给安装时的候选选择；
+    /// - 布尔/rich 依赖（`(gcc or clang)`）无法按名表达，跳过并由调用方告警
+    ///   （dnf 由 libsolv 求解可选包，cu-dnf 暂不支持）。
+    ///
+    /// 返回（源码包名，BuildRequires 包名列表，被跳过的 rich 依赖）。
+    pub fn load_build_requires(path: &Path) -> Result<(String, Vec<String>, Vec<String>)> {
+        todo!()
+    }
+
+    /// 从 sourcerpm 文件名解析（name, version, release）（T-26b）
+    ///
+    /// dnf4 `download --source` 用二进制包元数据的 sourcerpm（如
+    /// `tree-2.1.1-1.ule4.src.rpm`）反查源码包；这里按 rpm 命名规则拆解：
+    /// 剥掉 `.rpm` 后，最后一段 `-` 是 arch（src/nosrc），再往前两段 `-`
+    /// 分别是 release 与 version，剩下的整体是包名（包名里允许含 `-`）。
+    /// 返回 None 表示不是合法的 rpm 文件名。
+    pub fn parse_sourcerpm_name(filename: &str) -> Option<(String, String, String)> {
+        todo!()
+    }
+
+    /// 执行 `rpm -qp --queryformat` 并返回原始输出
+    ///
+    /// `-qp` 查的是 RPM 文件本身而非 rpmdb，不需要 `--root`（`--installroot`
+    /// 影响的只是“装到哪”，本地文件的元数据与根无关）。
+    fn query(path: &Path, format: &str) -> Result<String> {
+        todo!()
+    }
+
+    fn load_error(path: &Path) -> CuDnfError {
+        todo!()
+    }
+
+    /// 解析 requires / provides
+    ///
+    /// `is_require` 为真时过滤掉两类求解器按名无法解析的项：
+    /// - `rpmlib(...)`：由 rpm 自身提供，dnf 由 libsolv 的 rpmlib provides 满足；
+    /// - `config(<pkg>)`：由本包自己提供，属于自依赖。
+    fn query_deps(path: &Path, format: &str, is_require: bool) -> Vec<Dependency> {
+        todo!()
+    }
+}
+
+/// 从 src.rpm 的 requires 里提取 BuildRequires 包名（T-25）
+///
+/// 纯函数便于单测。规则：
+/// - 普通/带版本约束的名字保留包名，版本约束丢弃；
+/// - rich/布尔依赖（以 `(` 开头）进 `skipped` 列表由调用方告警；
+/// - 文件路径依赖（`/usr/bin/gcc` 这类以 `/` 开头）保留——求解器找不到时
+///   会自然落入 not_found 告警，与 dnf 解析不到时的提示路径一致。
+fn build_require_names(rpm: &LocalRpm) -> (String, Vec<String>, Vec<String>) {
+    todo!()
+}
+
+/// 解析 `%{EPOCHNUM}` 等可能为 `(none)` 的数值字段
+fn parse_rpm_u32(s: &str) -> u32 {
+    todo!()
+}
+
+/// 从 `rpm -qp` 的头信息行解析 NEVRA
+fn parse_nevra(header: &str) -> Option<Nevra> {
+    todo!()
+}
+
+/// 把 `%{*FLAGS:depflags}` 的输出（`<` `<=` `>` `>=` `=`）转成 `DepFlags`
+fn parse_dep_flags(raw: &str) -> DepFlags {
+    todo!()
+}
+
+
