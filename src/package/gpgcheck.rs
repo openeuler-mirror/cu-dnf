@@ -185,4 +185,101 @@ pub fn verify_package_signature_or_error(path: &Path, package: &str, policy: Gpg
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
 
+    #[test]
+    fn test_gpg_policy_from_gpgcheck() {
+        assert_eq!(GpgPolicy::from_gpgcheck(true), GpgPolicy::Strict);
+        assert_eq!(GpgPolicy::from_gpgcheck(false), GpgPolicy::Disabled);
+        assert!(GpgPolicy::from_gpgcheck(true).is_enabled());
+        assert!(!GpgPolicy::from_gpgcheck(false).is_enabled());
+    }
+
+    #[test]
+    fn test_check_skipped_when_disabled() {
+        todo!()
+    }
+
+    #[test]
+    fn test_check_missing_file_in_strict_mode() {
+        todo!()
+    }
+
+    #[test]
+    fn test_parse_signature_ok() {
+        todo!()
+    }
+
+    #[test]
+    fn test_parse_signature_ok_with_fingerprint() {
+        todo!()
+    }
+
+    #[test]
+    fn test_parse_nokey_is_rejected() {
+        todo!()
+    }
+
+    #[test]
+    fn test_parse_bad_signature_is_rejected() {
+        todo!()
+    }
+
+    #[test]
+    fn test_parse_unsigned_package() {
+        todo!()
+    }
+
+    #[test]
+    fn test_parse_empty_output_is_failure() {
+        todo!()
+    }
+
+    /// 真实输出（`LC_ALL=C rpm -Kv <已签名且公钥已导入的包>`）
+    #[test]
+    fn test_parse_real_verbose_signed_output() {
+        todo!()
+    }
+
+    /// 真实输出（公钥未导入：签名状态为 NOKEY，摘要仍为 OK）
+    #[test]
+    fn test_parse_real_verbose_nokey_output() {
+        todo!()
+    }
+
+    /// 真实输出（包被篡改：signature tag BAD）
+    #[test]
+    fn test_parse_real_corrupted_output() {
+        todo!()
+    }
+
+    /// 真实输出（篡改 payload 时 rpm 走错误分支）
+    #[test]
+    fn test_parse_real_not_ok_output() {
+        todo!()
+    }
+
+    /// 中文 locale 下的 `--checksig` 简明输出（已签名且校验通过）
+    #[test]
+    fn test_parse_localized_signed_output() {
+        todo!()
+    }
+
+    /// 摘要校验失败的另一种真实输出：BAD 出现在摘要行
+    #[test]
+    fn test_parse_bad_digest_line() {
+        todo!()
+    }
+
+    #[test]
+    fn test_verify_or_error_skips_when_disabled() {
+        todo!()
+    }
+
+    #[test]
+    fn test_verify_or_error_mentions_import_hint_for_nokey() {
+        todo!()
+    }
+}
