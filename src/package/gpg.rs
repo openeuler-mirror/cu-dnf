@@ -146,7 +146,10 @@ impl Default for GpgConfig {
 impl GpgConfig {
     /// 创建严格模式的配置
     pub fn strict() -> Self {
-        todo!()
+        Self {
+            mode: GpgMode::Strict,
+            ..Default::default()
+        }
     }
 
     /// 创建宽松模式的配置
