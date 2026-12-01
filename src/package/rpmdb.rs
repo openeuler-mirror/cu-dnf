@@ -259,7 +259,17 @@ pub fn parse_details(output: &str) -> HashMap<String, (String, String)> {
 ///
 /// 输出量比基本信息大（每个包一段描述文本），因此只在需要时调用。
 pub fn fill_details(packages: &mut [InstalledPackage]) -> Result<()> {
-    todo!()
+    let output = run_rpm(DETAILS_FORMAT)?;
+    let details = parse_details(&output);
+
+    for pkg in packages.iter_mut() {
+        if let Some((url, description)) = details.get(&pkg.na()) {
+            pkg.url = url.clone();
+            pkg.description = description.clone();
+        }
+    }
+
+    Ok(())
 }
 
 /// 解析文件清单输出，返回按 `name.arch` 索引的文件列表（供测试使用）
