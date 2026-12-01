@@ -595,16 +595,53 @@ mod tests {
 
     #[test]
     fn test_cache_stats() {
-        todo!()
+        let mut context = GpgContext::new(GpgConfig::default());
+
+        // 初始缓存为空
+        let (valid, invalid) = context.cache_stats();
+        assert_eq!(valid, 0);
+        assert_eq!(invalid, 0);
+
+        // 添加一些缓存结果
+        context.cache.insert(
+            "/path1".to_string(),
+            VerifyResult::valid("pkg1".to_string()),
+        );
+        context.cache.insert(
+            "/path2".to_string(),
+            VerifyResult::invalid("pkg2".to_string(), "err".to_string()),
+        );
+
+        let (valid, invalid) = context.cache_stats();
+        assert_eq!(valid, 1);
+        assert_eq!(invalid, 1);
     }
 
     #[test]
     fn test_clear_cache() {
-        todo!()
+        let mut context = GpgContext::new(GpgConfig::default());
+
+        context
+            .cache
+            .insert("/path".to_string(), VerifyResult::valid("pkg".to_string()));
+        assert!(!context.cache.is_empty());
+
+        context.clear_cache();
+        assert!(context.cache.is_empty());
     }
 
     #[test]
     fn test_extract_key_id_from_output() {
-        todo!()
+        let context = GpgContext::new(GpgConfig::default());
+
+        // 测试正常输出
+        let output = "bash-5.1.8-3.oe2203.x86_64: (RSA, SHA256, ID: ABC123DEF456): OK";
+        let key_id = context.extract_key_id_from_output(output);
+        assert_eq!(key_id, "ABC123DEF456");
+
+        // 测试没有ID的输出
+        let output2 = "bash-5.1.8-3.oe2203.x86_64: (RSA, MD5, SHA1: OK)";
+        let key_id2 = context.extract_key_id_from_output(output2);
+        assert_eq!(key_id2, "unknown");
     }
 }
