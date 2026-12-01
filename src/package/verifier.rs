@@ -58,7 +58,29 @@ impl GpgContext {
 
     /// 从仓库配置创建 GPG 上下文
     pub fn from_repo_config(repo_config: &RepoConfig) -> Self {
-        todo!()
+        let config = GpgConfig {
+            mode: if repo_config.gpgcheck {
+                GpgMode::Strict
+            } else {
+                GpgMode::None
+            },
+            ..Default::default()
+        };
+
+        let mut context = Self::new(config);
+
+        // 如果仓库配置了 gpgkey，加载密钥
+        if !repo_config.gpgkey.is_empty() {
+            for gpgkey in &repo_config.gpgkey {
+                let key = GpgKey::from_url(
+                    gpgkey.split('/').last().unwrap_or("unknown").to_string(),
+                    gpgkey.clone(),
+                );
+                context.add_key(key);
+            }
+        }
+
+        context
     }
 
     /// 添加密钥
