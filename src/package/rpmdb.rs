@@ -409,7 +409,46 @@ pub fn select_autoremovable(
     user_installed: &HashSet<String>,
     dependency_candidates: &HashSet<String>,
 ) -> Vec<InstalledPackage> {
-    todo!()
+    // 能力名 -> 提供该能力的包下标
+    let mut providers: HashMap<&str, Vec<usize>> = HashMap::new();
+    for (i, pkg) in installed.iter().enumerate() {
+        providers.entry(pkg.name.as_str()).or_default().push(i);
+        for provide in &pkg.provides {
+            providers.entry(provide.as_str()).or_default().push(i);
+        }
+    }
+
+    // 先算出哪些包被别的包依赖：一次遍历所有 requires
+    let mut needed = vec![false; installed.len()];
+    for (j, other) in installed.iter().enumerate() {
+        for req in &other.requires {
+            let Some(owners) = providers.get(req.as_str()) else {
+                continue;
+            };
+            for &i in owners {
+                if i != j {
+                    needed[i] = true;
+                }
+            }
+        }
+    }
+
+    let mut selected = Vec::new();
+    for (i, pkg) in installed.iter().enumerate() {
+        if user_installed.contains(&pkg.name) {
+            continue;
+        }
+        // 保守默认：无 reason 记录（非 dependency）的包不进入候选
+        if !dependency_candidates.contains(&pkg.name) {
+            continue;
+        }
+        if !needed[i] {
+            selected.push(pkg.clone());
+        }
+    }
+
+    sort_packages(&mut selected);
+    selected
 }
 
 /// 把仓库里的 NEVRA 转成带版本比较能力的 `package::Nevra`
