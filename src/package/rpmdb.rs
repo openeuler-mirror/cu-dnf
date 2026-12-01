@@ -681,17 +681,41 @@ is a shell compatible with the Bourne shell.
 
     #[test]
     fn test_fill_details_fills_url_and_description() {
-        todo!()
+        let mut packages = parse_installed("bash\t(none)\t5.2\t1\tx86_64\tBourne Again shell\n");
+        let output = "\
+===PKG===\tbash.x86_64\thttps://www.gnu.org/software/bash/\tThe GNU Bourne Again shell
+===END===
+";
+        let details = parse_details(output);
+        for pkg in packages.iter_mut() {
+            if let Some((url, description)) = details.get(&pkg.na()) {
+                pkg.url = url.clone();
+                pkg.description = description.clone();
+            }
+        }
+
+        assert_eq!(packages[0].url, "https://www.gnu.org/software/bash/");
+        assert_eq!(packages[0].description, "The GNU Bourne Again shell");
     }
 
     #[test]
     fn test_fill_deps_ignores_unknown_package() {
-        todo!()
+        let mut packages = parse_installed("glibc\t(none)\t2.38\t1\tx86_64\tC library\n");
+        fill_deps(
+            &mut packages,
+            "===PKG===\tnot-installed\n===PROV===\tsomething\n",
+            DepKind::Provides,
+        );
+
+        assert!(packages[0].provides.is_empty());
     }
 
     #[test]
     fn test_select_extras_excludes_packages_present_in_repos() {
-        todo!()
+        let installed = vec![pkg("bash", "5.2", "1"), pkg("docker-ce", "29.1.3", "1.el9")];
+        let repo_names: HashSet<String> = ["bash".to_string()].into_iter().collect();
+
+        assert_eq!(names(&select_extras(&installed, &repo_names)), ["docker-ce"]);
     }
 
     #[test]
