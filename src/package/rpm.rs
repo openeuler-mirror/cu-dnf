@@ -144,7 +144,7 @@ impl RpmPackage {
 
     /// Check if package provides a capability
     pub fn provides_capability(&self, capability: &str) -> bool {
-        todo!()
+        self.provides.iter().any(|p| p.name == capability)
     }
 
     /// Check if package requires a capability
