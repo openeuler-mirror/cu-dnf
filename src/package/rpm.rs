@@ -180,7 +180,12 @@ impl Default for RpmPackage {
 
 impl std::fmt::Display for RpmPackage {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        todo!()
+        write!(
+            f,
+            "{} ({})",
+            self.full_name(),
+            self.size.formatted_package()
+        )
     }
 }
 
