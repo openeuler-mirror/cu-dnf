@@ -209,16 +209,43 @@ mod tests {
 
     #[test]
     fn test_package_size_format() {
-        todo!()
+        let size = PackageSize::new(1024, 2048, 4096);
+        assert_eq!(size.formatted_package(), "1.00 KB");
+        assert_eq!(size.formatted_installed(), "4.00 KB");
+
+        let size_mb = PackageSize::new(1024 * 1024, 2 * 1024 * 1024, 4 * 1024 * 1024);
+        assert_eq!(size_mb.formatted_package(), "1.00 MB");
     }
 
     #[test]
     fn test_provides_capability() {
-        todo!()
+        let mut pkg = RpmPackage::new(
+            "vim".to_string(),
+            "9.0".to_string(),
+            "1.oe2403".to_string(),
+            "x86_64".to_string(),
+        );
+        pkg.provides.push(Dependency::new("vim".to_string()));
+        pkg.provides.push(Dependency::new("vim-core".to_string()));
+
+        assert!(pkg.provides_capability("vim"));
+        assert!(pkg.provides_capability("vim-core"));
+        assert!(!pkg.provides_capability("emacs"));
     }
 
     #[test]
     fn test_requires_capability() {
-        todo!()
+        let mut pkg = RpmPackage::new(
+            "bash".to_string(),
+            "5.1".to_string(),
+            "8.el8".to_string(),
+            "x86_64".to_string(),
+        );
+        pkg.requires.push(Dependency::new("libc.so.6".to_string()));
+        pkg.requires
+            .push(Dependency::new("rtld(GNU_HASH)".to_string()));
+
+        assert!(pkg.requires_capability("libc.so.6"));
+        assert!(!pkg.requires_capability("nonexistent"));
     }
 }
