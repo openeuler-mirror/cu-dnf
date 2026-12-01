@@ -39,7 +39,7 @@ impl GpgCheckOutcome {
 
     /// 是否为“无可用公钥”，调用方据此提示用户导入密钥
     pub fn is_missing_key(&self) -> bool {
-        todo!()
+        matches!(self, Self::Failed(msg) if msg.contains("NOKEY"))
     }
 }
 
