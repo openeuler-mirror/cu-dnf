@@ -291,4 +291,61 @@ fn parse_dep_flags(raw: &str) -> DepFlags {
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
 
+    #[test]
+    fn test_cmdline_repo_id_matches_dnf() {
+        assert_eq!(CMDLINE_REPO_ID, "@commandline");
+    }
+
+    #[test]
+    fn test_is_srpm_spec() {
+        todo!()
+    }
+
+    /// `build_require_names`：版本约束丢弃、rich 依赖跳过、去重保序（T-25）
+    #[test]
+    fn test_build_require_names() {
+        todo!()
+    }
+
+    /// `parse_sourcerpm_name`：标准文件名、带 epoch、非法输入（T-26b）
+    #[test]
+    fn test_parse_sourcerpm_name() {
+        todo!()
+    }
+
+    #[test]
+    fn test_is_local_spec() {
+        todo!()
+    }
+
+    #[test]
+    fn test_parse_dep_flags() {
+        todo!()
+    }
+
+    #[test]
+    fn test_parse_nevra() {
+        todo!()
+    }
+
+    #[test]
+    fn test_load_reports_missing_file_with_dnf_wording() {
+        todo!()
+    }
+
+    #[test]
+    fn test_load_rejects_non_rpm_file() {
+        todo!()
+    }
+
+    /// 有真实 rpm 可执行时才跑：构造一个最小 src.rpm 之外的场景较难，
+    /// 这里只验证 `to_solvable()` 的字段填充。
+    #[test]
+    fn test_to_solvable_carries_local_path() {
+        todo!()
+    }
+}
