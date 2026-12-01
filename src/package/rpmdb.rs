@@ -285,7 +285,11 @@ fn sort_packages(packages: &mut [InstalledPackage]) {
 }
 
 fn parse_epoch(s: &str) -> u32 {
-    todo!()
+    if s == "(none)" || s.is_empty() {
+        0
+    } else {
+        s.parse().unwrap_or(0)
+    }
 }
 
 /// 已安装包的最新 changelog 时间（Unix 秒）
