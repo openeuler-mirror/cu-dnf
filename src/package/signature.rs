@@ -177,7 +177,9 @@ mod tests {
 
     #[test]
     fn test_verify_result_valid() {
-        todo!()
+        let result = VerifyResult::valid("bash".to_string());
+        assert!(result.is_valid());
+        assert_eq!(result.package_name, Some("bash".to_string()));
     }
 
     #[test]
