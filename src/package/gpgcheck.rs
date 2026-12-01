@@ -248,7 +248,11 @@ mod tests {
 
     #[test]
     fn test_parse_bad_signature_is_rejected() {
-        todo!()
+        let outcome = parse_checksig_output(
+            "vim-9.0-1.x86_64.rpm: digests SIGNATURES NOT OK\n",
+        );
+        assert!(!outcome.is_accepted());
+        assert!(!outcome.is_missing_key());
     }
 
     #[test]
