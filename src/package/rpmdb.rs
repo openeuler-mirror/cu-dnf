@@ -99,7 +99,11 @@ pub struct ObsoletedPackage {
 
 /// 读取 rpmdb 中所有已安装包（含 provides / requires）
 pub fn load_installed() -> Result<Vec<InstalledPackage>> {
-    todo!()
+    let mut packages = parse_installed(&run_rpm(BASE_FORMAT)?);
+    fill_deps(&mut packages, &run_rpm(PROVIDES_FORMAT)?, DepKind::Provides);
+    fill_deps(&mut packages, &run_rpm(REQUIRES_FORMAT)?, DepKind::Requires);
+    packages.sort_by(|a, b| a.name.cmp(&b.name).then_with(|| a.arch.cmp(&b.arch)));
+    Ok(packages)
 }
 
 /// 解析 `rpm -qa` 的基本信息输出
