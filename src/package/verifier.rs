@@ -49,7 +49,11 @@ pub struct GpgContext {
 impl GpgContext {
     /// 创建新的 GPG 上下文
     pub fn new(config: GpgConfig) -> Self {
-        todo!()
+        Self {
+            config: config.clone(),
+            loaded_keys: HashMap::new(),
+            cache: HashMap::new(),
+        }
     }
 
     /// 从仓库配置创建 GPG 上下文
