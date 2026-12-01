@@ -162,7 +162,10 @@ impl GpgConfig {
 
     /// 创建禁用验证的配置
     pub fn disabled() -> Self {
-        todo!()
+        Self {
+            mode: GpgMode::None,
+            ..Default::default()
+        }
     }
 
     /// 检查是否启用 GPG 验证
