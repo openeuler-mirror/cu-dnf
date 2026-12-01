@@ -462,12 +462,14 @@ impl GpgContext {
 
     /// 清除缓存
     pub fn clear_cache(&mut self) {
-        todo!()
+        self.cache.clear();
     }
 
     /// 获取缓存统计
     pub fn cache_stats(&self) -> (usize, usize) {
-        todo!()
+        let valid = self.cache.values().filter(|r| r.is_valid()).count();
+        let invalid = self.cache.len() - valid;
+        (valid, invalid)
     }
 }
 
@@ -531,7 +533,15 @@ impl PackageVerifier {
 
     /// 检查验证失败时是否终止
     pub fn should_abort_on_failure(&self, result: &VerifyResult) -> bool {
-        todo!()
+        if result.is_valid() {
+            return false;
+        }
+
+        match self.gpg_context.config().mode {
+            GpgMode::Strict => true,   // 严格模式：必须终止
+            GpgMode::Relaxed => false, // 宽松模式：记录警告但继续
+            GpgMode::None => false,    // 无验证模式：不会发生
+        }
     }
 
     /// 导入所有已配置的密钥到RPM
