@@ -312,7 +312,34 @@ mod tests {
     /// `build_require_names`：版本约束丢弃、rich 依赖跳过、去重保序（T-25）
     #[test]
     fn test_build_require_names() {
-        todo!()
+        let rpm = LocalRpm {
+            path: PathBuf::from("/tmp/hello-1.0-1.src.rpm"),
+            nevra: Nevra {
+                name: "hello".to_string(),
+                epoch: 0,
+                version: "1.0".to_string(),
+                release: "1".to_string(),
+                arch: "src".to_string(),
+            },
+            requires: vec![
+                Dependency::new("gcc".to_string()),
+                Dependency::new("make".to_string()),
+                // 同名重复（不同版本约束）只保留一个
+                Dependency::new("gcc".to_string()),
+                // rich/布尔依赖
+                Dependency::new("(gcc or clang)".to_string()),
+                // 文件路径依赖保留
+                Dependency::new("/usr/bin/python3".to_string()),
+            ],
+            provides: vec![Dependency::new("hello".to_string())],
+            file_size: 0,
+            installed_size: 0,
+        };
+
+        let (srpm_name, names, skipped) = build_require_names(&rpm);
+        assert_eq!(srpm_name, "hello");
+        assert_eq!(names, ["gcc", "make", "/usr/bin/python3"]);
+        assert_eq!(skipped, ["(gcc or clang)"]);
     }
 
     /// `parse_sourcerpm_name`：标准文件名、带 epoch、非法输入（T-26b）
