@@ -98,7 +98,13 @@ pub struct VerifyResult {
 
 impl Default for VerifyResult {
     fn default() -> Self {
-        todo!()
+        Self {
+            status: VerifyStatus::NotVerified,
+            error_message: None,
+            signature_info: None,
+            key_fingerprint: None,
+            package_name: None,
+        }
     }
 }
 
