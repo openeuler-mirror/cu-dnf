@@ -191,7 +191,13 @@ mod tests {
 
     #[test]
     fn test_gpg_key_from_local_path() {
-        todo!()
+        let key = GpgKey::from_local_path(
+            "ABC123".to_string(),
+            PathBuf::from("/etc/pki/rpm-gpg/RPM-GPG-KEY"),
+        );
+        assert_eq!(key.id, "ABC123");
+        assert!(key.local_path.is_some());
+        assert!(key.is_available());
     }
 
     #[test]
