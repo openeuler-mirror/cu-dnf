@@ -339,7 +339,18 @@ impl GpgContext {
 
     /// 从文件路径导入密钥
     pub fn import_key_from_path(&self, path: &PathBuf) -> Result<()> {
-        todo!()
+        let output = crate::rpm::command()
+            .args(["--import", path.to_str().unwrap_or("")])
+            .output()
+            .map_err(|e| VerifierError::CommandFailed(e.to_string()))?;
+
+        if !output.status.success() {
+            let stderr = String::from_utf8_lossy(&output.stderr);
+            return Err(VerifierError::KeyLoadFailed(stderr.to_string()).into());
+        }
+
+        tracing::info!("Successfully imported GPG key from {:?}", path);
+        Ok(())
     }
 
     /// 从系统加载密钥
@@ -395,12 +406,43 @@ impl GpgContext {
 
     /// 获取RPM数据库中已导入的密钥信息
     fn get_imported_rpm_keys(&self) -> Result<Vec<GpgKey>> {
-        todo!()
+        let mut keys = Vec::new();
+
+        // 使用rpm -qa --qf查看已导入的GPG密钥
+        let output = crate::rpm::command()
+            .args([
+                "-qa",
+                "--qf",
+                "%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}: %{SIGGPG_UID}\n",
+            ])
+            .output();
+
+        if let Ok(result) = output {
+            let stdout = String::from_utf8_lossy(&result.stdout);
+            for line in stdout.lines() {
+                if line.contains("@") {
+                    // 从密钥UID中提取ID
+                    let parts: Vec<&str> = line.split(':').collect();
+                    if parts.len() == 2 {
+                        let key_id = parts[1].trim().to_string();
+                        keys.push(GpgKey::from_url(
+                            key_id.clone(),
+                            format!("system-imported:{}", key_id),
+                        ));
+                    }
+                }
+            }
+        }
+
+        Ok(keys)
     }
 
     /// 导入所有已加载的密钥到RPM
     pub fn import_all_keys(&self) -> Result<()> {
-        todo!()
+        for key in self.loaded_keys.values() {
+            self.import_key_to_rpm(key)?;
+        }
+        Ok(())
     }
 
     /// 直接验证 RPM 包的 GPG 签名（使用 RPM 数据库已导入的密钥）
