@@ -62,7 +62,15 @@ impl GpgKey {
 
 impl Default for GpgKey {
     fn default() -> Self {
-        todo!()
+        Self {
+            id: String::new(),
+            name: None,
+            url: None,
+            local_path: None,
+            fingerprint: None,
+            trusted: false,
+            expires: None,
+        }
     }
 }
 
