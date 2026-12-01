@@ -124,7 +124,13 @@ pub struct GpgConfig {
 
 impl Default for GpgConfig {
     fn default() -> Self {
-        todo!()
+        Self {
+            mode: GpgMode::Strict,
+            allow_insecure: false,
+            key_server: Some("keys.openpgp.org".to_string()),
+            key_dir: None,
+            skip_unknown_keys: false,
+        }
     }
 }
 
