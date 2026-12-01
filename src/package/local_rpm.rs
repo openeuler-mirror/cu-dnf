@@ -170,7 +170,24 @@ impl LocalRpm {
 /// - 文件路径依赖（`/usr/bin/gcc` 这类以 `/` 开头）保留——求解器找不到时
 ///   会自然落入 not_found 告警，与 dnf 解析不到时的提示路径一致。
 fn build_require_names(rpm: &LocalRpm) -> (String, Vec<String>, Vec<String>) {
-    todo!()
+    let mut names = Vec::new();
+    let mut skipped = Vec::new();
+
+    for dep in &rpm.requires {
+        let name = dep.name.trim();
+        if name.is_empty() {
+            continue;
+        }
+        if name.starts_with('(') {
+            skipped.push(name.to_string());
+            continue;
+        }
+        if !names.iter().any(|n| n == name) {
+            names.push(name.to_string());
+        }
+    }
+
+    (rpm.nevra.name.clone(), names, skipped)
 }
 
 /// 解析 `%{EPOCHNUM}` 等可能为 `(none)` 的数值字段
