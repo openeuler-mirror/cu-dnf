@@ -122,7 +122,18 @@ impl LocalRpm {
     /// 分别是 release 与 version，剩下的整体是包名（包名里允许含 `-`）。
     /// 返回 None 表示不是合法的 rpm 文件名。
     pub fn parse_sourcerpm_name(filename: &str) -> Option<(String, String, String)> {
-        todo!()
+        let base = filename.strip_suffix(".rpm")?;
+        // arch 与 release 之间是点号（`name-ver-rel.src`），arch 段本身无点
+        let (rest, _arch) = base.rsplit_once('.')?;
+        // release 段不含 `-`（如 `1.ule4`），`-` 分隔的是 version 与 release
+        let (name_ver, release) = rest.rsplit_once('-')?;
+        let (name, version) = name_ver.rsplit_once('-')?;
+        if name.is_empty() || version.is_empty() || release.is_empty() {
+            return None;
+        }
+        // epoch 前缀（`1:name-...`）去掉，与 dnf 的 NEVRA 解析一致
+        let name = name.split_once(':').map(|(_, n)| n).unwrap_or(name);
+        Some((name.to_string(), version.to_string(), release.to_string()))
     }
 
     /// 执行 `rpm -qp --queryformat` 并返回原始输出
