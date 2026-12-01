@@ -191,7 +191,9 @@ mod tests {
 
     #[test]
     fn test_verify_result_key_not_found() {
-        todo!()
+        let result = VerifyResult::key_not_found("bash".to_string(), "ABC123".to_string());
+        assert!(!result.is_valid());
+        assert_eq!(result.status, VerifyStatus::KeyNotFound);
     }
 
     #[test]
