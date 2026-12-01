@@ -209,7 +209,12 @@ mod tests {
 
     #[test]
     fn test_check_missing_file_in_strict_mode() {
-        todo!()
+        let outcome = check_package_signature(
+            Path::new("/definitely/not/exists.rpm"),
+            GpgPolicy::Strict,
+        );
+        assert_eq!(outcome, GpgCheckOutcome::Missing);
+        assert!(!outcome.is_accepted());
     }
 
     #[test]
