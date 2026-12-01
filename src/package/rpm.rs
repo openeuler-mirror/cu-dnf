@@ -134,7 +134,7 @@ impl RpmPackage {
 
     /// Get the full package NEVRA string
     pub fn full_name(&self) -> String {
-        todo!()
+        self.nevra.to_string()
     }
 
     /// Get the package file name
