@@ -122,7 +122,13 @@ impl VerifyResult {
 
     /// 创建验证失败的结果
     pub fn invalid(package_name: String, error: String) -> Self {
-        todo!()
+        Self {
+            status: VerifyStatus::Invalid,
+            error_message: Some(error),
+            signature_info: None,
+            key_fingerprint: None,
+            package_name: Some(package_name),
+        }
     }
 
     /// 创建密钥不存在的结果
