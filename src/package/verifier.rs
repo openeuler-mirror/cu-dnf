@@ -212,7 +212,11 @@ impl PackageVerifier {
 
     /// 从仓库配置创建验证器
     pub fn from_repo_config(repo_config: &RepoConfig) -> Self {
-        todo!()
+        let gpg_enabled = repo_config.gpgcheck && repo_config.enabled;
+        Self {
+            gpg_context: GpgContext::from_repo_config(repo_config),
+            gpgcheck_enabled: gpg_enabled,
+        }
     }
 
     /// 验证单个包
