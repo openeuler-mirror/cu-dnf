@@ -31,7 +31,10 @@ pub enum GpgCheckOutcome {
 impl GpgCheckOutcome {
     /// 是否允许继续安装
     pub fn is_accepted(&self) -> bool {
-        todo!()
+        matches!(
+            self,
+            Self::Skipped | Self::Unsigned | Self::Valid { .. }
+        )
     }
 
     /// 是否为“无可用公钥”，调用方据此提示用户导入密钥
