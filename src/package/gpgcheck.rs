@@ -199,7 +199,12 @@ mod tests {
 
     #[test]
     fn test_check_skipped_when_disabled() {
-        todo!()
+        let outcome = check_package_signature(
+            Path::new("/definitely/not/exists.rpm"),
+            GpgPolicy::Disabled,
+        );
+        assert_eq!(outcome, GpgCheckOutcome::Skipped);
+        assert!(outcome.is_accepted());
     }
 
     #[test]
