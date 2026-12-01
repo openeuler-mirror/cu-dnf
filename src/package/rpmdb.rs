@@ -343,7 +343,27 @@ pub fn keep_highest_priority_repos(
     available: &[PackageInfo],
     repo_priority: &HashMap<String, u8>,
 ) -> Vec<PackageInfo> {
-    todo!()
+    let priority_of = |repo_id: &str| -> u8 {
+        repo_priority
+            .get(repo_id)
+            .copied()
+            .unwrap_or(DEFAULT_REPO_PRIORITY)
+    };
+
+    // 包名 -> 提供该包的最高优先级
+    let mut best: HashMap<&str, u8> = HashMap::new();
+    for pkg in available {
+        let priority = priority_of(&pkg.repo_id);
+        best.entry(pkg.name.as_str())
+            .and_modify(|current| *current = (*current).min(priority))
+            .or_insert(priority);
+    }
+
+    available
+        .iter()
+        .filter(|pkg| best.get(pkg.name.as_str()).copied() == Some(priority_of(&pkg.repo_id)))
+        .cloned()
+        .collect()
 }
 
 /// `--obsoletes`：已安装且被仓库中某个包声明废弃
