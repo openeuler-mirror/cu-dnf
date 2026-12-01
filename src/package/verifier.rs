@@ -105,7 +105,27 @@ impl GpgContext {
 
     /// 验证包签名
     pub fn verify_package(&mut self, package_path: &str, package_name: &str) -> VerifyResult {
-        todo!()
+        // 如果禁用验证，直接返回通过
+        if !self.is_verification_enabled() {
+            tracing::debug!(
+                "GPG check is disabled, skipping verification for {}",
+                package_name
+            );
+            return VerifyResult::valid(package_name.to_string());
+        }
+
+        // 检查缓存
+        if let Some(cached) = self.cache.get(package_path) {
+            return cached.clone();
+        }
+
+        // 执行验证
+        let result = self.perform_verification(package_path, package_name);
+
+        // 缓存结果
+        self.cache.insert(package_path.to_string(), result.clone());
+
+        result
     }
 
     /// 执行实际验证
