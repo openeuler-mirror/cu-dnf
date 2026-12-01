@@ -203,4 +203,58 @@ fn hex(bytes: &[u8]) -> String {
     out
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Write;
 
+    /// 每个用例使用独立文件名，避免并行测试相互删除对方的临时文件
+    fn write_temp(tag: &str, content: &[u8]) -> std::path::PathBuf {
+        let dir = std::env::temp_dir().join(format!("cu-dnf-checksum-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join(format!("sample-{}.bin", tag));
+        let mut file = File::create(&path).unwrap();
+        file.write_all(content).unwrap();
+        path
+    }
+
+    #[test]
+    fn test_checksum_type_from_name() {
+        todo!()
+    }
+
+    #[test]
+    fn test_detect_type_by_hex_len() {
+        todo!()
+    }
+
+    #[test]
+    fn test_normalize_strips_prefix_and_case() {
+        todo!()
+    }
+
+    #[test]
+    fn test_file_checksum_known_vectors() {
+        todo!()
+    }
+
+    #[test]
+    fn test_verify_file_checksum_ok() {
+        todo!()
+    }
+
+    #[test]
+    fn test_verify_file_checksum_mismatch() {
+        todo!()
+    }
+
+    #[test]
+    fn test_verify_file_checksum_skips_unknown_or_empty() {
+        todo!()
+    }
+
+    #[test]
+    fn test_file_checksum_missing_file() {
+        todo!()
+    }
+}
