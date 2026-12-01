@@ -326,7 +326,13 @@ pub fn select_extras(
     installed: &[InstalledPackage],
     repo_names: &HashSet<String>,
 ) -> Vec<InstalledPackage> {
-    todo!()
+    let mut selected: Vec<InstalledPackage> = installed
+        .iter()
+        .filter(|p| !repo_names.contains(&p.name))
+        .cloned()
+        .collect();
+    sort_packages(&mut selected);
+    selected
 }
 
 /// 同名包只保留优先级最高（数字最小）的仓库中的版本
