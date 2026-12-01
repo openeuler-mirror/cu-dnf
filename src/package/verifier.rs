@@ -390,7 +390,10 @@ impl PackageVerifier {
 
     /// 验证多个包
     pub fn verify_batch(&mut self, packages: &[(&str, &str)]) -> Vec<VerifyResult> {
-        todo!()
+        packages
+            .iter()
+            .map(|(path, name)| self.verify(path, name))
+            .collect()
     }
 
     /// 检查验证失败时是否终止
