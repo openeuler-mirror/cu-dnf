@@ -74,7 +74,11 @@ impl InstalledPackage {
 
     /// 构造 EVR（epoch 非 0 时带 `epoch:` 前缀）
     pub fn evr(&self) -> String {
-        todo!()
+        if self.epoch > 0 {
+            format!("{}:{}-{}", self.epoch, self.version, self.release)
+        } else {
+            format!("{}-{}", self.version, self.release)
+        }
     }
 
     /// `name.arch`，与 dnf 列表第一列一致
