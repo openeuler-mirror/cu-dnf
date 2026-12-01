@@ -220,7 +220,11 @@ mod tests {
 
     #[test]
     fn test_checksum_type_from_name() {
-        todo!()
+        assert_eq!(ChecksumType::from_name("sha256"), Some(ChecksumType::Sha256));
+        assert_eq!(ChecksumType::from_name("SHA512"), Some(ChecksumType::Sha512));
+        assert_eq!(ChecksumType::from_name("md5"), Some(ChecksumType::Md5));
+        assert_eq!(ChecksumType::from_name("sha1"), Some(ChecksumType::Sha1));
+        assert_eq!(ChecksumType::from_name("crc32"), None);
     }
 
     #[test]
