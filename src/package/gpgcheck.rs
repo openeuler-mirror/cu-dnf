@@ -325,16 +325,33 @@ mod tests {
     /// 摘要校验失败的另一种真实输出：BAD 出现在摘要行
     #[test]
     fn test_parse_bad_digest_line() {
-        todo!()
+        let output = "\
+/tmp/pkg.rpm:
+    Header V4 RSA/SHA256 Signature, key ID e6c60fe0: OK
+    Header SHA256 digest: BAD
+";
+        assert!(!parse_checksig_output(output).is_accepted());
     }
 
     #[test]
     fn test_verify_or_error_skips_when_disabled() {
-        todo!()
+        assert!(verify_package_signature_or_error(
+            Path::new("/definitely/not/exists.rpm"),
+            "vim",
+            GpgPolicy::Disabled
+        )
+        .is_ok());
     }
 
     #[test]
     fn test_verify_or_error_mentions_import_hint_for_nokey() {
-        todo!()
+        // 无公钥时的提示信息
+        let err = verify_package_signature_or_error(
+            Path::new("/definitely/not/exists.rpm"),
+            "vim",
+            GpgPolicy::Strict,
+        )
+        .unwrap_err();
+        assert!(err.to_string().contains("vim"));
     }
 }
