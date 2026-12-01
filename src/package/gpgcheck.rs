@@ -85,7 +85,42 @@ pub fn check_package_signature(path: &Path, policy: GpgPolicy) -> GpgCheckOutcom
 /// `error: pkg.rpm: digests SIGNATURES NOT OK` 或
 /// `pkg.rpm: signature tag[4]: BAD, ...`。
 pub fn parse_checksig_output(output: &str) -> GpgCheckOutcome {
-    todo!()
+    let trimmed = output.trim();
+    if trimmed.is_empty() {
+        return GpgCheckOutcome::Failed("rpm signature check produced no output".to_string());
+    }
+
+    let upper = trimmed.to_ascii_uppercase();
+    let has_failure_marker = upper.contains("NOT OK")
+        || upper.contains("BAD")
+        || upper.contains("FAILURE")
+        // 中文 locale 回退："确定" = OK，"无签名"/"不正确" 等视为异常
+        || trimmed.contains("不正确");
+
+    if upper.contains("NOKEY") {
+        return GpgCheckOutcome::Failed(format!(
+            "GPG key not found in RPM database ({})",
+            first_signature_line(trimmed)
+        ));
+    }
+
+    if has_failure_marker {
+        return GpgCheckOutcome::Failed(trimmed.to_string());
+    }
+
+    // 有签名且状态为 OK
+    if upper.contains("SIGNATURE") && upper.contains("OK") {
+        return GpgCheckOutcome::Valid {
+            info: first_signature_line(trimmed),
+        };
+    }
+
+    // 只有摘要 OK：该包未签名（dnf 默认 localpkg_gpgcheck=0，不阻断安装）
+    if upper.contains("OK") || trimmed.contains("确定") {
+        return GpgCheckOutcome::Unsigned;
+    }
+
+    GpgCheckOutcome::Failed(format!("Unrecognised rpm signature output: {}", trimmed))
 }
 
 /// 取输出中的签名行（用于日志与报错信息）
