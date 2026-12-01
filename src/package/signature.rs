@@ -138,7 +138,7 @@ impl VerifyResult {
 
     /// 检查是否验证通过
     pub fn is_valid(&self) -> bool {
-        todo!()
+        self.status == VerifyStatus::Valid
     }
 }
 
