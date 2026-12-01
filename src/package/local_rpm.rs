@@ -48,7 +48,33 @@ impl LocalRpm {
     /// 文件不存在、不是普通文件或 `rpm -qp` 解析失败时返回
     /// `Can not load RPM file: <path>.`（与 dnf/hawkey 的告警文案一致）。
     pub fn load(path: &Path) -> Result<Self> {
-        todo!()
+        let header = Self::query(path, "%{NAME}\t%{EPOCHNUM}\t%{VERSION}\t%{RELEASE}\t%{ARCH}\t%{SIZE}\n")?;
+
+        let nevra = parse_nevra(&header).ok_or_else(|| Self::load_error(path))?;
+        let installed_size = header
+            .split('\t')
+            .nth(5)
+            .and_then(|s| s.trim().parse().ok())
+            .unwrap_or(0);
+
+        let file_size = std::fs::metadata(path).map(|m| m.len()).unwrap_or(0);
+
+        Ok(Self {
+            path: path.to_path_buf(),
+            nevra,
+            requires: Self::query_deps(
+                path,
+                "[%{REQUIRENAME}\t%{REQUIREFLAGS:deptype}\t%{REQUIREFLAGS:depflags}\t%{REQUIREVERSION}\n]",
+                true,
+            ),
+            provides: Self::query_deps(
+                path,
+                "[%{PROVIDENAME}\t%{PROVIDEFLAGS:deptype}\t%{PROVIDEFLAGS:depflags}\t%{PROVIDEVERSION}\n]",
+                false,
+            ),
+            file_size,
+            installed_size,
+        })
     }
 
     /// 转成参与求解的 `Solvable`（仓库标记为 `@commandline`，携带本地文件路径）
