@@ -64,7 +64,10 @@ impl Default for SignatureInfo {
 impl SignatureInfo {
     /// 创建新的签名信息
     pub fn new(key_id: String) -> Self {
-        todo!()
+        Self {
+            key_id,
+            ..Default::default()
+        }
     }
 
     /// 检查签名是否有效
