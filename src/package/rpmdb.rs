@@ -304,7 +304,21 @@ pub fn select_by_file<'a>(
     installed: &'a [InstalledPackage],
     path: &str,
 ) -> Vec<&'a InstalledPackage> {
-    todo!()
+    let usrmerged = if path.starts_with("/usr/") {
+        None
+    } else {
+        Some(format!("/usr{}", path))
+    };
+    let alt = usrmerged.as_deref();
+
+    installed
+        .iter()
+        .filter(|p| {
+            p.files
+                .iter()
+                .any(|f| f == path || alt.map_or(false, |a| f == a))
+        })
+        .collect()
 }
 
 /// `--extras`：已安装但仓库中不存在同名包
