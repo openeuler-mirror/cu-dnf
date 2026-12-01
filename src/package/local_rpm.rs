@@ -176,7 +176,24 @@ fn parse_rpm_u32(s: &str) -> u32 {
 
 /// 从 `rpm -qp` 的头信息行解析 NEVRA
 fn parse_nevra(header: &str) -> Option<Nevra> {
-    todo!()
+    let line = header.lines().next()?.trim();
+    let fields: Vec<&str> = line.split('\t').collect();
+    if fields.len() < 5 {
+        return None;
+    }
+
+    let name = fields[0].trim();
+    if name.is_empty() {
+        return None;
+    }
+
+    Some(Nevra {
+        name: name.to_string(),
+        epoch: parse_rpm_u32(fields[1]),
+        version: fields[2].trim().to_string(),
+        release: fields[3].trim().to_string(),
+        arch: fields[4].trim().to_string(),
+    })
 }
 
 /// 把 `%{*FLAGS:depflags}` 的输出（`<` `<=` `>` `>=` `=`）转成 `DepFlags`
