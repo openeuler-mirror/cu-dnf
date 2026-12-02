@@ -82,7 +82,8 @@ impl QueryFilter {
 
     /// Only show available packages
     pub fn with_available(mut self) -> Self {
-        todo!()
+        self.available = true;
+        self
     }
 
     /// Only show updatable packages
