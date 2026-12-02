@@ -140,7 +140,19 @@ pub struct QueryResult {
 impl QueryResult {
     /// Create a new QueryResult
     pub fn new(packages: Vec<PackageInfo>) -> Self {
-        todo!()
+        let total = packages.len();
+        // Note: is_installed tracking would require comparing with system RPMDB
+        // For now, all packages from repos are considered available
+        let installed_count = 0;
+        let available_count = total;
+
+        Self {
+            packages,
+            total,
+            available_count,
+            installed_count,
+            obsoleted: Vec::new(),
+        }
     }
 
     /// Check if query returned any results
