@@ -52,7 +52,14 @@ impl FilelistsIndex {
 
     /// 记录索引对应的 filelists 校验和
     pub fn set_checksum(&self, checksum: &str) -> Result<()> {
-        todo!()
+        self.conn
+            .execute(
+                "INSERT INTO meta (key, value) VALUES ('filelists_checksum', ?1)
+                 ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+                [checksum],
+            )
+            .map_err(|e| CuDnfError::RepoError(format!("Failed to record checksum: {}", e)))?;
+        Ok(())
     }
 
     /// 索引文件是否已构建过
