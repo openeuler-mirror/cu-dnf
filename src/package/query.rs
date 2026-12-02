@@ -207,7 +207,12 @@ impl SearchField {
     }
 
     fn value<'a>(&self, pkg: &'a PackageInfo) -> &'a str {
-        todo!()
+        match self {
+            SearchField::Name => &pkg.name,
+            SearchField::Summary => &pkg.summary,
+            SearchField::Description => &pkg.description,
+            SearchField::Url => &pkg.url,
+        }
     }
 }
 
@@ -229,7 +234,15 @@ pub struct SearchMatch {
 impl SearchMatch {
     /// dnf 的段标题：`Name & Summary Matched: bash`
     pub fn section_title(&self) -> String {
-        todo!()
+        let attrs: Vec<&str> = self.fields.iter().map(|f| f.label()).collect();
+        let attrs = attrs.join(" & ");
+        let needles = self.needles.join(", ");
+
+        if self.exact {
+            format!("{attrs} Exactly Matched: {needles}")
+        } else {
+            format!("{attrs} Matched: {needles}")
+        }
     }
 
     /// dnf 的结果行：`name.arch : summary`
@@ -289,7 +302,7 @@ impl PackageQuery {
 
     /// 设置被标记为用户安装的包，这些包不参与 `--autoremovable`
     pub fn set_user_installed(&mut self, packages: Vec<String>) {
-        todo!()
+        self.user_installed = packages.into_iter().collect();
     }
 
     /// 设置 reason 记录为 dependency 的包集合（`--autoremovable` 白名单）
