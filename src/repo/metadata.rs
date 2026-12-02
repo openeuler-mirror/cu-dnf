@@ -14,7 +14,69 @@ pub struct MetadataParser;
 impl MetadataParser {
     /// 解析 repomd.xml
     pub fn parse_repomd(content: &[u8]) -> Result<Vec<MetadataLocation>> {
-        todo!()
+        let mut locations = Vec::new();
+        let mut reader = Reader::from_reader(Cursor::new(content));
+        reader.config_mut().trim_text(true);
+
+        let mut buf = Vec::new();
+        let mut current_type: Option<MetadataType> = None;
+        let mut current_checksum = String::new();
+        let mut in_checksum = false;
+
+        loop {
+            match reader.read_event_into(&mut buf) {
+                Ok(Event::Start(e)) => match e.name().as_ref() {
+                    b"data" => {
+                        current_checksum.clear();
+                        if let Some(data_type) = e
+                            .attributes()
+                            .filter_map(|a| a.ok())
+                            .find(|a| a.key.as_ref() == b"type")
+                        {
+                            let type_str = std::str::from_utf8(&data_type.value).unwrap_or("");
+                            current_type = Some(MetadataType::from_str(type_str));
+                        }
+                    }
+                    b"checksum" => in_checksum = true,
+                    _ => {}
+                },
+                Ok(Event::Text(e)) => {
+                    if in_checksum {
+                        current_checksum
+                            .push_str(std::str::from_utf8(&e).unwrap_or("").trim());
+                    }
+                }
+                Ok(Event::Empty(e)) => {
+                    if e.name().as_ref() == b"location" {
+                        if let Some(ref meta_type) = current_type {
+                            if let Some(href) = e
+                                .attributes()
+                                .filter_map(|a| a.ok())
+                                .find(|a| a.key.as_ref() == b"href")
+                            {
+                                let href_str = std::str::from_utf8(&href.value).unwrap_or("");
+                                locations.push(MetadataLocation {
+                                    kind: *meta_type,
+                                    path: href_str.to_string(),
+                                    checksum: current_checksum.clone(),
+                                });
+                            }
+                        }
+                    }
+                }
+                Ok(Event::End(e)) => match e.name().as_ref() {
+                    b"checksum" => in_checksum = false,
+                    b"data" => current_type = None,
+                    _ => {}
+                },
+                Ok(Event::Eof) => break,
+                Err(e) => return Err(CuDnfError::RepoError(format!("XML parse error: {}", e))),
+                _ => {}
+            }
+            buf.clear();
+        }
+
+        Ok(locations)
     }
 
     /// 获取指定类型的元数据位置
