@@ -111,7 +111,7 @@ pub trait Repository: Send + Sync {
     ///
     /// 需要 filelists.xml，代价较高（几百 MB 解压量），只在 `provides <path>` 时用。
     fn find_file_providers(&self, _path: &str) -> crate::error::Result<Vec<PackageInfo>> {
-        todo!()
+        Ok(Vec::new())
     }
 
     /// 取 `wanted` 里那些包的 changelog（来自 other.xml）
