@@ -78,7 +78,11 @@ impl CacheManager {
 
     /// 清理所有缓存
     pub fn clean_all(&self) -> std::io::Result<()> {
-        todo!()
+        let repo_cache = self.config.cache_dir.join("repo");
+        if repo_cache.exists() {
+            fs::remove_dir_all(repo_cache)?;
+        }
+        Ok(())
     }
 
     /// 确保缓存目录存在
