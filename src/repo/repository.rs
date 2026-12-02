@@ -63,7 +63,15 @@ impl MetadataType {
 
     /// 获取元数据文件名
     pub fn filename(&self) -> &'static str {
-        todo!()
+        match self {
+            MetadataType::Primary => "primary.xml.gz",
+            MetadataType::Filelists => "filelists.xml.gz",
+            MetadataType::Other => "other.xml.gz",
+            MetadataType::Comps => "comps.xml",
+            MetadataType::UpdateInfo => "updateinfo.xml.gz",
+            MetadataType::GPG => "pubkey.gpg",
+            MetadataType::Unknown => "unknown",
+        }
     }
 }
 
