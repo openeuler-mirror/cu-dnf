@@ -348,7 +348,16 @@ impl MetadataParser {
         reader: R,
         wanted: &str,
     ) -> Result<Vec<FilelistMatch>> {
-        todo!()
+        let mut matches = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+
+        Self::parse_filelists_all(reader, |path, m| {
+            if path == wanted && seen.insert(m.nevra_key()) {
+                matches.push(m.clone());
+            }
+        })?;
+
+        Ok(matches)
     }
 
     /// 流式遍历 filelists.xml，对每个文件路径回调一次
