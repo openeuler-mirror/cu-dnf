@@ -142,6 +142,8 @@ mod tests {
 
     #[test]
     fn test_metadata_type_filename() {
-        todo!()
+        assert_eq!(MetadataType::Primary.filename(), "primary.xml.gz");
+        assert_eq!(MetadataType::Filelists.filename(), "filelists.xml.gz");
+        assert_eq!(MetadataType::Comps.filename(), "comps.xml");
     }
 }
