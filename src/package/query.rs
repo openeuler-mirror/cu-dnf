@@ -836,17 +836,116 @@ pub fn search_packages(
     patterns: &[String],
     all: bool,
 ) -> Vec<SearchMatch> {
-    todo!()
+    let fields: Vec<SearchField> = if all {
+        vec![
+            SearchField::Name,
+            SearchField::Summary,
+            SearchField::Description,
+            SearchField::Url,
+        ]
+    } else {
+        vec![SearchField::Name, SearchField::Summary]
+    };
+
+    let mut matches = Vec::new();
+
+    for pkg in keep_latest(packages).iter() {
+        let mut hits: Vec<(SearchField, String)> = Vec::new();
+        for field in &fields {
+            let value = field.value(pkg);
+            if value.is_empty() {
+                continue;
+            }
+            for pattern in patterns {
+                if field_contains(value, pattern) {
+                    hits.push((*field, pattern.clone()));
+                }
+            }
+        }
+
+        if hits.is_empty() {
+            continue;
+        }
+
+        // 不带 --all 时每个关键字都要命中，否则 `search a b` 会退化成「或」
+        if !all && !patterns.iter().all(|p| hits.iter().any(|(_, n)| n == p)) {
+            continue;
+        }
+
+        let mut fields_hit: Vec<SearchField> = Vec::new();
+        for (field, _) in &hits {
+            if !fields_hit.contains(field) {
+                fields_hit.push(*field);
+            }
+        }
+
+        let mut needles: Vec<String> = Vec::new();
+        for pattern in patterns {
+            if hits.iter().any(|(_, n)| n == pattern) && !needles.contains(pattern) {
+                needles.push(pattern.clone());
+            }
+        }
+
+        // dnf 的 `matched_haystacks(pkg) == matched_needles(pkg)`：字段原文就是关键字
+        let haystacks: HashSet<&str> = hits.iter().map(|(f, _)| f.value(pkg)).collect();
+        let needle_set: HashSet<&str> = hits.iter().map(|(_, n)| n.as_str()).collect();
+        let exact = haystacks == needle_set;
+
+        let weight: i32 = hits
+            .iter()
+            .map(|(field, needle)| {
+                if *field == SearchField::Name && pkg.name == *needle {
+                    2 * field.weight()
+                } else {
+                    field.weight()
+                }
+            })
+            .sum();
+
+        matches.push(SearchMatch {
+            package: pkg.clone(),
+            fields: fields_hit,
+            needles,
+            exact,
+            weight,
+        });
+    }
+
+    matches.sort_by(|a, b| {
+        b.weight
+            .cmp(&a.weight)
+            .then_with(|| a.package.name.cmp(&b.package.name))
+    });
+
+    matches
 }
 
 /// 同名同架构的包只保留版本最高的一个（对应 dnf 的 `latest` 过滤）
 fn keep_latest(packages: &[PackageInfo]) -> Vec<PackageInfo> {
-    todo!()
+    let mut best: HashMap<(String, String), PackageInfo> = HashMap::new();
+
+    for pkg in packages {
+        let key = (pkg.name.clone(), pkg.nevra.arch.clone());
+        match best.get(&key) {
+            Some(current) if comparable(current).compare(&comparable(pkg)) != Ordering::Less => {}
+            _ => {
+                best.insert(key, pkg.clone());
+            }
+        }
+    }
+
+    best.into_values().collect()
 }
 
 /// 转成带 rpm 版本比较能力的 NEVRA
 fn comparable(pkg: &PackageInfo) -> crate::package::Nevra {
-    todo!()
+    crate::package::Nevra::new(
+        pkg.nevra.name.clone(),
+        pkg.nevra.epoch,
+        pkg.nevra.version.clone(),
+        pkg.nevra.release.clone(),
+        pkg.nevra.arch.clone(),
+    )
 }
 
 /// 字段是否命中关键字：普通关键字按子串匹配，含 `*`/`?` 时按通配匹配（都与 dnf 一致）
