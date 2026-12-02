@@ -64,7 +64,11 @@ impl FilelistsIndex {
 
     /// 索引文件是否已构建过
     pub fn is_built(&self) -> Result<bool> {
-        todo!()
+        let count: i64 = self
+            .conn
+            .query_row("SELECT COUNT(*) FROM files", [], |row| row.get(0))
+            .unwrap_or(0);
+        Ok(count > 0)
     }
 
     /// 从 filelists.xml 的流式读取器构建索引，返回入库的行数
