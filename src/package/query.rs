@@ -1354,16 +1354,29 @@ mod tests {
 
     #[test]
     fn test_search_keeps_only_the_newest_version() {
-        todo!()
+        let mut older = search_pkg("bash", "Bourne Again shell", "", "");
+        older.nevra.version = "5.1".to_string();
+        let mut newer = search_pkg("bash", "Bourne Again shell", "", "");
+        newer.nevra.version = "5.2".to_string();
+
+        let matches = search_packages(&[older, newer], &needles(&["bash"]), false);
+        assert_eq!(matches.len(), 1);
+        assert_eq!(matches[0].package.nevra.version, "5.2");
     }
 
     #[test]
     fn test_search_supports_glob_patterns() {
-        todo!()
+        let matches = search_packages(&search_sample(), &needles(&["bash-*"]), false);
+        let names: Vec<&str> = matches.iter().map(|m| m.package.name.as_str()).collect();
+        assert_eq!(names, ["bash-completion"]);
     }
 
     #[test]
     fn test_search_formats_a_dnf_style_line() {
-        todo!()
+        let matches = search_packages(&search_sample(), &needles(&["bash"]), false);
+        assert_eq!(
+            matches[0].format_line(),
+            "bash.x86_64 : It is the Bourne Again Shell"
+        );
     }
 }
