@@ -1,0 +1,451 @@
+//! Package query module - provides query functionality for packages
+
+use std::cell::RefCell;
+use std::cmp::Ordering;
+use std::collections::{HashMap, HashSet};
+
+use crate::config::Config;
+use crate::error::Result;
+use crate::package::rpmdb::{
+    self, InstalledPackage, ObsoletedPackage, INSTALLED_REPO_ID,
+};
+use crate::repo::{DepFlags, Dependency, Nevra, PackageInfo, RepoManager};
+
+/// `--installed` / `--available` 都没指定时，命令默认的数据范围
+///
+/// dnf 各命令的默认值并不统一：`repoquery` 默认只看仓库里的可用包，
+/// 而 `info` / `provides` 默认把已安装包和可用包一起列出来。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DefaultScope {
+    /// 与 `dnf repoquery` 一致：只看仓库里的可用包
+    Available,
+    /// 与 `dnf info` / `dnf provides` 一致：已安装 + 可用
+    All,
+}
+
+/// Query filter for package searches
+#[derive(Debug, Clone, Default)]
+pub struct QueryFilter {
+    /// Package name pattern (supports wildcards)
+    pub name_pattern: Option<String>,
+    /// Architecture filter
+    pub arch: Option<String>,
+    /// Repository ID filter
+    pub repo: Option<String>,
+    /// Only show installed packages
+    pub installed: bool,
+    /// Only show available packages
+    pub available: bool,
+    /// Only show updatable packages
+    pub updates: bool,
+    /// Only show recently added packages
+    pub recent: bool,
+    /// Description filter
+    pub description: Option<String>,
+    /// Only show installed packages not present in any repository
+    pub extras: bool,
+    /// Only show installed packages obsoleted by a repository package
+    pub obsoletes: bool,
+    /// Only show installed packages that can be auto-removed
+    pub autoremovable: bool,
+}
+
+impl QueryFilter {
+    /// Create a new QueryFilter
+    pub fn new() -> Self {
+        todo!()
+    }
+
+    /// Set name pattern filter
+    pub fn with_name(mut self, pattern: impl Into<String>) -> Self {
+        todo!()
+    }
+
+    /// Set architecture filter
+    pub fn with_arch(mut self, arch: impl Into<String>) -> Self {
+        todo!()
+    }
+
+    /// Set repository filter
+    pub fn with_repo(mut self, repo: impl Into<String>) -> Self {
+        todo!()
+    }
+
+    /// Only show installed packages
+    pub fn with_installed(mut self) -> Self {
+        todo!()
+    }
+
+    /// Only show available packages
+    pub fn with_available(mut self) -> Self {
+        todo!()
+    }
+
+    /// Only show updatable packages
+    pub fn with_updates(mut self) -> Self {
+        todo!()
+    }
+
+    /// Only show recent packages
+    pub fn with_recent(mut self) -> Self {
+        todo!()
+    }
+
+    /// Only show installed packages missing from the repositories
+    pub fn with_extras(mut self) -> Self {
+        todo!()
+    }
+
+    /// Only show installed packages obsoleted by a repository package
+    pub fn with_obsoletes(mut self) -> Self {
+        todo!()
+    }
+
+    /// Only show installed packages that can be auto-removed
+    pub fn with_autoremovable(mut self) -> Self {
+        todo!()
+    }
+
+    /// Check if filter requires all packages
+    pub fn is_empty(&self) -> bool {
+        todo!()
+    }
+}
+
+/// Query result containing matched packages
+#[derive(Debug, Clone, Default)]
+pub struct QueryResult {
+    /// List of matching packages
+    pub packages: Vec<PackageInfo>,
+    /// Total number of packages matched
+    pub total: usize,
+    /// Number of available packages
+    pub available_count: usize,
+    /// Number of installed packages
+    pub installed_count: usize,
+    /// `--obsoletes`：被废弃的已安装包及其废弃者
+    pub obsoleted: Vec<ObsoletedPackage>,
+}
+
+impl QueryResult {
+    /// Create a new QueryResult
+    pub fn new(packages: Vec<PackageInfo>) -> Self {
+        todo!()
+    }
+
+    /// Check if query returned any results
+    pub fn is_empty(&self) -> bool {
+        todo!()
+    }
+
+    /// Get the first package if available
+    pub fn first(&self) -> Option<&PackageInfo> {
+        todo!()
+    }
+}
+
+/// `search` 匹配到的字段，顺序与 dnf 的 `MatchCounter` 一致
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SearchField {
+    Name,
+    Summary,
+    Description,
+    Url,
+}
+
+impl SearchField {
+    /// 段标题里用的名字（`Name` / `Summary` / `Description` / `URL`）
+    pub fn label(&self) -> &'static str {
+        todo!()
+    }
+
+    /// dnf `match_counter.WEIGHTS`：名字权重最高，URL 最低
+    fn weight(&self) -> i32 {
+        todo!()
+    }
+
+    fn value<'a>(&self, pkg: &'a PackageInfo) -> &'a str {
+        todo!()
+    }
+}
+
+/// `search` 的一条结果（对应 dnf `MatchCounter` 里的一个包）
+#[derive(Debug, Clone)]
+pub struct SearchMatch {
+    /// 命中的包
+    pub package: PackageInfo,
+    /// 命中的字段，顺序为 name / summary / description / url
+    pub fields: Vec<SearchField>,
+    /// 命中的关键字，按输入顺序去重
+    pub needles: Vec<String>,
+    /// 字段原文与关键字完全一致（dnf 的 `Exactly Matched`）
+    pub exact: bool,
+    /// dnf 的排序权重（权重相同时按包名升序）
+    pub weight: i32,
+}
+
+impl SearchMatch {
+    /// dnf 的段标题：`Name & Summary Matched: bash`
+    pub fn section_title(&self) -> String {
+        todo!()
+    }
+
+    /// dnf 的结果行：`name.arch : summary`
+    pub fn format_line(&self) -> String {
+        todo!()
+    }
+}
+
+/// Package query engine
+#[allow(dead_code)]
+pub struct PackageQuery {
+    config: Config,
+    repo_manager: RepoManager,
+    /// 被标记为用户安装的包（`--autoremovable` 时排除）
+    user_installed: HashSet<String>,
+    /// reason 记录为 dependency 的包（`--autoremovable` 的保守默认白名单）
+    autoremovable_candidates: HashSet<String>,
+    /// 仓库 ID -> priority（数字越小优先级越高）
+    repo_priority: HashMap<String, u8>,
+    /// 包名 -> 来源仓库（历史事务记录，等价 dnf 的 yumdb `from_repo`）
+    from_repo: HashMap<String, String>,
+    /// rpmdb 快照：`--installed` 等需要时读取一次后缓存，避免重复调用 rpm
+    installed: RefCell<Option<Vec<InstalledPackage>>>,
+}
+
+impl PackageQuery {
+    /// Create a new PackageQuery instance
+    pub fn new(config: Config) -> Result<Self> {
+        todo!()
+    }
+
+    /// 设置被标记为用户安装的包，这些包不参与 `--autoremovable`
+    pub fn set_user_installed(&mut self, packages: Vec<String>) {
+        todo!()
+    }
+
+    /// 设置 reason 记录为 dependency 的包集合（`--autoremovable` 白名单）
+    pub fn set_autoremovable_candidates(&mut self, packages: Vec<String>) {
+        todo!()
+    }
+
+    /// 仓库中所有可用包
+    ///
+    /// excludepkgs（T-23/P3）在这里统一生效：`[main] exclude` 与各仓库的
+    /// `excludepkgs` 命中的包不进入候选，查询（list/info/provides/…）与
+    /// 事务求解（install/update/… 的 load_available 候选池）共用这一份结果；
+    /// `--disableexcludes` 可按 dnf 口径按范围停用。已安装包不受影响。
+    pub fn available_packages(&self) -> Vec<PackageInfo> {
+        todo!()
+    }
+
+    /// rpmdb 中的已安装包，已转成统一的 `PackageInfo`
+    pub fn installed_packages(&self) -> Result<Vec<PackageInfo>> {
+        todo!()
+    }
+
+    /// 读取 rpmdb，同一进程内只读取一次
+    fn load_installed(&self) -> Result<Vec<InstalledPackage>> {
+        todo!()
+    }
+
+    /// 按 `--installed` / `--available` 选择数据源
+    ///
+    /// - 只给 `--installed`：仅 rpmdb；
+    /// - 只给 `--available`：仅仓库；
+    /// - 两个都给、或都没给且默认范围是 `All`：两者合并。
+    fn collect_packages(
+        &self,
+        filter: &QueryFilter,
+        default: DefaultScope,
+    ) -> Result<Vec<PackageInfo>> {
+        todo!()
+    }
+
+    /// Execute a query with the given filter
+    ///
+    /// 与 `dnf repoquery` 一致：两个范围参数都没给时只返回仓库里的可用包。
+    pub fn query(&self, filter: &QueryFilter) -> Result<QueryResult> {
+        todo!()
+    }
+
+    /// 与 `query()` 相同，但两个范围参数都没给时返回「已安装 + 可用」
+    pub fn query_all(&self, filter: &QueryFilter) -> Result<QueryResult> {
+        todo!()
+    }
+
+    /// 指定仓库范围内的包（`repo-pkgs` / `repository-packages <repo> list`）
+    ///
+    /// `--installed` 时 rpmdb 里没有「来自哪个仓库」的记录，退化为
+    /// 「该仓库提供了同名包、且系统已安装」。
+    pub fn query_repo(&self, repo_id: &str, filter: &QueryFilter) -> Result<QueryResult> {
+        todo!()
+    }
+
+    fn query_with_scope(
+        &self,
+        filter: &QueryFilter,
+        default: DefaultScope,
+    ) -> Result<QueryResult> {
+        todo!()
+    }
+
+    /// `--updates`：已安装包中存在更高仓库版本的升级候选（dnf `list updates`）
+    ///
+    /// 对每个已安装包，在仓库里找同名且 NEVRA 更高的版本；同名多个候选时
+    /// 只取最高的一个（dnf 的 latest 语义）。返回的是仓库侧的新版本。
+    fn query_updates(
+        &self,
+        filter: &QueryFilter,
+        available: &[PackageInfo],
+    ) -> Result<QueryResult> {
+        todo!()
+    }
+
+    /// 按 rpmdb 计算 `--extras` / `--obsoletes` / `--autoremovable`
+    fn query_installed(
+        &self,
+        filter: &QueryFilter,
+        available: &[PackageInfo],
+    ) -> Result<QueryResult> {
+        todo!()
+    }
+
+    /// Apply filters to package list
+    fn apply_filter(&self, packages: &[PackageInfo], filter: &QueryFilter) -> Vec<PackageInfo> {
+        todo!()
+    }
+
+    /// Check if a package matches the filter
+    fn matches_filter(&self, pkg: &PackageInfo, filter: &QueryFilter) -> bool {
+        todo!()
+    }
+
+    /// Execute list command
+    pub fn list(&self, filter: &QueryFilter) -> Result<QueryResult> {
+        todo!()
+    }
+
+    /// Execute search command
+    ///
+    /// 与 dnf 一致：默认只匹配 name / summary，`--all` 时再加上 description / URL；
+    /// 已安装包和仓库包都参与匹配（dnf 的 sack 里包含 @System）。
+    pub fn search(&self, patterns: &[String], all: bool) -> Result<Vec<SearchMatch>> {
+        todo!()
+    }
+
+    /// `--all` 需要已安装包的 description / URL，这里按需从 rpmdb 补读一次
+    fn fill_installed_details(&self) -> Result<()> {
+        todo!()
+    }
+
+    /// Execute info command - get detailed info for a package
+    ///
+    /// `filter` 里的 `--installed` / `--available` 决定查 rpmdb 还是仓库，
+    /// 两个都没给时与 dnf 一致，两者都查。
+    pub fn info(&self, package_name: &str, filter: &QueryFilter) -> Result<Vec<PackageInfo>> {
+        todo!()
+    }
+
+    /// Execute provides command - find which package provides a capability
+    ///
+    /// 数据源与 `info` 一致，受 `--installed` / `--available` 控制。
+    /// `capability` 以 `/` 开头时按**文件路径**匹配（dnf 的 file provides）。
+    pub fn provides(&self, capability: &str, filter: &QueryFilter) -> Result<QueryResult> {
+        todo!()
+    }
+
+    /// 按文件路径查找提供者：已安装侧查 rpmdb 的 FILENAMES，可用侧查 filelists.xml
+    fn provides_file(&self, path: &str, filter: &QueryFilter) -> Result<QueryResult> {
+        todo!()
+    }
+}
+
+/// `--obsoletes`：同一个已安装包可能被多个仓库包废弃，列表去重后只保留一份
+fn dedupe_obsoleted(obsoleted: &[ObsoletedPackage]) -> Vec<InstalledPackage> {
+    todo!()
+}
+
+/// 把 rpmdb 中的已安装包转换为统一的 PackageInfo
+pub fn installed_to_package_info(pkg: &InstalledPackage) -> PackageInfo {
+    todo!()
+}
+
+/// 只有名字、没有版本约束的依赖
+fn name_only_dep(name: &String) -> Dependency {
+    todo!()
+}
+
+/// 由 `--installed` / `--available` 推出「要不要查 rpmdb」和「要不要查仓库」
+///
+/// 返回 `(want_installed, want_available)`。
+pub fn resolve_scope(filter: &QueryFilter, default: DefaultScope) -> (bool, bool) {
+    todo!()
+}
+
+/// 指定仓库范围内的已安装包
+///
+/// dnf 用 yumdb 的 `from_repo` 记录来源仓库，但那个记录只覆盖 dnf 自己装过的包。
+/// 这里的判据按优先级：
+/// 1. 有事务记录（`from_repo`）的包：以记录为准，与 dnf 一致；
+/// 2. 没有记录的包：退化为 NEVRA 精确匹配——系统里装的正是该仓库中的这个版本。
+pub fn select_installed_from_repo(
+    installed: &[PackageInfo],
+    available: &[PackageInfo],
+    from_repo: &HashMap<String, String>,
+    repo_id: &str,
+) -> Vec<PackageInfo> {
+    todo!()
+}
+
+/// 统计结果里的已安装 / 可用数量
+fn build_result(packages: Vec<PackageInfo>) -> QueryResult {
+    todo!()
+}
+
+/// 包的去重/比对键：name + epoch + version + release + arch
+fn nevra_key(pkg: &PackageInfo) -> (String, u32, String, String, String) {
+    todo!()
+}
+
+/// 已安装与可用包合并后按 NEVRA 去重（同一个包在系统和仓库里同时存在时只留一份）
+fn dedupe_packages(packages: Vec<PackageInfo>) -> Vec<PackageInfo> {
+    todo!()
+}
+
+/// `search` 的匹配与排序
+///
+/// 与 dnf 一致：
+/// - 默认只匹配 name / summary，`--all` 时再加上 description / URL；
+/// - 默认要求包命中**每一个**关键字（多关键字是「与」），`--all` 时不要求；
+/// - 同名同架构的包只保留版本最高的一个（dnf 的 `latest`）；
+/// - 结果按 dnf 的权重降序、包名升序排列。
+pub fn search_packages(
+    packages: &[PackageInfo],
+    patterns: &[String],
+    all: bool,
+) -> Vec<SearchMatch> {
+    todo!()
+}
+
+/// 同名同架构的包只保留版本最高的一个（对应 dnf 的 `latest` 过滤）
+fn keep_latest(packages: &[PackageInfo]) -> Vec<PackageInfo> {
+    todo!()
+}
+
+/// 转成带 rpm 版本比较能力的 NEVRA
+fn comparable(pkg: &PackageInfo) -> crate::package::Nevra {
+    todo!()
+}
+
+/// 字段是否命中关键字：普通关键字按子串匹配，含 `*`/`?` 时按通配匹配（都与 dnf 一致）
+fn field_contains(value: &str, needle: &str) -> bool {
+    todo!()
+}
+
+/// Match a name against a pattern (supports wildcards)
+fn matches_pattern(name: &str, pattern: &str) -> bool {
+    todo!()
+}
+
+

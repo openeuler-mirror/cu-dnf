@@ -6,6 +6,7 @@ mod gpg;
 mod gpgcheck;
 mod local_rpm;
 mod nevra;
+mod query;
 mod rpm;
 mod rpmdb;
 mod signature;
@@ -19,7 +20,10 @@ pub use gpgcheck::{
 };
 pub use local_rpm::{LocalRpm, CMDLINE_REPO_ID};
 pub use nevra::{CompareFlag, Nevra};
-
+pub use query::{
+    installed_to_package_info, resolve_scope, search_packages, select_installed_from_repo,
+    PackageQuery, QueryFilter, QueryResult, SearchField, SearchMatch, DefaultScope,
+};
 pub use rpm::RpmPackage;
 pub use rpmdb::{
     fill_details, latest_changelog_time, load_installed, parse_details, select_autoremovable,
