@@ -89,7 +89,8 @@ pub trait Repository: Send + Sync {
     /// `force` 为真（对应 `--refresh`）时忽略本地缓存重新下载，否则缓存
     /// 没过期就直接用本地的。默认实现没有本地缓存可用，只能重新下载。
     fn load_metadata(&mut self, force: bool) -> crate::error::Result<()> {
-        todo!()
+        let _ = force;
+        self.refresh()
     }
 
     /// 获取仓库本地缓存路径
