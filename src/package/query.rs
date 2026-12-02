@@ -58,7 +58,8 @@ impl QueryFilter {
 
     /// Set name pattern filter
     pub fn with_name(mut self, pattern: impl Into<String>) -> Self {
-        todo!()
+        self.name_pattern = Some(pattern.into());
+        self
     }
 
     /// Set architecture filter
