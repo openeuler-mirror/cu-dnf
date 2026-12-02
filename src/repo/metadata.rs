@@ -722,7 +722,7 @@ impl UpdateType {
 
     /// 检查是否为增强功能更新
     pub fn is_enhancement(&self) -> bool {
-        todo!()
+        matches!(self, UpdateType::Enhancement)
     }
 }
 
