@@ -1266,15 +1266,39 @@ mod tests {
     }
 
     fn search_pkg(name: &str, summary: &str, description: &str, url: &str) -> PackageInfo {
-        todo!()
+        let mut pkg = available_info(name, "1.0", "1", "Base");
+        pkg.summary = summary.to_string();
+        pkg.description = description.to_string();
+        pkg.url = url.to_string();
+        pkg
     }
 
     fn needles(items: &[&str]) -> Vec<String> {
-        todo!()
+        items.iter().map(|s| s.to_string()).collect()
     }
 
     fn search_sample() -> Vec<PackageInfo> {
-        todo!()
+        vec![
+            // 与本机 openEuler 的 bash 一致：summary 里并没有 "bash"
+            search_pkg(
+                "bash",
+                "It is the Bourne Again Shell",
+                "The bash package provides the GNU Bourne Again shell",
+                "https://www.gnu.org/software/bash/",
+            ),
+            search_pkg(
+                "bash-completion",
+                "Completion for bash command",
+                "Programmable completion for the bash shell",
+                "",
+            ),
+            search_pkg(
+                "zsh",
+                "A shell designed for interactive use",
+                "zsh is a shell with bash compatible syntax",
+                "https://www.zsh.org/",
+            ),
+        ]
     }
 
     #[test]
