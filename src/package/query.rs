@@ -70,7 +70,8 @@ impl QueryFilter {
 
     /// Set repository filter
     pub fn with_repo(mut self, repo: impl Into<String>) -> Self {
-        todo!()
+        self.repo = Some(repo.into());
+        self
     }
 
     /// Only show installed packages
