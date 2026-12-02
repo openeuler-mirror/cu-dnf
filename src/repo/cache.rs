@@ -118,4 +118,25 @@ impl Default for CacheManager {
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tempfile::TempDir;
 
+    #[test]
+    fn test_cache_config_default() {
+        let config = CacheConfig::default();
+        assert_eq!(config.cache_dir, PathBuf::from("/var/cache/dnf"));
+        assert_eq!(config.metadata_ttl, 172800);
+    }
+
+    #[test]
+    fn test_cache_manager() {
+        todo!()
+    }
+
+    #[test]
+    fn test_metadata_path() {
+        todo!()
+    }
+}
