@@ -399,7 +399,20 @@ impl PackageQuery {
     /// `--installed` 时 rpmdb 里没有「来自哪个仓库」的记录，退化为
     /// 「该仓库提供了同名包、且系统已安装」。
     pub fn query_repo(&self, repo_id: &str, filter: &QueryFilter) -> Result<QueryResult> {
-        todo!()
+        let available: Vec<PackageInfo> = self
+            .available_packages()
+            .into_iter()
+            .filter(|p| p.repo_id == repo_id)
+            .collect();
+
+        if filter.installed && !filter.available {
+            let installed = self.installed_packages()?;
+            return Ok(build_result(select_installed_from_repo(
+                &installed, &available, &self.from_repo, repo_id,
+            )));
+        }
+
+        Ok(build_result(available))
     }
 
     fn query_with_scope(
@@ -407,7 +420,21 @@ impl PackageQuery {
         filter: &QueryFilter,
         default: DefaultScope,
     ) -> Result<QueryResult> {
-        todo!()
+        // `--extras` / `--obsoletes` / `--autoremovable` 都作用在已安装包上
+        if filter.extras || filter.obsoletes || filter.autoremovable {
+            let available = self.available_packages();
+            return self.query_installed(filter, &available);
+        }
+
+        // `--updates`（复测修复）：`updates` 标志此前从未实现，
+        // 退化成与 available 相同的查询（count --updates 恒等于 Available）
+        if filter.updates {
+            let available = self.available_packages();
+            return self.query_updates(filter, &available);
+        }
+
+        let packages = self.apply_filter(&self.collect_packages(filter, default)?, filter);
+        Ok(build_result(packages))
     }
 
     /// `--updates`：已安装包中存在更高仓库版本的升级候选（dnf `list updates`）
@@ -419,7 +446,62 @@ impl PackageQuery {
         filter: &QueryFilter,
         available: &[PackageInfo],
     ) -> Result<QueryResult> {
-        todo!()
+        let installed = self.installed_packages()?;
+
+        let mut selected: Vec<PackageInfo> = Vec::new();
+        for inst in &installed {
+            // repo::Nevra 没有 rpm 语义比较，转成 package::Nevra 复用其
+            // compare（epoch + rpmvercmp，与求解器同口径）
+            let inst_nevra = crate::package::Nevra {
+                name: inst.name.clone(),
+                epoch: inst.nevra.epoch,
+                version: inst.nevra.version.clone(),
+                release: inst.nevra.release.clone(),
+                arch: inst.nevra.arch.clone(),
+            };
+            let mut best: Option<&PackageInfo> = None;
+            for a in available {
+                let a_nevra = crate::package::Nevra {
+                    name: a.name.clone(),
+                    epoch: a.nevra.epoch,
+                    version: a.nevra.version.clone(),
+                    release: a.nevra.release.clone(),
+                    arch: a.nevra.arch.clone(),
+                };
+                if a_nevra.name != inst_nevra.name {
+                    continue;
+                }
+                if a_nevra.compare(&inst_nevra) != std::cmp::Ordering::Greater {
+                    continue;
+                }
+                best = match best {
+                    Some(b) if {
+                        let b_nevra = crate::package::Nevra {
+                            name: b.name.clone(),
+                            epoch: b.nevra.epoch,
+                            version: b.nevra.version.clone(),
+                            release: b.nevra.release.clone(),
+                            arch: b.nevra.arch.clone(),
+                        };
+                        a_nevra.compare(&b_nevra) != std::cmp::Ordering::Greater
+                    } => best,
+                    _ => Some(a),
+                };
+            }
+            if let Some(b) = best {
+                selected.push(b.clone());
+            }
+        }
+
+        // 与其它路径一致：支持 name / arch 过滤
+        if let Some(ref pattern) = filter.name_pattern {
+            selected.retain(|p| matches_pattern(&p.name, pattern));
+        }
+        if let Some(ref arch) = filter.arch {
+            selected.retain(|p| &p.nevra.arch == arch);
+        }
+
+        Ok(build_result(selected))
     }
 
     /// 按 rpmdb 计算 `--extras` / `--obsoletes` / `--autoremovable`
