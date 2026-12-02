@@ -369,7 +369,87 @@ impl MetadataParser {
         R: std::io::BufRead,
         F: FnMut(&str, &FilelistMatch),
     {
-        todo!()
+        let mut reader = Reader::from_reader(reader);
+        reader.config_mut().trim_text(true);
+
+        let mut buf = Vec::new();
+        let mut text = Vec::new();
+
+        // 当前 <package> 的标识
+        let mut current = FilelistMatch {
+            name: String::new(),
+            epoch: 0,
+            version: String::new(),
+            release: String::new(),
+            arch: String::new(),
+        };
+        let mut in_file = false;
+
+        loop {
+            match reader.read_event_into(&mut buf) {
+                Ok(Event::Start(e)) => match e.name().as_ref() {
+                    b"package" => {
+                        current.name.clear();
+                        current.arch.clear();
+                        current.epoch = 0;
+                        current.version.clear();
+                        current.release.clear();
+                        for attr in e.attributes().filter_map(|a| a.ok()) {
+                            let value = std::str::from_utf8(&attr.value).unwrap_or("");
+                            match attr.key.as_ref() {
+                                b"name" => current.name = value.to_string(),
+                                b"arch" => current.arch = value.to_string(),
+                                _ => {}
+                            }
+                        }
+                    }
+                    b"file" => {
+                        in_file = true;
+                        text.clear();
+                    }
+                    _ => {}
+                },
+                Ok(Event::Empty(e)) => {
+                    if e.name().as_ref() == b"version" {
+                        for attr in e.attributes().filter_map(|a| a.ok()) {
+                            let value = std::str::from_utf8(&attr.value).unwrap_or("");
+                            match attr.key.as_ref() {
+                                b"epoch" => current.epoch = value.parse().unwrap_or(0),
+                                b"ver" => current.version = value.to_string(),
+                                b"rel" => current.release = value.to_string(),
+                                _ => {}
+                            }
+                        }
+                    }
+                }
+                Ok(Event::Text(e)) => {
+                    if in_file {
+                        text.extend_from_slice(&e);
+                    }
+                }
+                Ok(Event::CData(e)) => {
+                    if in_file {
+                        text.extend_from_slice(&e);
+                    }
+                }
+                Ok(Event::End(e)) => match e.name().as_ref() {
+                    b"file" => {
+                        let path = String::from_utf8_lossy(&text).trim().to_string();
+                        if !path.is_empty() {
+                            on_file(&path, &current);
+                        }
+                        in_file = false;
+                    }
+                    _ => {}
+                },
+                Ok(Event::Eof) => break,
+                Err(e) => return Err(CuDnfError::RepoError(format!("XML parse error: {}", e))),
+                _ => {}
+            }
+            buf.clear();
+        }
+
+        Ok(())
     }
 
     /// 解析 updateinfo.xml.gz
