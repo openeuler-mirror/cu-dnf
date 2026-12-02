@@ -850,8 +850,62 @@ impl Nevra {
 
 impl fmt::Display for Nevra {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        todo!()
+        if self.epoch > 0 {
+            write!(
+                f,
+                "{}-{}:{}-{}.{}",
+                self.name, self.epoch, self.version, self.release, self.arch
+            )
+        } else {
+            write!(
+                f,
+                "{}-{}-{}.{}",
+                self.name, self.version, self.release, self.arch
+            )
+        }
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
 
+    #[test]
+    fn test_nevra_from_filename() {
+        let nevra = Nevra::from_filename("vim-9.0-1.oe2403.x86_64.rpm").unwrap();
+        assert_eq!(nevra.name, "vim");
+        assert_eq!(nevra.version, "9.0");
+        assert_eq!(nevra.release, "1.oe2403");
+        assert_eq!(nevra.arch, "x86_64");
+    }
+
+    #[test]
+    fn test_nevra_to_string() {
+        todo!()
+    }
+
+    #[test]
+    fn test_dep_flags() {
+        todo!()
+    }
+
+    #[test]
+    fn test_parse_repomd() {
+        todo!()
+    }
+
+    #[test]
+    fn test_parse_repomd_with_empty_type() {
+        todo!()
+    }
+
+    #[test]
+    fn test_parse_primary() {
+        todo!()
+    }
+
+    #[test]
+    fn test_parse_primary_with_epoch() {
+        todo!()
+    }
+}
