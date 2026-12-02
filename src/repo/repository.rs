@@ -50,7 +50,15 @@ impl MetadataType {
     /// 从字符串创建元数据类型
     #[allow(clippy::should_implement_trait)]
     pub fn from_str(s: &str) -> Self {
-        todo!()
+        match s {
+            "primary" => MetadataType::Primary,
+            "filelists" => MetadataType::Filelists,
+            "other" => MetadataType::Other,
+            "comps" => MetadataType::Comps,
+            "updateinfo" => MetadataType::UpdateInfo,
+            "gpg" => MetadataType::GPG,
+            _ => MetadataType::Unknown,
+        }
     }
 
     /// 获取元数据文件名
