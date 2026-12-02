@@ -1062,16 +1062,53 @@ mod tests {
 
     #[test]
     fn test_select_installed_from_repo_requires_an_exact_nevra_match() {
-        todo!()
+        let installed = vec![
+            installed_info("bash", "5.2", "14.ule4"),
+            installed_info("bash", "5.2", "14.oe2403sp1"),
+            installed_info("vim", "9.0", "1.ule4"),
+        ];
+        // 仓库里只有 bash 的 ule4 版本
+        let available = vec![available_info("bash", "5.2", "14.ule4", "Base")];
+
+        let selected = select_installed_from_repo(&installed, &available, &HashMap::new(), "Base");
+        let releases: Vec<&str> = selected.iter().map(|p| p.nevra.release.as_str()).collect();
+
+        assert_eq!(selected.len(), 1);
+        assert_eq!(releases, ["14.ule4"]);
     }
 
     #[test]
     fn test_select_installed_from_repo_prefers_the_recorded_repo() {
-        todo!()
+        let installed = vec![
+            installed_info("bash", "5.2", "14.ule4"),
+            installed_info("vim", "9.0", "1.ule4"),
+        ];
+        let available = vec![
+            available_info("bash", "5.2", "14.ule4", "Base"),
+            available_info("vim", "9.0", "1.ule4", "Base"),
+        ];
+        // 两个包的版本都与 Base 一致，但事务记录里 vim 来自另一个仓库
+        let from_repo: HashMap<String, String> = [
+            ("bash".to_string(), "Base".to_string()),
+            ("vim".to_string(), "Update".to_string()),
+        ]
+        .into_iter()
+        .collect();
+
+        let selected = select_installed_from_repo(&installed, &available, &from_repo, "Base");
+        let names: Vec<&str> = selected.iter().map(|p| p.name.as_str()).collect();
+
+        assert_eq!(names, ["bash"]);
     }
 
     fn installed_info(name: &str, version: &str, release: &str) -> PackageInfo {
-        todo!()
+        installed_to_package_info(&InstalledPackage {
+            name: name.to_string(),
+            version: version.to_string(),
+            release: release.to_string(),
+            arch: "x86_64".to_string(),
+            ..Default::default()
+        })
     }
 
     fn available_info(name: &str, version: &str, release: &str, repo_id: &str) -> PackageInfo {
