@@ -510,7 +510,48 @@ impl PackageQuery {
         filter: &QueryFilter,
         available: &[PackageInfo],
     ) -> Result<QueryResult> {
-        todo!()
+        let mut selected = self.load_installed()?;
+        let mut obsoleted = Vec::new();
+
+        if filter.extras {
+            let repo_names: HashSet<String> =
+                available.iter().map(|p| p.name.clone()).collect();
+            selected = rpmdb::select_extras(&selected, &repo_names);
+        }
+
+        if filter.obsoletes {
+            // 与 dnf 一致：同名包只取优先级最高的仓库里的版本
+            let candidates = rpmdb::keep_highest_priority_repos(available, &self.repo_priority);
+            obsoleted = rpmdb::select_obsoletes(&selected, &candidates);
+            selected = dedupe_obsoleted(&obsoleted);
+        }
+
+        if filter.autoremovable {
+            selected = rpmdb::select_autoremovable(
+                &selected,
+                &self.user_installed,
+                &self.autoremovable_candidates,
+            );
+        }
+
+        if let Some(ref pattern) = filter.name_pattern {
+            selected.retain(|p| matches_pattern(&p.name, pattern));
+            obsoleted.retain(|o| matches_pattern(&o.installed.name, pattern));
+        }
+        if let Some(ref arch) = filter.arch {
+            selected.retain(|p| &p.arch == arch);
+        }
+
+        let total = selected.len();
+        let packages: Vec<PackageInfo> = selected.iter().map(installed_to_package_info).collect();
+
+        Ok(QueryResult {
+            packages,
+            total,
+            available_count: 0,
+            installed_count: total,
+            obsoleted,
+        })
     }
 
     /// Apply filters to package list
@@ -520,12 +561,46 @@ impl PackageQuery {
 
     /// Check if a package matches the filter
     fn matches_filter(&self, pkg: &PackageInfo, filter: &QueryFilter) -> bool {
-        todo!()
+        // Name pattern filter
+        if let Some(ref pattern) = filter.name_pattern {
+            if !matches_pattern(&pkg.name, pattern) {
+                return false;
+            }
+        }
+
+        // Architecture filter
+        if let Some(ref arch) = filter.arch {
+            if &pkg.nevra.arch != arch {
+                return false;
+            }
+        }
+
+        // Repository filter
+        if let Some(ref repo) = filter.repo {
+            if &pkg.repo_id != repo {
+                return false;
+            }
+        }
+
+        // `--installed` / `--available` 由数据源选择（`collect_packages`）完成，
+        // 这里不再重复判断：来自 rpmdb 的包 `repo_id` 恒为 `installed`。
+
+        // Description filter (for search)
+        if let Some(ref desc_pattern) = filter.description {
+            let search_text =
+                format!("{} {} {}", pkg.name, pkg.summary, pkg.description).to_lowercase();
+
+            if !search_text.contains(&desc_pattern.to_lowercase()) {
+                return false;
+            }
+        }
+
+        true
     }
 
     /// Execute list command
     pub fn list(&self, filter: &QueryFilter) -> Result<QueryResult> {
-        todo!()
+        self.query(filter)
     }
 
     /// Execute search command
