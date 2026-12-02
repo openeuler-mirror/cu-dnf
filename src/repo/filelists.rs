@@ -1,0 +1,65 @@
+//! filelists.xml 的本地索引
+//!
+//! filelists 解压后有几百 MB，每次 `provides <path>` 都重新解析一次要一分多钟。
+//! 这里把「文件路径 → 包 NEVRA」落到 SQLite 里（与 dnf 把 filelists 转成 sqlite 缓存的做法一致），
+//! 首次构建较慢，之后按路径查询是毫秒级。索引与 filelists 缓存同生命周期：
+//! 仓库刷新时两者一起被删掉重建。
+
+use std::collections::HashSet;
+use std::io::BufRead;
+use std::path::{Path, PathBuf};
+
+use rusqlite::Connection;
+
+use crate::error::{CuDnfError, Result};
+use crate::repo::{FilelistMatch, MetadataParser};
+
+/// 单个仓库的文件索引
+pub struct FilelistsIndex {
+    conn: Connection,
+}
+
+impl FilelistsIndex {
+    /// 打开（不存在则创建）指定路径的索引库
+    pub fn open(path: &Path) -> Result<Self> {
+        todo!()
+    }
+
+    /// 索引是否可用：已构建，且来自与 `checksum` 相同的 filelists
+    ///
+    /// 仓库每次 refresh 都会重新下载 filelists，靠校验和判断索引是否还有效，
+    /// 避免每次启动都重建（重建一次要几分钟）。
+    pub fn is_current(&self, checksum: &str) -> Result<bool> {
+        todo!()
+    }
+
+    /// 记录索引对应的 filelists 校验和
+    pub fn set_checksum(&self, checksum: &str) -> Result<()> {
+        todo!()
+    }
+
+    /// 索引文件是否已构建过
+    pub fn is_built(&self) -> Result<bool> {
+        todo!()
+    }
+
+    /// 从 filelists.xml 的流式读取器构建索引，返回入库的行数
+    ///
+    /// 几百万行写进一个事务，因此关掉日志与同步写：这是可重建的缓存，
+    /// 构建中断时宁可整体重来，也不要让回滚日志膨胀到几百 MB。
+    pub fn build<R: BufRead>(&mut self, reader: R) -> Result<usize> {
+        todo!()
+    }
+
+    /// 查包含指定路径的包
+    pub fn find(&self, path: &str) -> Result<Vec<FilelistMatch>> {
+        todo!()
+    }
+}
+
+/// 索引文件的路径（与 filelists 缓存放同一个目录）
+pub fn index_path(cache_dir: &Path) -> PathBuf {
+    todo!()
+}
+
+
