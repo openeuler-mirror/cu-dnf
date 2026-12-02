@@ -40,7 +40,7 @@ impl CacheManager {
 
     /// 获取仓库缓存目录
     pub fn get_repo_cache_dir(&self, repo_id: &str) -> PathBuf {
-        todo!()
+        self.config.cache_dir.join("repo").join(repo_id)
     }
 
     /// 获取元数据缓存路径
