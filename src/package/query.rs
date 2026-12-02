@@ -772,7 +772,18 @@ pub fn select_installed_from_repo(
     from_repo: &HashMap<String, String>,
     repo_id: &str,
 ) -> Vec<PackageInfo> {
-    todo!()
+    let keys: HashSet<(String, u32, String, String, String)> =
+        available.iter().map(nevra_key).collect();
+
+    installed
+        .iter()
+        .filter(|p| match from_repo.get(&p.name) {
+            Some(recorded) => recorded == repo_id,
+            // 无记录时才回退到版本比对
+            None => keys.contains(&nevra_key(p)),
+        })
+        .cloned()
+        .collect()
 }
 
 /// 统计结果里的已安装 / 可用数量
@@ -794,12 +805,23 @@ fn build_result(packages: Vec<PackageInfo>) -> QueryResult {
 
 /// 包的去重/比对键：name + epoch + version + release + arch
 fn nevra_key(pkg: &PackageInfo) -> (String, u32, String, String, String) {
-    todo!()
+    (
+        pkg.name.clone(),
+        pkg.nevra.epoch,
+        pkg.nevra.version.clone(),
+        pkg.nevra.release.clone(),
+        pkg.nevra.arch.clone(),
+    )
 }
 
 /// 已安装与可用包合并后按 NEVRA 去重（同一个包在系统和仓库里同时存在时只留一份）
 fn dedupe_packages(packages: Vec<PackageInfo>) -> Vec<PackageInfo> {
-    todo!()
+    let mut seen: HashSet<(String, u32, String, String, String)> = HashSet::new();
+
+    packages
+        .into_iter()
+        .filter(|p| seen.insert(nevra_key(p)))
+        .collect()
 }
 
 /// `search` 的匹配与排序
