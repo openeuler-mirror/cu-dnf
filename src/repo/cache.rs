@@ -45,7 +45,7 @@ impl CacheManager {
 
     /// 获取元数据缓存路径
     pub fn get_metadata_path(&self, repo_id: &str, kind: MetadataType) -> PathBuf {
-        todo!()
+        self.get_repo_cache_dir(repo_id).join(kind.filename())
     }
 
     /// 检查缓存是否有效
