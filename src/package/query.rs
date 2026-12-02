@@ -1192,17 +1192,77 @@ mod tests {
 
     #[test]
     fn test_matches_pattern_question() {
-        todo!()
+        assert!(matches_pattern("bash", "b?sh"));
+        assert!(matches_pattern("bash", "???h"));
+        assert!(!matches_pattern("bash", "b??s"));
     }
 
     #[test]
     fn test_query_result_counts() {
-        todo!()
+        // Note: PackageInfo does not have is_installed field in current implementation
+        // This test verifies the counting logic with the actual struct
+        let pkg1_nevra = crate::repo::Nevra::from_filename("pkg1-1.0-1.el8.x86_64.rpm").unwrap();
+        let pkg2_nevra = crate::repo::Nevra::from_filename("pkg2-2.0-1.el8.x86_64.rpm").unwrap();
+
+        let packages = vec![
+            PackageInfo {
+                name: "pkg1".to_string(),
+                nevra: pkg1_nevra,
+                summary: "Test package 1".to_string(),
+                description: "".to_string(),
+                url: "".to_string(),
+                license: "".to_string(),
+                vendor: "".to_string(),
+                group: "".to_string(),
+                size: Default::default(),
+                files: vec![],
+                provides: vec![],
+                requires: vec![],
+                conflicts: vec![],
+                obsoletes: vec![],
+                sourcerpm: None,
+                buildhost: None,
+                location: "".to_string(),
+                checksum: "".to_string(),
+                update_type: crate::repo::UpdateType::default(),
+                repo_id: String::new(),
+            },
+            PackageInfo {
+                name: "pkg2".to_string(),
+                nevra: pkg2_nevra,
+                summary: "Test package 2".to_string(),
+                description: "".to_string(),
+                url: "".to_string(),
+                license: "".to_string(),
+                vendor: "".to_string(),
+                group: "".to_string(),
+                size: Default::default(),
+                files: vec![],
+                provides: vec![],
+                requires: vec![],
+                conflicts: vec![],
+                obsoletes: vec![],
+                sourcerpm: None,
+                buildhost: None,
+                location: "".to_string(),
+                checksum: "".to_string(),
+                update_type: crate::repo::UpdateType::default(),
+                repo_id: String::new(),
+            },
+        ];
+
+        let result = QueryResult::new(packages);
+        assert_eq!(result.total, 2);
+        // All packages from repos are considered available (installed_count = 0)
+        assert_eq!(result.installed_count, 0);
+        assert_eq!(result.available_count, 2);
     }
 
     #[test]
     fn test_query_result_empty() {
-        todo!()
+        let result = QueryResult::default();
+        assert!(result.is_empty());
+        assert_eq!(result.total, 0);
     }
 
     fn search_pkg(name: &str, summary: &str, description: &str, url: &str) -> PackageInfo {
