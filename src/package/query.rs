@@ -118,7 +118,17 @@ impl QueryFilter {
 
     /// Check if filter requires all packages
     pub fn is_empty(&self) -> bool {
-        todo!()
+        self.name_pattern.is_none()
+            && self.arch.is_none()
+            && self.repo.is_none()
+            && !self.installed
+            && !self.available
+            && !self.updates
+            && !self.recent
+            && self.description.is_none()
+            && !self.extras
+            && !self.obsoletes
+            && !self.autoremovable
     }
 }
 
@@ -238,7 +248,30 @@ pub struct PackageQuery {
 impl PackageQuery {
     /// Create a new PackageQuery instance
     pub fn new(config: Config) -> Result<Self> {
-        todo!()
+        let mut repo_manager = RepoManager::new(&config);
+        // `--refresh` 时强制重新下载，否则缓存没过期就复用本地的（dnf SYNC_LAZY）
+        repo_manager.load_all(config.refresh)?;
+
+        let repo_priority = repo_manager
+            .repos()
+            .iter()
+            .map(|repo| (repo.id().to_string(), repo.config().priority))
+            .collect();
+
+        // 来源仓库记录缺失不影响其它查询，读不到就当作没有
+        let from_repo = crate::history::HistoryDB::with_default_path(config.cache_dir())
+            .and_then(|db| db.package_from_repos())
+            .unwrap_or_default();
+
+        Ok(Self {
+            config,
+            repo_manager,
+            user_installed: HashSet::new(),
+            autoremovable_candidates: HashSet::new(),
+            repo_priority,
+            from_repo,
+            installed: RefCell::new(None),
+        })
     }
 
     /// 设置被标记为用户安装的包，这些包不参与 `--autoremovable`
@@ -268,7 +301,12 @@ impl PackageQuery {
 
     /// 读取 rpmdb，同一进程内只读取一次
     fn load_installed(&self) -> Result<Vec<InstalledPackage>> {
-        todo!()
+        if let Some(cached) = self.installed.borrow().as_ref() {
+            return Ok(cached.clone());
+        }
+        let packages = rpmdb::load_installed()?;
+        *self.installed.borrow_mut() = Some(packages.clone());
+        Ok(packages)
     }
 
     /// 按 `--installed` / `--available` 选择数据源
