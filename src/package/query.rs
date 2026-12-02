@@ -88,7 +88,8 @@ impl QueryFilter {
 
     /// Only show updatable packages
     pub fn with_updates(mut self) -> Self {
-        todo!()
+        self.updates = true;
+        self
     }
 
     /// Only show recent packages
