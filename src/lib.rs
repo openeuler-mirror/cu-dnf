@@ -7,5 +7,6 @@ pub mod config;
 pub mod error;
 pub mod logging;
 pub mod package;
+pub mod repo;
 pub mod rpm;
 pub mod utils;
