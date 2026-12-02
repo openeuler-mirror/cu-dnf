@@ -172,7 +172,7 @@ impl QueryResult {
 
     /// Get the first package if available
     pub fn first(&self) -> Option<&PackageInfo> {
-        todo!()
+        self.packages.first()
     }
 }
 
@@ -188,12 +188,22 @@ pub enum SearchField {
 impl SearchField {
     /// 段标题里用的名字（`Name` / `Summary` / `Description` / `URL`）
     pub fn label(&self) -> &'static str {
-        todo!()
+        match self {
+            SearchField::Name => "Name",
+            SearchField::Summary => "Summary",
+            SearchField::Description => "Description",
+            SearchField::Url => "URL",
+        }
     }
 
     /// dnf `match_counter.WEIGHTS`：名字权重最高，URL 最低
     fn weight(&self) -> i32 {
-        todo!()
+        match self {
+            SearchField::Name => 7,
+            SearchField::Summary => 4,
+            SearchField::Description => 2,
+            SearchField::Url => 1,
+        }
     }
 
     fn value<'a>(&self, pkg: &'a PackageInfo) -> &'a str {
