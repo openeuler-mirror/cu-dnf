@@ -457,7 +457,92 @@ impl MetadataParser {
     pub fn parse_updateinfo(
         content: &[u8],
     ) -> Result<std::collections::HashMap<String, UpdateType>> {
-        todo!()
+        let mut update_types: std::collections::HashMap<String, UpdateType> =
+            std::collections::HashMap::new();
+        let mut reader = Reader::from_reader(Cursor::new(content));
+        reader.config_mut().trim_text(true);
+
+        let mut buf = Vec::new();
+        let mut current_advisory: Option<String> = None;
+        let mut current_type: Option<UpdateType> = None;
+        let mut current_packages: Vec<String> = Vec::new();
+
+        loop {
+            match reader.read_event_into(&mut buf) {
+                Ok(Event::Start(e)) => {
+                    let name = e.name();
+                    let name_str = std::str::from_utf8(name.as_ref()).unwrap_or("");
+
+                    if name_str == "update" {
+                        // 获取 advisory 的类型 (security/bugfix/enhancement)
+                        if let Some(advisory_type) = e
+                            .attributes()
+                            .filter_map(|a| a.ok())
+                            .find(|a| a.key.as_ref() == b"type")
+                        {
+                            let type_str = std::str::from_utf8(&advisory_type.value).unwrap_or("");
+                            current_type = Some(UpdateType::from_str(type_str));
+                        }
+                        current_packages.clear();
+                    } else if name_str == "filename" || name_str == "name" {
+                        current_advisory = Some(String::new());
+                    }
+                }
+                Ok(Event::Text(e)) => {
+                    if let Some(ref mut advisory) = current_advisory {
+                        advisory.push_str(&e.unescape().unwrap_or_default());
+                    }
+                }
+                Ok(Event::End(e)) => {
+                    let name = e.name();
+                    let name_str = std::str::from_utf8(name.as_ref()).unwrap_or("");
+
+                    if name_str == "filename" || name_str == "name" {
+                        if let Some(ref pkg_name) = current_advisory {
+                            if !pkg_name.is_empty() {
+                                current_packages.push(pkg_name.clone());
+                            }
+                        }
+                        current_advisory = None;
+                    } else if name_str == "update" {
+                        // 为所有相关包设置更新类型
+                        if let Some(update_type) = current_type {
+                            for pkg_name in &current_packages {
+                                // 只设置更"高级"的类型
+                                let existing = update_types.get(pkg_name);
+                                let should_update = match existing {
+                                    Some(existing_type) => {
+                                        // security > bugfix > enhancement > standard
+                                        let rank = |t: &UpdateType| -> u8 {
+                                            match t {
+                                                UpdateType::Security => 4,
+                                                UpdateType::Bugfix => 3,
+                                                UpdateType::Enhancement => 2,
+                                                UpdateType::Recommended => 1,
+                                                UpdateType::Standard => 0,
+                                            }
+                                        };
+                                        rank(&update_type) > rank(existing_type)
+                                    }
+                                    None => true,
+                                };
+                                if should_update {
+                                    update_types.insert(pkg_name.clone(), update_type);
+                                }
+                            }
+                        }
+                        current_type = None;
+                        current_packages.clear();
+                    }
+                }
+                Ok(Event::Eof) => break,
+                Err(e) => return Err(CuDnfError::RepoError(format!("XML parse error: {}", e))),
+                _ => {}
+            }
+            buf.clear();
+        }
+
+        Ok(update_types)
     }
 }
 
