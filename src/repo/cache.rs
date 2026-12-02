@@ -132,7 +132,16 @@ mod tests {
 
     #[test]
     fn test_cache_manager() {
-        todo!()
+        let temp_dir = TempDir::new().unwrap();
+        let config = CacheConfig {
+            cache_dir: temp_dir.path().to_path_buf(),
+            metadata_ttl: 3600,
+            keep_cache: false,
+        };
+        let manager = CacheManager::new(config);
+
+        let repo_cache = manager.get_repo_cache_dir("test-repo");
+        assert!(repo_cache.ends_with("repo/test-repo"));
     }
 
     #[test]
