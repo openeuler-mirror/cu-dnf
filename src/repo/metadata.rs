@@ -162,7 +162,28 @@ impl FilelistMatch {
 
 impl Default for PackageInfo {
     fn default() -> Self {
-        todo!()
+        Self {
+            nevra: Nevra::default(),
+            name: String::new(),
+            summary: String::new(),
+            description: String::new(),
+            url: String::new(),
+            license: String::new(),
+            vendor: String::new(),
+            group: String::new(),
+            size: PackageSize::default(),
+            files: Vec::new(),
+            provides: Vec::new(),
+            requires: Vec::new(),
+            conflicts: Vec::new(),
+            obsoletes: Vec::new(),
+            sourcerpm: None,
+            buildhost: None,
+            location: String::new(),
+            checksum: String::new(),
+            update_type: UpdateType::default(),
+            repo_id: String::new(),
+        }
     }
 }
 
