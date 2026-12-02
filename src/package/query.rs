@@ -76,7 +76,8 @@ impl QueryFilter {
 
     /// Only show installed packages
     pub fn with_installed(mut self) -> Self {
-        todo!()
+        self.installed = true;
+        self
     }
 
     /// Only show available packages
