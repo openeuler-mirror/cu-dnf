@@ -167,7 +167,7 @@ impl QueryResult {
 
     /// Check if query returned any results
     pub fn is_empty(&self) -> bool {
-        todo!()
+        self.packages.is_empty()
     }
 
     /// Get the first package if available
@@ -224,7 +224,10 @@ impl SearchMatch {
 
     /// dnf 的结果行：`name.arch : summary`
     pub fn format_line(&self) -> String {
-        todo!()
+        format!(
+            "{}.{} : {}",
+            self.package.name, self.package.nevra.arch, self.package.summary
+        )
     }
 }
 
@@ -460,7 +463,19 @@ pub fn select_installed_from_repo(
 
 /// 统计结果里的已安装 / 可用数量
 fn build_result(packages: Vec<PackageInfo>) -> QueryResult {
-    todo!()
+    let total = packages.len();
+    let installed_count = packages
+        .iter()
+        .filter(|p| p.repo_id == INSTALLED_REPO_ID)
+        .count();
+
+    QueryResult {
+        packages,
+        total,
+        available_count: total - installed_count,
+        installed_count,
+        obsoleted: Vec::new(),
+    }
 }
 
 /// 包的去重/比对键：name + epoch + version + release + arch
