@@ -217,7 +217,13 @@ pub enum UpdateType {
 impl UpdateType {
     /// 从字符串解析更新类型
     pub fn from_str(s: &str) -> Self {
-        todo!()
+        match s.to_lowercase().as_str() {
+            "security" => UpdateType::Security,
+            "bugfix" => UpdateType::Bugfix,
+            "enhancement" => UpdateType::Enhancement,
+            "recommended" => UpdateType::Recommended,
+            _ => UpdateType::Standard,
+        }
     }
 
     /// 检查是否为安全相关更新
