@@ -299,7 +299,31 @@ pub struct Nevra {
 impl Nevra {
     /// 从 RPM 文件名解析
     pub fn from_filename(filename: &str) -> Option<Self> {
-        todo!()
+        // vim-9.0-1.oe2403.x86_64.rpm
+        let filename = filename.trim_end_matches(".rpm");
+
+        // 找到最后一个 . 之前的位置来分离 arch
+        let last_dot_pos = filename.rfind('.')?;
+        let arch = filename[last_dot_pos + 1..].to_string();
+
+        // 找到架构前面最近的 - 来分离 version-release
+        let before_arch = &filename[..last_dot_pos];
+        let last_dash_pos = before_arch.rfind('-')?;
+
+        let release = before_arch[last_dash_pos + 1..].to_string();
+        let version_release = &before_arch[..last_dash_pos];
+        let last_dash_pos2 = version_release.rfind('-')?;
+
+        let version = version_release[last_dash_pos2 + 1..].to_string();
+        let name = version_release[..last_dash_pos2].to_string();
+
+        Some(Nevra {
+            name,
+            epoch: 0,
+            version,
+            release,
+            arch,
+        })
     }
 }
 
