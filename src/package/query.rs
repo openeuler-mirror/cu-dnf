@@ -1020,17 +1020,44 @@ mod tests {
     }
 
     fn scope_filter(installed: bool, available: bool) -> QueryFilter {
-        todo!()
+        QueryFilter {
+            installed,
+            available,
+            ..Default::default()
+        }
     }
 
     #[test]
     fn test_resolve_scope_explicit_flags_win() {
-        todo!()
+        // 只给 --installed：只查 rpmdb
+        assert_eq!(
+            resolve_scope(&scope_filter(true, false), DefaultScope::Available),
+            (true, false)
+        );
+        // 只给 --available：只查仓库
+        assert_eq!(
+            resolve_scope(&scope_filter(false, true), DefaultScope::All),
+            (false, true)
+        );
+        // 两个都给：都查
+        assert_eq!(
+            resolve_scope(&scope_filter(true, true), DefaultScope::Available),
+            (true, true)
+        );
     }
 
     #[test]
     fn test_resolve_scope_defaults_differ_per_command() {
-        todo!()
+        // `dnf repoquery` 默认只查仓库
+        assert_eq!(
+            resolve_scope(&scope_filter(false, false), DefaultScope::Available),
+            (false, true)
+        );
+        // `dnf info` / `dnf provides` 默认两个都查
+        assert_eq!(
+            resolve_scope(&scope_filter(false, false), DefaultScope::All),
+            (true, true)
+        );
     }
 
     #[test]
