@@ -106,7 +106,8 @@ impl QueryFilter {
 
     /// Only show installed packages obsoleted by a repository package
     pub fn with_obsoletes(mut self) -> Self {
-        todo!()
+        self.obsoletes = true;
+        self
     }
 
     /// Only show installed packages that can be auto-removed
