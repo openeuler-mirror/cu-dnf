@@ -100,7 +100,8 @@ impl QueryFilter {
 
     /// Only show installed packages missing from the repositories
     pub fn with_extras(mut self) -> Self {
-        todo!()
+        self.extras = true;
+        self
     }
 
     /// Only show installed packages obsoleted by a repository package
