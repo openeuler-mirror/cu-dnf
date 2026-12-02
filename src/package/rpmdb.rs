@@ -812,18 +812,59 @@ is a shell compatible with the Bourne shell.
 
     #[test]
     fn test_select_obsoletes_lists_every_obsoleting_version() {
-        todo!()
+        // 与 dnf 一致：仓库里每个声明了废弃关系的版本都单独成行
+        let installed = vec![pkg("openEuler-release", "24.03", "55.oe2403sp1")];
+        let available = vec![
+            available(
+                "cuos-release",
+                "4.0",
+                vec![obsoletes_dep("openEuler-release", DepFlags::LESS, "99")],
+            ),
+            available(
+                "cuos-release",
+                "4.1",
+                vec![obsoletes_dep("openEuler-release", DepFlags::LESS, "99")],
+            ),
+        ];
+
+        let obsoleted = select_obsoletes(&installed, &available);
+        let obsoleters: Vec<&str> = obsoleted.iter().map(|o| o.obsoleted_by.as_str()).collect();
+        assert_eq!(
+            obsoleters,
+            ["cuos-release-4.0-1.noarch", "cuos-release-4.1-1.noarch"]
+        );
     }
 
     #[test]
     fn test_select_obsoletes_ignores_unrelated_packages() {
-        todo!()
+        let installed = vec![pkg("bash", "5.2", "1")];
+        let available = vec![available(
+            "foo",
+            "1.0",
+            vec![obsoletes_dep("bar", DepFlags::default(), "")],
+        )];
+
+        assert!(select_obsoletes(&installed, &available).is_empty());
     }
 
 
     #[test]
     fn test_select_autoremovable_skips_user_installed_and_needed_packages() {
-        todo!()
+        let mut glibc = pkg("glibc", "2.38", "1");
+        glibc.provides = vec!["glibc".to_string(), "libm.so.6".to_string()];
+        let mut vim = pkg("vim", "9.0", "1");
+        vim.requires = vec!["libm.so.6".to_string()];
+        let mut leaf = pkg("leaf-pkg", "1.0", "1");
+        leaf.requires = Vec::new();
+
+        let installed = vec![glibc, vim, leaf];
+        let user_installed: HashSet<String> = ["vim".to_string()].into_iter().collect();
+        let dependency: HashSet<String> = ["leaf-pkg".to_string()].into_iter().collect();
+
+        assert_eq!(
+            names(&select_autoremovable(&installed, &user_installed, &dependency)),
+            ["leaf-pkg"]
+        );
     }
 
     /// 保守默认：无 dependency 记录的叶子包不进入候选
