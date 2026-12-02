@@ -671,7 +671,13 @@ pub struct FilelistMatch {
 impl FilelistMatch {
     /// 用于与 `PackageInfo` 比对的 NEVRA 键
     pub fn nevra_key(&self) -> (String, u32, String, String, String) {
-        todo!()
+        (
+            self.name.clone(),
+            self.epoch,
+            self.version.clone(),
+            self.release.clone(),
+            self.arch.clone(),
+        )
     }
 }
 
