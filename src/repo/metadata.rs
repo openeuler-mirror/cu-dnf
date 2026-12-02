@@ -783,7 +783,7 @@ impl DepFlags {
     pub const EQUAL: Self = Self(4);
 
     pub fn contains(&self, other: DepFlags) -> bool {
-        todo!()
+        self.0 & other.0 != 0
     }
 
     /// 获取原始位值
