@@ -94,7 +94,8 @@ impl QueryFilter {
 
     /// Only show recent packages
     pub fn with_recent(mut self) -> Self {
-        todo!()
+        self.recent = true;
+        self
     }
 
     /// Only show installed packages missing from the repositories
