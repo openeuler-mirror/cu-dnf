@@ -769,17 +769,45 @@ is a shell compatible with the Bourne shell.
 
     #[test]
     fn test_keep_highest_priority_repos_drops_lower_priority_versions() {
-        todo!()
+        let available = vec![
+            available_in("cuos-release", "4.0", "Base", vec![]),
+            available_in("cuos-release", "4.1", "Update", vec![]),
+            available_in("cuos-logos", "4.0", "Base", vec![]),
+        ];
+        let priority: HashMap<String, u8> =
+            [("Base".to_string(), 20), ("Update".to_string(), 10)]
+                .into_iter()
+                .collect();
+
+        let kept = keep_highest_priority_repos(&available, &priority);
+        let kept: Vec<(&str, &str)> = kept.iter().map(|p| (p.name.as_str(), p.repo_id.as_str())).collect();
+
+        // cuos-release 只保留 Update 里的版本，cuos-logos 只有 Base 提供
+        assert_eq!(
+            kept,
+            [("cuos-release", "Update"), ("cuos-logos", "Base")]
+        );
     }
 
     #[test]
     fn test_keep_highest_priority_repos_keeps_everything_without_priorities() {
-        todo!()
+        let available = vec![available_in("bash", "5.2", "Base", vec![])];
+        let priority = HashMap::new();
+
+        assert_eq!(keep_highest_priority_repos(&available, &priority).len(), 1);
     }
 
     #[test]
     fn test_select_obsoletes_excludes_newer_installed_package() {
-        todo!()
+        // coreutils-9.4-11 不满足 `Obsoletes: coreutils < 8.24`
+        let installed = vec![pkg("coreutils", "9.4", "11.oe2403sp1")];
+        let available = vec![available(
+            "coreutils",
+            "9.4",
+            vec![obsoletes_dep("coreutils", DepFlags::LESS, "8.24")],
+        )];
+
+        assert!(select_obsoletes(&installed, &available).is_empty());
     }
 
     #[test]
