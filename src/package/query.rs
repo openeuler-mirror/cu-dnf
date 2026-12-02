@@ -556,7 +556,11 @@ impl PackageQuery {
 
     /// Apply filters to package list
     fn apply_filter(&self, packages: &[PackageInfo], filter: &QueryFilter) -> Vec<PackageInfo> {
-        todo!()
+        packages
+            .iter()
+            .filter(|p| self.matches_filter(p, filter))
+            .cloned()
+            .collect()
     }
 
     /// Check if a package matches the filter
@@ -950,12 +954,40 @@ fn comparable(pkg: &PackageInfo) -> crate::package::Nevra {
 
 /// 字段是否命中关键字：普通关键字按子串匹配，含 `*`/`?` 时按通配匹配（都与 dnf 一致）
 fn field_contains(value: &str, needle: &str) -> bool {
-    todo!()
+    let value = value.to_lowercase();
+    let needle = needle.to_lowercase();
+
+    if needle.contains('*') || needle.contains('?') {
+        matches_pattern(&value, &needle)
+    } else {
+        value.contains(&needle)
+    }
 }
 
 /// Match a name against a pattern (supports wildcards)
 fn matches_pattern(name: &str, pattern: &str) -> bool {
-    todo!()
+    if pattern.contains('*') || pattern.contains('?') {
+        // Simple wildcard matching - escape special regex chars first
+        let mut regex_pattern = String::new();
+        for ch in pattern.chars() {
+            match ch {
+                '*' => regex_pattern.push_str(".*"),
+                '?' => regex_pattern.push('.'),
+                '.' | '+' | '(' | ')' | '[' | ']' | '^' | '$' | '|' | '\\' => {
+                    regex_pattern.push('\\');
+                    regex_pattern.push(ch);
+                }
+                _ => regex_pattern.push(ch),
+            }
+        }
+
+        regex::Regex::new(&format!("^{}$", regex_pattern))
+            .map(|re| re.is_match(name))
+            .unwrap_or(false)
+    } else {
+        // Exact match
+        name == pattern
+    }
 }
 
 
