@@ -717,7 +717,7 @@ impl UpdateType {
 
     /// 检查是否为 bugfix 更新
     pub fn is_bugfix(&self) -> bool {
-        todo!()
+        matches!(self, UpdateType::Bugfix)
     }
 
     /// 检查是否为增强功能更新
