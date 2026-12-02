@@ -990,4 +990,146 @@ fn matches_pattern(name: &str, pattern: &str) -> bool {
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
 
+    #[test]
+    fn test_query_filter_empty() {
+        let filter = QueryFilter::default();
+        assert!(filter.is_empty());
+    }
+
+    #[test]
+    fn test_query_filter_with_name() {
+        let filter = QueryFilter::new().with_name("vim");
+        assert!(!filter.is_empty());
+        assert_eq!(filter.name_pattern, Some("vim".to_string()));
+    }
+
+    #[test]
+    fn test_query_filter_chaining() {
+        let filter = QueryFilter::new()
+            .with_name("bash")
+            .with_arch("x86_64")
+            .with_installed();
+
+        assert_eq!(filter.name_pattern, Some("bash".to_string()));
+        assert_eq!(filter.arch, Some("x86_64".to_string()));
+        assert!(filter.installed);
+    }
+
+    fn scope_filter(installed: bool, available: bool) -> QueryFilter {
+        todo!()
+    }
+
+    #[test]
+    fn test_resolve_scope_explicit_flags_win() {
+        todo!()
+    }
+
+    #[test]
+    fn test_resolve_scope_defaults_differ_per_command() {
+        todo!()
+    }
+
+    #[test]
+    fn test_select_installed_from_repo_requires_an_exact_nevra_match() {
+        todo!()
+    }
+
+    #[test]
+    fn test_select_installed_from_repo_prefers_the_recorded_repo() {
+        todo!()
+    }
+
+    fn installed_info(name: &str, version: &str, release: &str) -> PackageInfo {
+        todo!()
+    }
+
+    fn available_info(name: &str, version: &str, release: &str, repo_id: &str) -> PackageInfo {
+        todo!()
+    }
+
+    #[test]
+    fn test_installed_to_package_info_keeps_provides_and_repo() {
+        todo!()
+    }
+
+    #[test]
+    fn test_dedupe_packages_merges_identical_nevra() {
+        todo!()
+    }
+
+    #[test]
+    fn test_query_filter_installed_based_flags() {
+        todo!()
+    }
+
+    #[test]
+    fn test_matches_pattern_exact() {
+        todo!()
+    }
+
+    #[test]
+    fn test_matches_pattern_wildcard() {
+        todo!()
+    }
+
+    #[test]
+    fn test_matches_pattern_question() {
+        todo!()
+    }
+
+    #[test]
+    fn test_query_result_counts() {
+        todo!()
+    }
+
+    #[test]
+    fn test_query_result_empty() {
+        todo!()
+    }
+
+    fn search_pkg(name: &str, summary: &str, description: &str, url: &str) -> PackageInfo {
+        todo!()
+    }
+
+    fn needles(items: &[&str]) -> Vec<String> {
+        todo!()
+    }
+
+    fn search_sample() -> Vec<PackageInfo> {
+        todo!()
+    }
+
+    #[test]
+    fn test_search_matches_only_name_and_summary_by_default() {
+        todo!()
+    }
+
+    #[test]
+    fn test_search_all_adds_description_and_url() {
+        todo!()
+    }
+
+    #[test]
+    fn test_search_without_all_requires_every_keyword() {
+        todo!()
+    }
+
+    #[test]
+    fn test_search_keeps_only_the_newest_version() {
+        todo!()
+    }
+
+    #[test]
+    fn test_search_supports_glob_patterns() {
+        todo!()
+    }
+
+    #[test]
+    fn test_search_formats_a_dnf_style_line() {
+        todo!()
+    }
+}
