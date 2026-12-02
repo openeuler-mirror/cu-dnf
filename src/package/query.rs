@@ -655,18 +655,58 @@ impl PackageQuery {
     /// 数据源与 `info` 一致，受 `--installed` / `--available` 控制。
     /// `capability` 以 `/` 开头时按**文件路径**匹配（dnf 的 file provides）。
     pub fn provides(&self, capability: &str, filter: &QueryFilter) -> Result<QueryResult> {
-        todo!()
+        if capability.starts_with('/') {
+            return self.provides_file(capability, filter);
+        }
+
+        let packages = self
+            .collect_packages(filter, DefaultScope::All)?
+            .into_iter()
+            .filter(|pkg| {
+                // rpm 的包隐式提供自己的名字，`provides bash` 也要能命中 bash
+                pkg.name == capability || pkg.provides.iter().any(|p| p.name == capability)
+            })
+            .collect();
+
+        Ok(build_result(packages))
     }
 
     /// 按文件路径查找提供者：已安装侧查 rpmdb 的 FILENAMES，可用侧查 filelists.xml
     fn provides_file(&self, path: &str, filter: &QueryFilter) -> Result<QueryResult> {
-        todo!()
+        let (want_installed, want_available) = resolve_scope(filter, DefaultScope::All);
+        let mut packages = Vec::new();
+
+        if want_installed {
+            let mut installed = self.load_installed()?;
+            rpmdb::fill_files(&mut installed)?;
+            packages.extend(
+                rpmdb::select_by_file(&installed, path)
+                    .into_iter()
+                    .map(installed_to_package_info),
+            );
+        }
+
+        if want_available {
+            packages.extend(self.repo_manager.find_file_providers(path)?);
+        }
+
+        Ok(build_result(dedupe_packages(packages)))
     }
 }
 
 /// `--obsoletes`：同一个已安装包可能被多个仓库包废弃，列表去重后只保留一份
 fn dedupe_obsoleted(obsoleted: &[ObsoletedPackage]) -> Vec<InstalledPackage> {
-    todo!()
+    let mut seen: HashSet<String> = HashSet::new();
+    let mut packages = Vec::new();
+
+    for entry in obsoleted {
+        let key = format!("{}.{}-{}", entry.installed.name, entry.installed.arch, entry.installed.evr());
+        if seen.insert(key) {
+            packages.push(entry.installed.clone());
+        }
+    }
+
+    packages
 }
 
 /// 把 rpmdb 中的已安装包转换为统一的 PackageInfo
