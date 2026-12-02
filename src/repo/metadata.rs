@@ -273,7 +273,16 @@ impl DepFlags {
     /// 从 RPM flags 字符串解析（primary.xml 中的 rpm:entry flags 属性）
     /// 格式: "LT", "GT", "EQ", "LE" (LESS|EQUAL), "GE" (GREATER|EQUAL)
     pub fn from_rpm_flags(s: &str) -> Self {
-        todo!()
+        let mut flags = DepFlags::default();
+        for c in s.bytes() {
+            match c {
+                b'L' => flags.0 |= DepFlags::LESS.0,
+                b'G' => flags.0 |= DepFlags::GREATER.0,
+                b'E' => flags.0 |= DepFlags::EQUAL.0,
+                _ => {}
+            }
+        }
+        flags
     }
 }
 
