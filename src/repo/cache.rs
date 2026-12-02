@@ -69,7 +69,11 @@ impl CacheManager {
 
     /// 清理仓库缓存
     pub fn clean_repo(&self, repo_id: &str) -> std::io::Result<()> {
-        todo!()
+        let cache_dir = self.get_repo_cache_dir(repo_id);
+        if cache_dir.exists() {
+            fs::remove_dir_all(cache_dir)?;
+        }
+        Ok(())
     }
 
     /// 清理所有缓存
