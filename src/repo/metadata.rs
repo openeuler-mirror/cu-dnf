@@ -942,16 +942,104 @@ mod tests {
 
     #[test]
     fn test_parse_repomd_with_empty_type() {
-        todo!()
+        let xml_content = r#"<?xml version="1.0" encoding="UTF-8"?>
+<repomd>
+  <data type="unknown">
+    <location href="repodata/unknown.xml.gz"/>
+  </data>
+</repomd>"#;
+
+        let locations = MetadataParser::parse_repomd(xml_content.as_bytes()).unwrap();
+        assert_eq!(locations.len(), 1);
+        assert_eq!(locations[0].kind, MetadataType::Unknown);
     }
 
     #[test]
     fn test_parse_primary() {
-        todo!()
+        let xml_content = r#"<?xml version="1.0" encoding="UTF-8"?>
+<metadata xmlns="http://linux.duke.edu/metadata/common">
+  <package type="rpm">
+    <name>vim</name>
+    <arch>x86_64</arch>
+    <version epoch="0" ver="9.0" rel="1.oe2403"/>
+    <checksum type="sha256" pkgid="YES">a1b2c3d4e5f6</checksum>
+    <summary>Vi IMproved</summary>
+    <description>Vim is an improved version of the vi editor</description>
+    <url>https://www.vim.org/</url>
+    <license>GPLv3+</license>
+    <vendor>OpenEuler</vendor>
+    <group>Applications/Text</group>
+    <buildhost>build.example.com</buildhost>
+    <sourcerpm>vim-9.0-1.oe2403.src.rpm</sourcerpm>
+    <size package="1823645"/>
+    <time file="1700000000" build="1700000000"/>
+    <location href="Packages/v/vim-9.0-1.oe2403.x86_64.rpm"/>
+  </package>
+  <package type="rpm">
+    <name>bash</name>
+    <arch>x86_64</arch>
+    <version epoch="0" ver="5.2" rel="15.0.1.x86_64"/>
+    <checksum type="sha256" pkgid="YES">b2c3d4e5f6a1</checksum>
+    <summary>GNU Bourne Again Shell</summary>
+    <description>The GNU Bourne Again shell</description>
+    <url>https://www.gnu.org/software/bash/</url>
+    <license>GPLv3+</license>
+    <vendor>OpenEuler</vendor>
+    <group>System/Shells</group>
+    <size package="1234567"/>
+    <location href="Packages/b/bash-5.2-15.0.1.x86_64.rpm"/>
+  </package>
+</metadata>"#;
+
+        let packages = MetadataParser::parse_primary(xml_content.as_bytes()).unwrap();
+
+        assert_eq!(packages.len(), 2);
+
+        let vim = &packages[0];
+        assert_eq!(vim.name, "vim");
+        assert_eq!(vim.nevra.name, "vim");
+        assert_eq!(vim.nevra.version, "9.0");
+        assert_eq!(vim.nevra.release, "1.oe2403");
+        assert_eq!(vim.nevra.arch, "x86_64");
+        assert_eq!(vim.summary, "Vi IMproved");
+        assert_eq!(vim.url, "https://www.vim.org/");
+        assert_eq!(vim.license, "GPLv3+");
+        assert_eq!(vim.size.package, 1823645);
+        assert_eq!(vim.location, "Packages/v/vim-9.0-1.oe2403.x86_64.rpm");
+        assert_eq!(vim.checksum, "a1b2c3d4e5f6");
+
+        let bash = &packages[1];
+        assert_eq!(bash.name, "bash");
+        assert_eq!(bash.nevra.version, "5.2");
     }
 
     #[test]
     fn test_parse_primary_with_epoch() {
-        todo!()
+        let xml_content = r#"<?xml version="1.0" encoding="UTF-8"?>
+<metadata xmlns="http://linux.duke.edu/metadata/common">
+  <package type="rpm">
+    <name>glibc</name>
+    <arch>x86_64</arch>
+    <version epoch="2" ver="2.34" rel="4.oe2403"/>
+    <checksum type="sha256" pkgid="YES">c3d4e5f6a1b2</checksum>
+    <summary>GNU C Library</summary>
+    <description>The GNU C Library</description>
+    <url>https://www.gnu.org/software/glibc/</url>
+    <license>LGPLv2.1+</license>
+    <vendor>OpenEuler</vendor>
+    <group>System/Libraries</group>
+    <size package="5000000"/>
+    <location href="Packages/g/glibc-2.34-4.oe2403.x86_64.rpm"/>
+  </package>
+</metadata>"#;
+
+        let packages = MetadataParser::parse_primary(xml_content.as_bytes()).unwrap();
+
+        assert_eq!(packages.len(), 1);
+        let glibc = &packages[0];
+        assert_eq!(glibc.nevra.epoch, 2);
+        assert_eq!(glibc.nevra.name, "glibc");
+        assert_eq!(glibc.nevra.version, "2.34");
+        assert_eq!(glibc.nevra.release, "4.oe2403");
     }
 }
