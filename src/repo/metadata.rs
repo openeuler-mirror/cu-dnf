@@ -89,7 +89,255 @@ impl MetadataParser {
 
     /// 解析 primary.xml.gz
     pub fn parse_primary(content: &[u8]) -> Result<Vec<PackageInfo>> {
-        todo!()
+        /// RPM 依赖段落类型（<format> 内的子标签）
+        #[derive(Clone, Copy, PartialEq, Eq)]
+        enum RpmDepSection {
+            Requires,
+            Provides,
+            Conflicts,
+            Obsoletes,
+        }
+        let mut packages = Vec::new();
+        let mut reader = Reader::from_reader(Cursor::new(content));
+        reader.config_mut().trim_text(true);
+
+        let mut buf = Vec::new();
+        let mut current_package: Option<PackageInfoBuilder> = None;
+        let mut current_text = String::new();
+        let mut in_checksum = false;
+        let mut in_format = false;
+        let mut current_rpm_section: Option<RpmDepSection> = None;
+
+        loop {
+            match reader.read_event_into(&mut buf) {
+                Ok(Event::Start(e)) => {
+                    if e.name().as_ref() == b"package" {
+                        if let Some(pkg_type) = e
+                            .attributes()
+                            .filter_map(|a| a.ok())
+                            .find(|a| a.key.as_ref() == b"type")
+                        {
+                            let type_str = std::str::from_utf8(&pkg_type.value).unwrap_or("");
+                            if type_str == "rpm" {
+                                current_package = Some(PackageInfoBuilder::default());
+                            }
+                        }
+                    } else if e.name().as_ref() == b"format" {
+                        in_format = true;
+                    } else if in_format {
+                        // 跟踪 <format> 内部的 rpm: 依赖段落
+                        let name = e.name();
+                        let tag = name.as_ref();
+                        if tag == b"rpm:requires" || tag == b"requires" {
+                            current_rpm_section = Some(RpmDepSection::Requires);
+                        } else if tag == b"rpm:provides" || tag == b"provides" {
+                            current_rpm_section = Some(RpmDepSection::Provides);
+                        } else if tag == b"rpm:conflicts" || tag == b"conflicts" {
+                            current_rpm_section = Some(RpmDepSection::Conflicts);
+                        } else if tag == b"rpm:obsoletes" || tag == b"obsoletes" {
+                            current_rpm_section = Some(RpmDepSection::Obsoletes);
+                        }
+                    } else if e.name().as_ref() == b"checksum" {
+                        // 检查是否有 pkgid="YES" 属性
+                        let has_pkgid = e
+                            .attributes()
+                            .any(|a| a.map(|attr| attr.key.as_ref() == b"pkgid").unwrap_or(false));
+                        in_checksum = has_pkgid;
+                    }
+                }
+                Ok(Event::Text(e)) => {
+                    current_text = e.unescape().unwrap_or_default().to_string();
+                }
+                Ok(Event::End(e)) => {
+                    let tag_name = String::from_utf8_lossy(e.name().as_ref()).to_string();
+
+                    if let Some(ref mut pkg) = current_package {
+                        match tag_name.as_str() {
+                            "name" => pkg.name = current_text.clone(),
+                            "summary" => pkg.summary = current_text.clone(),
+                            "description" => pkg.description = current_text.clone(),
+                            "url" => pkg.url = current_text.clone(),
+                            "license" => pkg.license = current_text.clone(),
+                            "vendor" => pkg.vendor = current_text.clone(),
+                            "group" => pkg.group = current_text.clone(),
+                            // primary.xml 里该标签带 rpm 命名空间前缀（`<rpm:sourcerpm>`）
+                            "sourcerpm" | "rpm:sourcerpm" => {
+                                pkg.sourcerpm = Some(current_text.clone())
+                            }
+                            "buildhost" => pkg.buildhost = Some(current_text.clone()),
+                            "arch" => pkg.arch = current_text.clone(),
+                            "checksum" => {
+                                if in_checksum {
+                                    pkg.checksum = current_text.clone();
+                                }
+                            }
+                            _ => {}
+                        }
+                    }
+
+                    if tag_name == "package" {
+                        if let Some(builder) = current_package.take() {
+                            if let Some(pkg) = builder.build() {
+                                packages.push(pkg);
+                            }
+                        }
+                        in_format = false;
+                        current_rpm_section = None;
+                    }
+
+                    if tag_name == "checksum" {
+                        in_checksum = false;
+                    }
+
+                    // 退出 format 段落时清理状态
+                    if tag_name == "format" {
+                        in_format = false;
+                        current_rpm_section = None;
+                    }
+
+                    // 退出 rpm: 依赖段落时清理状态
+                    if tag_name == "rpm:requires"
+                        || tag_name == "requires"
+                        || tag_name == "rpm:provides"
+                        || tag_name == "provides"
+                        || tag_name == "rpm:conflicts"
+                        || tag_name == "conflicts"
+                        || tag_name == "rpm:obsoletes"
+                        || tag_name == "obsoletes"
+                    {
+                        current_rpm_section = None;
+                    }
+
+                    current_text.clear();
+                }
+                Ok(Event::Empty(e)) => {
+                    // 自闭合标签处理
+                    if e.name().as_ref() == b"version" {
+                        if let Some(ref mut pkg) = current_package {
+                            if let Some(epoch) = e
+                                .attributes()
+                                .filter_map(|a| a.ok())
+                                .find(|a| a.key.as_ref() == b"epoch")
+                            {
+                                let epoch_str =
+                                    String::from_utf8(epoch.value.into_owned()).unwrap_or_default();
+                                pkg.epoch = epoch_str.parse().unwrap_or(0);
+                            }
+                            if let Some(ver) = e
+                                .attributes()
+                                .filter_map(|a| a.ok())
+                                .find(|a| a.key.as_ref() == b"ver")
+                            {
+                                pkg.version =
+                                    String::from_utf8(ver.value.into_owned()).unwrap_or_default();
+                            }
+                            if let Some(rel) = e
+                                .attributes()
+                                .filter_map(|a| a.ok())
+                                .find(|a| a.key.as_ref() == b"rel")
+                            {
+                                pkg.release =
+                                    String::from_utf8(rel.value.into_owned()).unwrap_or_default();
+                            }
+                        }
+                    } else if e.name().as_ref() == b"size" {
+                        if let Some(ref mut pkg) = current_package {
+                            if let Some(pkg_size) = e
+                                .attributes()
+                                .filter_map(|a| a.ok())
+                                .find(|a| a.key.as_ref() == b"package")
+                            {
+                                pkg.size.package = String::from_utf8(pkg_size.value.into_owned())
+                                    .ok()
+                                    .and_then(|s| s.parse().ok())
+                                    .unwrap_or(0);
+                            }
+                            if let Some(inst_size) = e
+                                .attributes()
+                                .filter_map(|a| a.ok())
+                                .find(|a| a.key.as_ref() == b"installed")
+                            {
+                                pkg.size.installed =
+                                    String::from_utf8(inst_size.value.into_owned())
+                                        .ok()
+                                        .and_then(|s| s.parse().ok())
+                                        .unwrap_or(0);
+                            }
+                            if let Some(arch_size) = e
+                                .attributes()
+                                .filter_map(|a| a.ok())
+                                .find(|a| a.key.as_ref() == b"archive")
+                            {
+                                pkg.size.archive = String::from_utf8(arch_size.value.into_owned())
+                                    .ok()
+                                    .and_then(|s| s.parse().ok())
+                                    .unwrap_or(0);
+                            }
+                        }
+                    } else if e.name().as_ref() == b"location" {
+                        if let Some(ref mut pkg) = current_package {
+                            if let Some(href) = e
+                                .attributes()
+                                .filter_map(|a| a.ok())
+                                .find(|a| a.key.as_ref() == b"href")
+                            {
+                                pkg.location =
+                                    String::from_utf8(href.value.into_owned()).unwrap_or_default();
+                            }
+                        }
+                    } else if in_format
+                        && current_rpm_section.is_some()
+                        && (e.name().as_ref() == b"rpm:entry" || e.name().as_ref() == b"entry")
+                    {
+                        // 解析 <rpm:entry name="..." flags="..." epoch="..." ver="..." rel="..."/>
+                        if let Some(ref mut pkg) = current_package {
+                            let mut entry_name = String::new();
+                            let mut entry_flags = String::new();
+                            let mut entry_epoch: u32 = 0;
+                            let mut entry_version = String::new();
+                            let mut entry_release = String::new();
+
+                            for attr in e.attributes().filter_map(|a| a.ok()) {
+                                let key = attr.key.as_ref();
+                                let val =
+                                    String::from_utf8(attr.value.into_owned()).unwrap_or_default();
+                                match key {
+                                    b"name" => entry_name = val,
+                                    b"flags" => entry_flags = val,
+                                    b"epoch" => entry_epoch = val.parse().unwrap_or(0),
+                                    b"ver" => entry_version = val,
+                                    b"rel" => entry_release = val,
+                                    _ => {}
+                                }
+                            }
+
+                            if !entry_name.is_empty() {
+                                let dep = Dependency {
+                                    name: entry_name,
+                                    flags: DepFlags::from_rpm_flags(&entry_flags),
+                                    epoch: entry_epoch,
+                                    version: entry_version,
+                                    release: entry_release,
+                                };
+                                match current_rpm_section {
+                                    Some(RpmDepSection::Requires) => pkg.requires.push(dep),
+                                    Some(RpmDepSection::Provides) => pkg.provides.push(dep),
+                                    Some(RpmDepSection::Conflicts) => pkg.conflicts.push(dep),
+                                    Some(RpmDepSection::Obsoletes) => pkg.obsoletes.push(dep),
+                                    None => {}
+                                }
+                            }
+                        }
+                    }
+                }
+                Ok(Event::Eof) => break,
+                Err(e) => return Err(CuDnfError::RepoError(format!("XML parse error: {}", e))),
+                _ => {}
+            }
+            buf.clear();
+        }
+
+        Ok(packages)
     }
 
     /// 在 filelists.xml 里找出包含指定文件路径的包
