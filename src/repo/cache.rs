@@ -1,0 +1,79 @@
+//! Cache management for repository metadata
+
+use crate::repo::repository::MetadataType;
+use std::fs;
+use std::path::PathBuf;
+use std::time::{Duration, SystemTime};
+
+/// 缓存配置
+#[derive(Debug, Clone)]
+pub struct CacheConfig {
+    /// 缓存目录
+    pub cache_dir: PathBuf,
+    /// 元数据过期时间 (秒)
+    pub metadata_ttl: u64,
+    /// 是否保持缓存
+    pub keep_cache: bool,
+}
+
+impl Default for CacheConfig {
+    fn default() -> Self {
+        todo!()
+    }
+}
+
+/// 缓存管理器
+#[derive(Clone)]
+pub struct CacheManager {
+    config: CacheConfig,
+}
+
+impl CacheManager {
+    /// 创建新的缓存管理器
+    pub fn new(config: CacheConfig) -> Self {
+        todo!()
+    }
+
+    /// 获取仓库缓存目录
+    pub fn get_repo_cache_dir(&self, repo_id: &str) -> PathBuf {
+        todo!()
+    }
+
+    /// 获取元数据缓存路径
+    pub fn get_metadata_path(&self, repo_id: &str, kind: MetadataType) -> PathBuf {
+        todo!()
+    }
+
+    /// 检查缓存是否有效
+    pub fn is_cache_valid(&self, repo_id: &str, kind: MetadataType) -> bool {
+        todo!()
+    }
+
+    /// 清理仓库缓存
+    pub fn clean_repo(&self, repo_id: &str) -> std::io::Result<()> {
+        todo!()
+    }
+
+    /// 清理所有缓存
+    pub fn clean_all(&self) -> std::io::Result<()> {
+        todo!()
+    }
+
+    /// 确保缓存目录存在
+    pub fn ensure_cache_dir(&self, repo_id: &str) -> std::io::Result<PathBuf> {
+        todo!()
+    }
+
+    /// 获取缓存文件大小
+    pub fn get_cache_size(&self, repo_id: &str) -> std::io::Result<u64> {
+        todo!()
+    }
+}
+
+impl Default for CacheManager {
+    fn default() -> Self {
+        todo!()
+    }
+}
+
+

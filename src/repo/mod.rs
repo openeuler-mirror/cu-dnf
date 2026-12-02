@@ -3,9 +3,10 @@
 //! This module provides repository management functionality including
 //! metadata parsing, caching, and priority handling.
 
+mod cache;
 mod repository;
 
-
+pub use cache::{CacheConfig, CacheManager};
 
 
 
