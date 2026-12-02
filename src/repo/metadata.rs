@@ -788,7 +788,7 @@ impl DepFlags {
 
     /// 获取原始位值
     pub fn raw(&self) -> u8 {
-        todo!()
+        self.0
     }
 
     /// 从 RPM flags 字符串解析（primary.xml 中的 rpm:entry flags 属性）
