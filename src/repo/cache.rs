@@ -50,7 +50,21 @@ impl CacheManager {
 
     /// 检查缓存是否有效
     pub fn is_cache_valid(&self, repo_id: &str, kind: MetadataType) -> bool {
-        todo!()
+        let path = self.get_metadata_path(repo_id, kind);
+        if !path.exists() {
+            return false;
+        }
+
+        // 检查修改时间
+        if let Ok(metadata) = fs::metadata(&path) {
+            if let Ok(modified) = metadata.modified() {
+                let age = SystemTime::now()
+                    .duration_since(modified)
+                    .unwrap_or(Duration::ZERO);
+                return age < Duration::from_secs(self.config.metadata_ttl);
+            }
+        }
+        false
     }
 
     /// 清理仓库缓存
