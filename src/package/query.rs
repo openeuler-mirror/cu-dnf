@@ -369,19 +369,29 @@ impl PackageQuery {
         filter: &QueryFilter,
         default: DefaultScope,
     ) -> Result<Vec<PackageInfo>> {
-        todo!()
+        let (want_installed, want_available) = resolve_scope(filter, default);
+
+        let mut packages = Vec::new();
+        if want_installed {
+            packages.extend(self.installed_packages()?);
+        }
+        if want_available {
+            packages.extend(self.available_packages());
+        }
+
+        Ok(dedupe_packages(packages))
     }
 
     /// Execute a query with the given filter
     ///
     /// 与 `dnf repoquery` 一致：两个范围参数都没给时只返回仓库里的可用包。
     pub fn query(&self, filter: &QueryFilter) -> Result<QueryResult> {
-        todo!()
+        self.query_with_scope(filter, DefaultScope::Available)
     }
 
     /// 与 `query()` 相同，但两个范围参数都没给时返回「已安装 + 可用」
     pub fn query_all(&self, filter: &QueryFilter) -> Result<QueryResult> {
-        todo!()
+        self.query_with_scope(filter, DefaultScope::All)
     }
 
     /// 指定仓库范围内的包（`repo-pkgs` / `repository-packages <repo> list`）
