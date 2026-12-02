@@ -711,19 +711,53 @@ fn dedupe_obsoleted(obsoleted: &[ObsoletedPackage]) -> Vec<InstalledPackage> {
 
 /// 把 rpmdb 中的已安装包转换为统一的 PackageInfo
 pub fn installed_to_package_info(pkg: &InstalledPackage) -> PackageInfo {
-    todo!()
+    PackageInfo {
+        name: pkg.name.clone(),
+        nevra: Nevra {
+            name: pkg.name.clone(),
+            epoch: pkg.epoch,
+            version: pkg.version.clone(),
+            release: pkg.release.clone(),
+            arch: pkg.arch.clone(),
+        },
+        summary: pkg.summary.clone(),
+        description: pkg.description.clone(),
+        url: pkg.url.clone(),
+        // rpmdb 只取到能力名，没有版本约束，flags/epoch/version 保持默认
+        provides: pkg.provides.iter().map(name_only_dep).collect(),
+        requires: pkg.requires.iter().map(name_only_dep).collect(),
+        files: pkg.files.clone(),
+        repo_id: INSTALLED_REPO_ID.to_string(),
+        ..Default::default()
+    }
 }
 
 /// 只有名字、没有版本约束的依赖
 fn name_only_dep(name: &String) -> Dependency {
-    todo!()
+    Dependency {
+        name: name.clone(),
+        flags: DepFlags::default(),
+        epoch: 0,
+        version: String::new(),
+        release: String::new(),
+    }
 }
 
 /// 由 `--installed` / `--available` 推出「要不要查 rpmdb」和「要不要查仓库」
 ///
 /// 返回 `(want_installed, want_available)`。
 pub fn resolve_scope(filter: &QueryFilter, default: DefaultScope) -> (bool, bool) {
-    todo!()
+    match (filter.installed, filter.available) {
+        // 两个都给：等价于不过滤
+        (true, true) => (true, true),
+        (true, false) => (true, false),
+        (false, true) => (false, true),
+        // 两个都没给：按命令的默认范围
+        (false, false) => match default {
+            DefaultScope::All => (true, true),
+            DefaultScope::Available => (false, true),
+        },
+    }
 }
 
 /// 指定仓库范围内的已安装包
