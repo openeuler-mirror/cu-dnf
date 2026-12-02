@@ -96,7 +96,19 @@ impl CacheManager {
 
     /// 获取缓存文件大小
     pub fn get_cache_size(&self, repo_id: &str) -> std::io::Result<u64> {
-        todo!()
+        let cache_dir = self.get_repo_cache_dir(repo_id);
+        if !cache_dir.exists() {
+            return Ok(0);
+        }
+
+        let mut total_size = 0u64;
+        for entry in fs::read_dir(cache_dir)? {
+            let entry = entry?;
+            if entry.file_type()?.is_file() {
+                total_size += entry.metadata()?.len();
+            }
+        }
+        Ok(total_size)
     }
 }
 
