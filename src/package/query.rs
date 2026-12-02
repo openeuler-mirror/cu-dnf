@@ -1303,17 +1303,53 @@ mod tests {
 
     #[test]
     fn test_search_matches_only_name_and_summary_by_default() {
-        todo!()
+        let matches = search_packages(&search_sample(), &needles(&["bash"]), false);
+        let names: Vec<&str> = matches.iter().map(|m| m.package.name.as_str()).collect();
+
+        // description / URL 里的 "bash" 不算命中
+        assert_eq!(names, ["bash", "bash-completion"]);
+        // summary 不含关键字时只命中 name，dnf 这时输出 "Name Exactly Matched"
+        assert_eq!(matches[0].fields, vec![SearchField::Name]);
+        assert!(matches[0].exact);
+        assert_eq!(matches[0].section_title(), "Name Exactly Matched: bash");
+        assert_eq!(matches[1].fields, vec![SearchField::Name, SearchField::Summary]);
+        assert!(!matches[1].exact);
+        assert_eq!(matches[1].section_title(), "Name & Summary Matched: bash");
     }
 
     #[test]
     fn test_search_all_adds_description_and_url() {
-        todo!()
+        let matches = search_packages(&search_sample(), &needles(&["bash"]), true);
+        let names: Vec<&str> = matches.iter().map(|m| m.package.name.as_str()).collect();
+
+        // zsh 只有 description 里提到 bash，--all 之前不会出现
+        assert_eq!(names, ["bash", "bash-completion", "zsh"]);
+        assert_eq!(
+            matches[0].fields,
+            vec![SearchField::Name, SearchField::Description, SearchField::Url]
+        );
+        assert_eq!(
+            matches[1].fields,
+            vec![SearchField::Name, SearchField::Summary, SearchField::Description]
+        );
+        assert_eq!(matches[2].fields, vec![SearchField::Description]);
+        assert_eq!(matches[2].section_title(), "Description Matched: bash");
     }
 
     #[test]
     fn test_search_without_all_requires_every_keyword() {
-        todo!()
+        let packages = search_sample();
+
+        // 默认语义是「与」：bash 只命中其中一个关键字
+        let matches = search_packages(&packages, &needles(&["bash", "completion"]), false);
+        let names: Vec<&str> = matches.iter().map(|m| m.package.name.as_str()).collect();
+        assert_eq!(names, ["bash-completion"]);
+        assert_eq!(matches[0].needles, vec!["bash", "completion"]);
+
+        // --all 放宽为「或」：只命中一个关键字的包也会出现
+        let matches = search_packages(&packages, &needles(&["bash", "completion"]), true);
+        let names: Vec<&str> = matches.iter().map(|m| m.package.name.as_str()).collect();
+        assert_eq!(names, ["bash-completion", "bash", "zsh"]);
     }
 
     #[test]
