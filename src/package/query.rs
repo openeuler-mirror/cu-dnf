@@ -1163,17 +1163,31 @@ mod tests {
 
     #[test]
     fn test_query_filter_installed_based_flags() {
-        todo!()
+        let filter = QueryFilter::new()
+            .with_extras()
+            .with_obsoletes()
+            .with_autoremovable();
+
+        assert!(filter.extras);
+        assert!(filter.obsoletes);
+        assert!(filter.autoremovable);
+        assert!(!filter.is_empty());
     }
 
     #[test]
     fn test_matches_pattern_exact() {
-        todo!()
+        assert!(matches_pattern("bash", "bash"));
+        assert!(!matches_pattern("bash", "vim"));
     }
 
     #[test]
     fn test_matches_pattern_wildcard() {
-        todo!()
+        assert!(matches_pattern("bash", "ba*"));
+        assert!(matches_pattern("bash", "*sh"));
+        // "bash" doesn't match "b*s" because it ends with "h" not "s"
+        // But it does match "ba*" since "bash" starts with "ba"
+        assert!(matches_pattern("bash", "ba*"));
+        assert!(!matches_pattern("bash", "v*"));
     }
 
     #[test]
