@@ -30,7 +30,24 @@ impl FilelistsIndex {
     /// 仓库每次 refresh 都会重新下载 filelists，靠校验和判断索引是否还有效，
     /// 避免每次启动都重建（重建一次要几分钟）。
     pub fn is_current(&self, checksum: &str) -> Result<bool> {
-        todo!()
+        if !self.is_built()? {
+            return Ok(false);
+        }
+
+        let stored: Option<String> = self
+            .conn
+            .query_row(
+                "SELECT value FROM meta WHERE key = 'filelists_checksum'",
+                [],
+                |row| row.get(0),
+            )
+            .ok();
+
+        // 校验和缺失时不比对，按可用处理
+        match (stored, checksum) {
+            (Some(s), c) if !c.is_empty() => Ok(s == c),
+            _ => Ok(true),
+        }
     }
 
     /// 记录索引对应的 filelists 校验和
