@@ -64,7 +64,8 @@ impl QueryFilter {
 
     /// Set architecture filter
     pub fn with_arch(mut self, arch: impl Into<String>) -> Self {
-        todo!()
+        self.arch = Some(arch.into());
+        self
     }
 
     /// Set repository filter
