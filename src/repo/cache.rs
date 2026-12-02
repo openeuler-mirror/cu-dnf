@@ -35,7 +35,7 @@ pub struct CacheManager {
 impl CacheManager {
     /// 创建新的缓存管理器
     pub fn new(config: CacheConfig) -> Self {
-        todo!()
+        Self { config }
     }
 
     /// 获取仓库缓存目录
