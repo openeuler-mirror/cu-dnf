@@ -1112,17 +1112,53 @@ mod tests {
     }
 
     fn available_info(name: &str, version: &str, release: &str, repo_id: &str) -> PackageInfo {
-        todo!()
+        PackageInfo {
+            name: name.to_string(),
+            nevra: Nevra {
+                name: name.to_string(),
+                epoch: 0,
+                version: version.to_string(),
+                release: release.to_string(),
+                arch: "x86_64".to_string(),
+            },
+            repo_id: repo_id.to_string(),
+            ..Default::default()
+        }
     }
 
     #[test]
     fn test_installed_to_package_info_keeps_provides_and_repo() {
-        todo!()
+        let pkg = InstalledPackage {
+            name: "bash".to_string(),
+            version: "5.2".to_string(),
+            release: "1".to_string(),
+            arch: "x86_64".to_string(),
+            provides: vec!["bash".to_string(), "sh".to_string()],
+            requires: vec!["glibc".to_string()],
+            ..Default::default()
+        };
+
+        let info = installed_to_package_info(&pkg);
+        assert_eq!(info.repo_id, INSTALLED_REPO_ID);
+        assert_eq!(
+            info.provides.iter().map(|d| d.name.as_str()).collect::<Vec<_>>(),
+            ["bash", "sh"]
+        );
+        assert_eq!(
+            info.requires.iter().map(|d| d.name.as_str()).collect::<Vec<_>>(),
+            ["glibc"]
+        );
     }
 
     #[test]
     fn test_dedupe_packages_merges_identical_nevra() {
-        todo!()
+        let mut packages = available_info("bash", "5.2", "1", "Base");
+        packages.repo_id = INSTALLED_REPO_ID.to_string();
+        let duplicate = available_info("bash", "5.2", "1", "Base");
+        let other = available_info("bash", "5.3", "1", "Base");
+
+        let deduped = dedupe_packages(vec![packages, duplicate, other]);
+        assert_eq!(deduped.len(), 2);
     }
 
     #[test]
