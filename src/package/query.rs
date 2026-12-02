@@ -608,12 +608,33 @@ impl PackageQuery {
     /// 与 dnf 一致：默认只匹配 name / summary，`--all` 时再加上 description / URL；
     /// 已安装包和仓库包都参与匹配（dnf 的 sack 里包含 @System）。
     pub fn search(&self, patterns: &[String], all: bool) -> Result<Vec<SearchMatch>> {
-        todo!()
+        if all {
+            self.fill_installed_details()?;
+        }
+
+        let filter = QueryFilter {
+            installed: true,
+            available: true,
+            ..Default::default()
+        };
+        let packages = self.collect_packages(&filter, DefaultScope::All)?;
+
+        Ok(search_packages(&packages, patterns, all))
     }
 
     /// `--all` 需要已安装包的 description / URL，这里按需从 rpmdb 补读一次
     fn fill_installed_details(&self) -> Result<()> {
-        todo!()
+        let mut installed = self.load_installed()?;
+
+        if installed
+            .iter()
+            .all(|p| p.description.is_empty() && p.url.is_empty())
+        {
+            rpmdb::fill_details(&mut installed)?;
+            *self.installed.borrow_mut() = Some(installed);
+        }
+
+        Ok(())
     }
 
     /// Execute info command - get detailed info for a package
@@ -621,7 +642,12 @@ impl PackageQuery {
     /// `filter` 里的 `--installed` / `--available` 决定查 rpmdb 还是仓库，
     /// 两个都没给时与 dnf 一致，两者都查。
     pub fn info(&self, package_name: &str, filter: &QueryFilter) -> Result<Vec<PackageInfo>> {
-        todo!()
+        let filter = QueryFilter {
+            name_pattern: Some(package_name.to_string()),
+            ..filter.clone()
+        };
+
+        Ok(self.query_all(&filter)?.packages)
     }
 
     /// Execute provides command - find which package provides a capability
