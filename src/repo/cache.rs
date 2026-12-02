@@ -146,6 +146,15 @@ mod tests {
 
     #[test]
     fn test_metadata_path() {
-        todo!()
+        let temp_dir = TempDir::new().unwrap();
+        let config = CacheConfig {
+            cache_dir: temp_dir.path().to_path_buf(),
+            metadata_ttl: 3600,
+            keep_cache: false,
+        };
+        let manager = CacheManager::new(config);
+
+        let path = manager.get_metadata_path("test-repo", MetadataType::Primary);
+        assert!(path.to_string_lossy().ends_with("primary.xml.gz"));
     }
 }
