@@ -112,7 +112,8 @@ impl QueryFilter {
 
     /// Only show installed packages that can be auto-removed
     pub fn with_autoremovable(mut self) -> Self {
-        todo!()
+        self.autoremovable = true;
+        self
     }
 
     /// Check if filter requires all packages
