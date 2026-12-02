@@ -53,7 +53,7 @@ pub struct QueryFilter {
 impl QueryFilter {
     /// Create a new QueryFilter
     pub fn new() -> Self {
-        todo!()
+        Self::default()
     }
 
     /// Set name pattern filter
