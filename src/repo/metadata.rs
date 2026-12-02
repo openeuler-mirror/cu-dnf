@@ -84,7 +84,7 @@ impl MetadataParser {
         locations: &[MetadataLocation],
         kind: MetadataType,
     ) -> Option<&MetadataLocation> {
-        todo!()
+        locations.iter().find(|l| l.kind == kind)
     }
 
     /// 解析 primary.xml.gz
