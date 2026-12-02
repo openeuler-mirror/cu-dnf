@@ -79,7 +79,11 @@ impl CacheManager {
 
     /// 确保缓存目录存在
     pub fn ensure_cache_dir(&self, repo_id: &str) -> std::io::Result<PathBuf> {
-        todo!()
+        let cache_dir = self.get_repo_cache_dir(repo_id);
+        if !cache_dir.exists() {
+            fs::create_dir_all(&cache_dir)?;
+        }
+        Ok(cache_dir)
     }
 
     /// 获取缓存文件大小
