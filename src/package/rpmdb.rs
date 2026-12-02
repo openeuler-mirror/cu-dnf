@@ -870,16 +870,45 @@ is a shell compatible with the Bourne shell.
     /// 保守默认：无 dependency 记录的叶子包不进入候选
     #[test]
     fn test_select_autoremovable_conservative_untracked() {
-        todo!()
+        let leaf = pkg("untracked-leaf", "1.0", "1");
+        let installed = vec![leaf];
+        let user_installed = HashSet::new();
+        let dependency = HashSet::new();
+
+        assert!(names(&select_autoremovable(&installed, &user_installed, &dependency)).is_empty());
     }
 
     #[test]
     fn test_select_autoremovable_ignores_self_reference() {
-        todo!()
+        let mut pkg_self = pkg("self-dep", "1.0", "1");
+        pkg_self.provides = vec!["self-dep".to_string()];
+        pkg_self.requires = vec!["self-dep".to_string()];
+
+        let installed = vec![pkg_self];
+        let user_installed = HashSet::new();
+        let dependency: HashSet<String> = ["self-dep".to_string()].into_iter().collect();
+
+        assert_eq!(
+            names(&select_autoremovable(&installed, &user_installed, &dependency)),
+            ["self-dep"]
+        );
     }
 
     #[test]
     fn test_select_autoremovable_resolves_provides() {
-        todo!()
+        let mut provider = pkg("provider", "1.0", "1");
+        provider.provides = vec!["virtual-thing".to_string()];
+        let mut consumer = pkg("consumer", "1.0", "1");
+        consumer.requires = vec!["virtual-thing".to_string()];
+
+        let installed = vec![provider, consumer];
+        let user_installed = HashSet::new();
+        let dependency: HashSet<String> = ["consumer".to_string()].into_iter().collect();
+
+        // provider 被 consumer 依赖，只剩 consumer 自己可移除
+        assert_eq!(
+            names(&select_autoremovable(&installed, &user_installed, &dependency)),
+            ["consumer"]
+        );
     }
 }
