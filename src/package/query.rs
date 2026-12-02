@@ -307,7 +307,7 @@ impl PackageQuery {
 
     /// 设置 reason 记录为 dependency 的包集合（`--autoremovable` 白名单）
     pub fn set_autoremovable_candidates(&mut self, packages: Vec<String>) {
-        todo!()
+        self.autoremovable_candidates = packages.into_iter().collect();
     }
 
     /// 仓库中所有可用包
@@ -317,12 +317,36 @@ impl PackageQuery {
     /// 事务求解（install/update/… 的 load_available 候选池）共用这一份结果；
     /// `--disableexcludes` 可按 dnf 口径按范围停用。已安装包不受影响。
     pub fn available_packages(&self) -> Vec<PackageInfo> {
-        todo!()
+        let mut packages = Vec::new();
+        for repo in self.repo_manager.repos() {
+            for pkg in repo.list_packages() {
+                packages.push((*pkg).clone());
+            }
+        }
+
+        let repo_exclude = |repo_id: &str| -> Vec<String> {
+            self.config
+                .get_repo(repo_id)
+                .map(|r| r.excludepkgs.clone())
+                .unwrap_or_default()
+        };
+        packages.retain(|pkg| {
+            !crate::config::package_is_excluded(
+                &pkg.name,
+                &pkg.repo_id,
+                &self.config.main.exclude,
+                &repo_exclude(&pkg.repo_id),
+                &self.config.disable_excludes,
+            )
+        });
+
+        packages
     }
 
     /// rpmdb 中的已安装包，已转成统一的 `PackageInfo`
     pub fn installed_packages(&self) -> Result<Vec<PackageInfo>> {
-        todo!()
+        let installed = self.load_installed()?;
+        Ok(installed.iter().map(installed_to_package_info).collect())
     }
 
     /// 读取 rpmdb，同一进程内只读取一次
