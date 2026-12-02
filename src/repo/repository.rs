@@ -121,7 +121,7 @@ pub trait Repository: Send + Sync {
         &self,
         _wanted: &HashSet<ChangelogKey>,
     ) -> crate::error::Result<HashMap<ChangelogKey, Vec<ChangelogEntry>>> {
-        todo!()
+        Ok(HashMap::new())
     }
 }
 
