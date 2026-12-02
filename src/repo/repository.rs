@@ -125,4 +125,23 @@ pub trait Repository: Send + Sync {
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
 
+    #[test]
+    fn test_metadata_type_from_str() {
+        assert_eq!(MetadataType::from_str("primary"), MetadataType::Primary);
+        assert_eq!(MetadataType::from_str("filelists"), MetadataType::Filelists);
+        assert_eq!(MetadataType::from_str("other"), MetadataType::Other);
+        assert_eq!(
+            MetadataType::from_str("unknown_type"),
+            MetadataType::Unknown
+        );
+    }
+
+    #[test]
+    fn test_metadata_type_filename() {
+        todo!()
+    }
+}
