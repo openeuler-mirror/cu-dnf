@@ -881,17 +881,63 @@ mod tests {
 
     #[test]
     fn test_nevra_to_string() {
-        todo!()
+        let nevra = Nevra {
+            name: "vim".to_string(),
+            epoch: 0,
+            version: "9.0".to_string(),
+            release: "1.oe2403".to_string(),
+            arch: "x86_64".to_string(),
+        };
+        assert_eq!(nevra.to_string(), "vim-9.0-1.oe2403.x86_64");
+
+        let nevra2 = Nevra {
+            name: "vim".to_string(),
+            epoch: 1,
+            version: "9.0".to_string(),
+            release: "1.oe2403".to_string(),
+            arch: "x86_64".to_string(),
+        };
+        assert_eq!(nevra2.to_string(), "vim-1:9.0-1.oe2403.x86_64");
     }
 
     #[test]
     fn test_dep_flags() {
-        todo!()
+        assert!(DepFlags::LESS.contains(DepFlags::LESS));
+        assert!(!DepFlags::LESS.contains(DepFlags::GREATER));
     }
 
     #[test]
     fn test_parse_repomd() {
-        todo!()
+        let xml_content = r#"<?xml version="1.0" encoding="UTF-8"?>
+<repomd xmlns="http://linux.duke.edu/metadata/repo">
+  <revision>1700000000</revision>
+  <data type="primary">
+    <location href="repodata/primary.xml.gz"/>
+    <checksum type="sha256">a1b2c3d4e5f6</checksum>
+    <timestamp>1700000000</timestamp>
+  </data>
+  <data type="filelists">
+    <location href="repodata/filelists.xml.gz"/>
+    <checksum type="sha256">b2c3d4e5f6a1</checksum>
+    <timestamp>1700000000</timestamp>
+  </data>
+  <data type="other">
+    <location href="repodata/other.xml.gz"/>
+  </data>
+</repomd>"#;
+
+        let locations = MetadataParser::parse_repomd(xml_content.as_bytes()).unwrap();
+
+        assert_eq!(locations.len(), 3);
+
+        let primary = MetadataParser::get_location(&locations, MetadataType::Primary).unwrap();
+        assert_eq!(primary.path, "repodata/primary.xml.gz");
+
+        let filelists = MetadataParser::get_location(&locations, MetadataType::Filelists).unwrap();
+        assert_eq!(filelists.path, "repodata/filelists.xml.gz");
+
+        let other = MetadataParser::get_location(&locations, MetadataType::Other).unwrap();
+        assert_eq!(other.path, "repodata/other.xml.gz");
     }
 
     #[test]
