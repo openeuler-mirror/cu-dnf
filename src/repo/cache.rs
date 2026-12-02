@@ -18,7 +18,11 @@ pub struct CacheConfig {
 
 impl Default for CacheConfig {
     fn default() -> Self {
-        todo!()
+        Self {
+            cache_dir: PathBuf::from("/var/cache/dnf"),
+            metadata_ttl: 172800, // 48小时
+            keep_cache: false,
+        }
     }
 }
 
