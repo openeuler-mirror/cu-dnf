@@ -712,7 +712,7 @@ impl UpdateType {
 
     /// 检查是否为安全相关更新
     pub fn is_security(&self) -> bool {
-        todo!()
+        matches!(self, UpdateType::Security)
     }
 
     /// 检查是否为 bugfix 更新
