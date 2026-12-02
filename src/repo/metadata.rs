@@ -573,7 +573,38 @@ struct PackageInfoBuilder {
 
 impl PackageInfoBuilder {
     fn build(self) -> Option<PackageInfo> {
-        todo!()
+        if self.name.is_empty() {
+            return None;
+        }
+
+        Some(PackageInfo {
+            nevra: Nevra {
+                name: self.name.clone(),
+                epoch: self.epoch,
+                version: self.version,
+                release: self.release,
+                arch: self.arch,
+            },
+            name: self.name,
+            summary: self.summary,
+            description: self.description,
+            url: self.url,
+            license: self.license,
+            vendor: self.vendor,
+            group: self.group,
+            size: self.size,
+            files: Vec::new(),
+            provides: self.provides,
+            requires: self.requires,
+            conflicts: self.conflicts,
+            obsoletes: self.obsoletes,
+            sourcerpm: self.sourcerpm,
+            buildhost: self.buildhost,
+            location: self.location,
+            checksum: self.checksum,
+            update_type: UpdateType::default(),
+            repo_id: String::new(),
+        })
     }
 }
 
