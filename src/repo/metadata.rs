@@ -1,0 +1,276 @@
+//! Metadata parsing for repomd.xml and primary.xml
+
+use crate::error::{CuDnfError, Result};
+use crate::repo::repository::MetadataLocation;
+use crate::repo::repository::MetadataType;
+use quick_xml::events::Event;
+use quick_xml::Reader;
+use std::fmt;
+use std::io::Cursor;
+
+/// repomd.xml 解析器
+pub struct MetadataParser;
+
+impl MetadataParser {
+    /// 解析 repomd.xml
+    pub fn parse_repomd(content: &[u8]) -> Result<Vec<MetadataLocation>> {
+        todo!()
+    }
+
+    /// 获取指定类型的元数据位置
+    pub fn get_location(
+        locations: &[MetadataLocation],
+        kind: MetadataType,
+    ) -> Option<&MetadataLocation> {
+        todo!()
+    }
+
+    /// 解析 primary.xml.gz
+    pub fn parse_primary(content: &[u8]) -> Result<Vec<PackageInfo>> {
+        todo!()
+    }
+
+    /// 在 filelists.xml 里找出包含指定文件路径的包
+    ///
+    /// filelists 解压后有几百 MB，因此这里**流式解析并只保留命中的包**，
+    /// 不把整份文件清单驻留在内存里。
+    pub fn parse_filelists<R: std::io::BufRead>(
+        reader: R,
+        wanted: &str,
+    ) -> Result<Vec<FilelistMatch>> {
+        todo!()
+    }
+
+    /// 流式遍历 filelists.xml，对每个文件路径回调一次
+    ///
+    /// 解压后有几百 MB，因此不保留全量结果，交给调用方决定怎么用
+    /// （建索引、或只挑出命中的包）。
+    pub fn parse_filelists_all<R, F>(reader: R, mut on_file: F) -> Result<()>
+    where
+        R: std::io::BufRead,
+        F: FnMut(&str, &FilelistMatch),
+    {
+        todo!()
+    }
+
+    /// 解析 updateinfo.xml.gz
+    /// 返回包名到更新类型的映射
+    pub fn parse_updateinfo(
+        content: &[u8],
+    ) -> Result<std::collections::HashMap<String, UpdateType>> {
+        todo!()
+    }
+}
+
+/// PackageInfo 构建器
+#[derive(Default)]
+struct PackageInfoBuilder {
+    name: String,
+    epoch: u32,
+    version: String,
+    release: String,
+    arch: String,
+    summary: String,
+    description: String,
+    url: String,
+    license: String,
+    vendor: String,
+    group: String,
+    size: PackageSize,
+    sourcerpm: Option<String>,
+    buildhost: Option<String>,
+    location: String,
+    checksum: String,
+    requires: Vec<Dependency>,
+    provides: Vec<Dependency>,
+    conflicts: Vec<Dependency>,
+    obsoletes: Vec<Dependency>,
+}
+
+impl PackageInfoBuilder {
+    fn build(self) -> Option<PackageInfo> {
+        todo!()
+    }
+}
+
+/// 包信息结构
+#[derive(Debug, Clone)]
+pub struct PackageInfo {
+    /// NEVRA
+    pub nevra: Nevra,
+    /// 包名 (不含版本)
+    pub name: String,
+    /// 摘要
+    pub summary: String,
+    /// 描述
+    pub description: String,
+    /// URL
+    pub url: String,
+    /// 许可证
+    pub license: String,
+    /// 供应商
+    pub vendor: String,
+    /// 组
+    pub group: String,
+    /// 包大小
+    pub size: PackageSize,
+    /// 文件列表
+    pub files: Vec<String>,
+    /// 依赖提供
+    pub provides: Vec<Dependency>,
+    /// 依赖需求
+    pub requires: Vec<Dependency>,
+    /// 冲突
+    pub conflicts: Vec<Dependency>,
+    /// 废弃
+    pub obsoletes: Vec<Dependency>,
+    /// 源 RPM
+    pub sourcerpm: Option<String>,
+    /// 构建主机
+    pub buildhost: Option<String>,
+    /// 包路径
+    pub location: String,
+    /// 校验和
+    pub checksum: String,
+    /// 更新类型 (security/bugfix/enhancement)
+    pub update_type: UpdateType,
+    /// 来源仓库 ID
+    pub repo_id: String,
+}
+
+/// filelists.xml 里命中某个文件路径的包
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FilelistMatch {
+    /// 包名
+    pub name: String,
+    /// epoch
+    pub epoch: u32,
+    /// 版本
+    pub version: String,
+    /// release
+    pub release: String,
+    /// 架构
+    pub arch: String,
+}
+
+impl FilelistMatch {
+    /// 用于与 `PackageInfo` 比对的 NEVRA 键
+    pub fn nevra_key(&self) -> (String, u32, String, String, String) {
+        todo!()
+    }
+}
+
+impl Default for PackageInfo {
+    fn default() -> Self {
+        todo!()
+    }
+}
+
+/// 包大小
+#[derive(Debug, Clone, Default)]
+pub struct PackageSize {
+    /// 归档大小
+    pub archive: u64,
+    /// 安装后大小
+    pub installed: u64,
+    /// 包大小
+    pub package: u64,
+}
+
+/// 更新类型
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum UpdateType {
+    /// 普通更新
+    #[default]
+    Standard,
+    /// 安全更新
+    Security,
+    /// Bug 修复更新
+    Bugfix,
+    /// 增强功能更新
+    Enhancement,
+    /// 推荐更新
+    Recommended,
+}
+
+impl UpdateType {
+    /// 从字符串解析更新类型
+    pub fn from_str(s: &str) -> Self {
+        todo!()
+    }
+
+    /// 检查是否为安全相关更新
+    pub fn is_security(&self) -> bool {
+        todo!()
+    }
+
+    /// 检查是否为 bugfix 更新
+    pub fn is_bugfix(&self) -> bool {
+        todo!()
+    }
+
+    /// 检查是否为增强功能更新
+    pub fn is_enhancement(&self) -> bool {
+        todo!()
+    }
+}
+
+/// 依赖关系
+#[derive(Debug, Clone)]
+pub struct Dependency {
+    pub name: String,
+    pub flags: DepFlags,
+    pub epoch: u32,
+    pub version: String,
+    pub release: String,
+}
+
+/// 依赖标志
+#[derive(Debug, Clone, Default)]
+pub struct DepFlags(u8);
+
+impl DepFlags {
+    pub const LESS: Self = Self(1);
+    pub const GREATER: Self = Self(2);
+    pub const EQUAL: Self = Self(4);
+
+    pub fn contains(&self, other: DepFlags) -> bool {
+        todo!()
+    }
+
+    /// 获取原始位值
+    pub fn raw(&self) -> u8 {
+        todo!()
+    }
+
+    /// 从 RPM flags 字符串解析（primary.xml 中的 rpm:entry flags 属性）
+    /// 格式: "LT", "GT", "EQ", "LE" (LESS|EQUAL), "GE" (GREATER|EQUAL)
+    pub fn from_rpm_flags(s: &str) -> Self {
+        todo!()
+    }
+}
+
+/// 包 NEVRA 标识
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default)]
+pub struct Nevra {
+    pub name: String,
+    pub epoch: u32,
+    pub version: String,
+    pub release: String,
+    pub arch: String,
+}
+
+impl Nevra {
+    /// 从 RPM 文件名解析
+    pub fn from_filename(filename: &str) -> Option<Self> {
+        todo!()
+    }
+}
+
+impl fmt::Display for Nevra {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        todo!()
+    }
+}
+
+
