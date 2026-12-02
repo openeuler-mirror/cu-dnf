@@ -76,7 +76,7 @@ impl CacheManager {
 
 impl Default for CacheManager {
     fn default() -> Self {
-        todo!()
+        Self::new(CacheConfig::default())
     }
 }
 
