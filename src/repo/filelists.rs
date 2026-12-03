@@ -212,7 +212,18 @@ mod tests {
 
     #[test]
     fn test_build_and_find() {
-        todo!()
+        let (_dir, mut index) = temp_index("build");
+        let rows = index
+            .build(std::io::BufReader::new(SAMPLE.as_bytes()))
+            .expect("build");
+        // 3 个 file 元素（含一个 dir）
+        assert_eq!(rows, 3);
+
+        let found = index.find("/usr/bin/ls").expect("find");
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].name, "coreutils");
+        assert_eq!(found[0].version, "9.4");
+        assert_eq!(found[0].release, "11.ule4");
     }
 
     #[test]
