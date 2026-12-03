@@ -309,7 +309,63 @@ impl Repository for RpmRepository {
     }
 
     fn find_file_providers(&self, path: &str) -> Result<Vec<PackageInfo>> {
-        todo!()
+        #[cfg(feature = "reqwest")]
+        {
+            // `/bin` 等目录是 usrmerge 后的符号链接，rpm 记录的都是 `/usr/bin/...`，
+            // 因此 `/bin/ls` 这类写法要同时查 `/usr/bin/ls`（与 dnf 一致）
+            let mut wanted: Vec<String> = Vec::new();
+            if !path.starts_with("/usr/") {
+                wanted.push(format!("/usr{}", path));
+            }
+            wanted.push(path.to_string());
+
+            let cache_dir = self.cache_manager.ensure_cache_dir(&self.config.id)?;
+            let mut index = FilelistsIndex::open(&index_path(&cache_dir))?;
+
+            let (url, checksum) = self.metadata_location(MetadataType::Filelists)?;
+            if !index.is_current(&checksum)? {
+                let cache_path = self.download_metadata(MetadataType::Filelists, &url)?;
+                let reader = open_metadata_reader(&cache_path)?;
+                tracing::info!("Building file index for repo {}", self.id());
+                index.build(reader)?;
+                index.set_checksum(&checksum)?;
+            }
+
+            let mut matches = Vec::new();
+            for candidate in &wanted {
+                matches.extend(index.find(candidate)?);
+            }
+            if matches.is_empty() {
+                return Ok(Vec::new());
+            }
+
+            // 索引里只有 NEVRA，需回到 primary 的结果里取完整的包信息
+            let keys: std::collections::HashSet<(String, u32, String, String, String)> =
+                matches.iter().map(|m| m.nevra_key()).collect();
+
+            Ok(self
+                .packages
+                .iter()
+                .filter(|p| {
+                    keys.contains(&(
+                        p.name.clone(),
+                        p.nevra.epoch,
+                        p.nevra.version.clone(),
+                        p.nevra.release.clone(),
+                        p.nevra.arch.clone(),
+                    ))
+                })
+                .cloned()
+                .collect())
+        }
+
+        #[cfg(not(feature = "reqwest"))]
+        {
+            let _ = path;
+            Err(CuDnfError::RepoError(
+                "Network feature not enabled".to_string(),
+            ))
+        }
     }
 
     /// 从 other.xml 取 changelog（`check-update --changelog` 的数据源）
@@ -320,7 +376,35 @@ impl Repository for RpmRepository {
         &self,
         wanted: &HashSet<ChangelogKey>,
     ) -> Result<HashMap<ChangelogKey, Vec<ChangelogEntry>>> {
-        todo!()
+        #[cfg(feature = "reqwest")]
+        {
+            if wanted.is_empty() {
+                return Ok(HashMap::new());
+            }
+
+            let cache_dir = self.cache_manager.ensure_cache_dir(&self.config.id)?;
+            let path = cache_dir.join(MetadataType::Other.filename());
+            let checksum_path =
+                cache_dir.join(format!("{}.checksum", MetadataType::Other.filename()));
+
+            let (url, checksum) = self.metadata_location(MetadataType::Other)?;
+            let cached = fs::read_to_string(&checksum_path).unwrap_or_default();
+            if !path.exists() || cached.trim() != checksum {
+                self.download_metadata(MetadataType::Other, &url)?;
+                fs::write(&checksum_path, &checksum)?;
+            }
+
+            let reader = open_metadata_reader(&path)?;
+            parse_changelogs(reader, wanted)
+        }
+
+        #[cfg(not(feature = "reqwest"))]
+        {
+            let _ = wanted;
+            Err(CuDnfError::RepoError(
+                "Network feature not enabled".to_string(),
+            ))
+        }
     }
 }
 
@@ -329,7 +413,29 @@ impl Repository for RpmRepository {
 /// 自动识别 zstd / gzip，按流式解压，避免把解压后的几百 MB 一次性读入内存。
 #[cfg(feature = "reqwest")]
 fn open_metadata_reader(path: &std::path::Path) -> Result<Box<dyn std::io::BufRead>> {
-    todo!()
+    use std::fs::File;
+    use std::io::BufReader;
+
+    let file = File::open(path)
+        .map_err(|e| CuDnfError::RepoError(format!("Failed to open {}: {}", path.display(), e)))?;
+    let mut reader = BufReader::new(file);
+
+    let magic = {
+        let buf = reader.fill_buf().map_err(|e| {
+            CuDnfError::RepoError(format!("Failed to read {}: {}", path.display(), e))
+        })?;
+        [buf.first().copied().unwrap_or(0), buf.get(1).copied().unwrap_or(0), buf.get(2).copied().unwrap_or(0), buf.get(3).copied().unwrap_or(0)]
+    };
+
+    // zstd magic: 28 b5 2f fd
+    if magic == [0x28, 0xb5, 0x2f, 0xfd] {
+        let decoder = zstd::stream::read::Decoder::new(reader)
+            .map_err(|e| CuDnfError::RepoError(format!("zstd decode error: {}", e)))?;
+        Ok(Box::new(BufReader::with_capacity(1 << 16, decoder)))
+    } else {
+        let decoder = flate2::bufread::GzDecoder::new(reader);
+        Ok(Box::new(BufReader::with_capacity(1 << 16, decoder)))
+    }
 }
 
 /// 仓库管理器
