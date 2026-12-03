@@ -1,0 +1,137 @@
+//! 求解器抽象与实现
+
+use crate::package::{Dependency, Nevra};
+use crate::repo::UpdateType as RepoUpdateType;
+
+/// 求解策略
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SolverPolicy {
+    /// 最佳版本 - 选择最新版本
+    Best,
+    /// 首次匹配 - 选择第一个满足的
+    FirstMatch,
+    /// 保留版本 - 尽量保留已安装版本
+    KeepInstalled,
+}
+
+/// 可求解单元 (Solvable)
+#[derive(Debug, Clone)]
+pub struct Solvable {
+    /// 唯一标识
+    pub id: u64,
+    /// NEVRA 信息
+    pub nevra: Nevra,
+    /// 仓库 ID
+    pub repo_id: String,
+    /// 依赖列表
+    pub requires: Vec<Dependency>,
+    /// 提供列表
+    pub provides: Vec<Dependency>,
+    /// 冲突列表
+    pub conflicts: Vec<Dependency>,
+    /// 废弃列表
+    pub obsoletes: Vec<Dependency>,
+    /// 建议列表
+    pub recommends: Vec<Dependency>,
+    /// 建议 (弱)
+    pub suggests: Vec<Dependency>,
+    /// 补充列表
+    pub supplements: Vec<Dependency>,
+    /// 增强列表
+    pub enhances: Vec<Dependency>,
+    /// 是否已安装
+    pub installed: bool,
+    /// 来源路径 (本地 RPM)
+    pub local_path: Option<std::path::PathBuf>,
+    /// 仓库中 RPM 的相对路径 (来自 primary.xml <location href="...">)
+    /// RPM 包下载大小 (字节)
+    pub download_size: u64,
+    /// RPM 包安装后大小 (字节)
+    pub installed_size: u64,
+    /// RPM 在仓库中的相对路径
+    pub location: Option<String>,
+    /// RPM 包校验和 (来自 primary.xml <checksum>，十六进制字符串)
+    pub checksum: Option<String>,
+    /// 更新类型 (security/bugfix/enhancement)
+    pub update_type: RepoUpdateType,
+}
+
+impl Default for Solvable {
+    fn default() -> Self {
+        todo!()
+    }
+}
+
+impl Solvable {
+    /// 检查是否满足依赖要求
+    pub fn satisfies(&self, dep: &Dependency) -> bool {
+        todo!()
+    }
+
+    /// 获取完整名称
+    pub fn full_name(&self) -> String {
+        todo!()
+    }
+}
+
+/// 可求解集合
+#[derive(Debug, Clone, Default)]
+pub struct SolvableSet {
+    /// 所有可求解单元
+    solvables: Vec<Solvable>,
+    /// 按名称索引
+    by_name: std::collections::HashMap<String, Vec<u64>>,
+}
+
+impl SolvableSet {
+    /// 创建新的可求解集合
+    pub fn new() -> Self {
+        todo!()
+    }
+
+    /// 添加可求解单元
+    pub fn add(&mut self, solvable: Solvable) -> u64 {
+        todo!()
+    }
+
+    /// 根据名称查找
+    pub fn find_by_name(&self, name: &str) -> Vec<&Solvable> {
+        todo!()
+    }
+
+    /// 查找满足依赖的所有可求解单元
+    pub fn find_satisfying(&self, dep: &Dependency) -> Vec<&Solvable> {
+        todo!()
+    }
+
+    /// 获取已安装的
+    pub fn installed(&self) -> Vec<&Solvable> {
+        todo!()
+    }
+
+    /// 获取可用的 (未安装)
+    pub fn available(&self) -> Vec<&Solvable> {
+        todo!()
+    }
+
+    /// 获取所有
+    pub fn all(&self) -> &[Solvable] {
+        todo!()
+    }
+
+    /// 根据名称和更新类型查找
+    pub fn find_by_name_and_update_type(
+        &self,
+        name: &str,
+        update_type: RepoUpdateType,
+    ) -> Vec<&Solvable> {
+        todo!()
+    }
+
+    /// 查找所有指定更新类型的包
+    pub fn find_by_update_type(&self, update_type: RepoUpdateType) -> Vec<&Solvable> {
+        todo!()
+    }
+}
+
+
