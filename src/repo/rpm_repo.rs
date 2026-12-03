@@ -163,7 +163,45 @@ pub struct RepoManager {
 impl RepoManager {
     /// 创建新的仓库管理器
     pub fn new(config: &Config) -> Self {
-        todo!()
+        tracing::debug!(
+            "Creating RepoManager with {} repos configured",
+            config.repos.len()
+        );
+
+        let cache_config = CacheConfig {
+            cache_dir: config.main.cachedir.clone(),
+            metadata_ttl: 172800,
+            keep_cache: config.main.keepcache,
+        };
+        let cache_manager = CacheManager::new(cache_config);
+
+        let enabled_repos: Vec<_> = config.enabled_repos();
+        tracing::debug!("Found {} enabled repos", enabled_repos.len());
+
+        let mut repos = Vec::new();
+        for repo_config in enabled_repos {
+            tracing::debug!(
+                "Adding enabled repo: {} (baseurl: {:?})",
+                repo_config.id,
+                repo_config.baseurl
+            );
+            repos.push(Box::new(RpmRepository::from_config(
+                repo_config.clone(),
+                cache_manager.clone(),
+            )) as Box<dyn Repository>);
+        }
+
+        // 按优先级排序 (数字越小优先级越高)
+        repos.sort_by(|a, b| {
+            let pa = a.config().priority;
+            let pb = b.config().priority;
+            pa.cmp(&pb)
+        });
+
+        Self {
+            repos,
+            cache_manager,
+        }
     }
 
     /// 获取所有仓库
