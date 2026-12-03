@@ -152,7 +152,7 @@ impl SolvableSet {
 
     /// 获取可用的 (未安装)
     pub fn available(&self) -> Vec<&Solvable> {
-        todo!()
+        self.solvables.iter().filter(|s| !s.installed).collect()
     }
 
     /// 获取所有
