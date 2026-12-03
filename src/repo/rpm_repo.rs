@@ -81,7 +81,23 @@ impl RpmRepository {
     /// 从本地缓存加载 primary 元数据
     #[cfg(feature = "reqwest")]
     fn load_from_cache(&mut self) -> Result<()> {
-        todo!()
+        let path = self
+            .cache_manager
+            .get_metadata_path(&self.config.id, MetadataType::Primary);
+        let content = fs::read(&path).map_err(|e| {
+            CuDnfError::RepoError(format!("Failed to read {}: {}", path.display(), e))
+        })?;
+        let timestamp = fs::metadata(&path)
+            .and_then(|meta| meta.modified())
+            .map(|modified| {
+                modified
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .unwrap_or_default()
+                    .as_secs()
+            })
+            .unwrap_or_default();
+
+        self.store_primary(&content, timestamp)
     }
 
     /// 解压并解析 primary 元数据（下载或读缓存后共用）
