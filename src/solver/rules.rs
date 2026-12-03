@@ -205,7 +205,10 @@ mod tests {
 
     #[test]
     fn test_conflict_detector_no_conflicts() {
-        todo!()
+        let solvables = vec![create_test_solvable("pkg1"), create_test_solvable("pkg2")];
+
+        let problems = ConflictDetector::detect(&solvables);
+        assert!(problems.is_empty());
     }
 
     #[test]
