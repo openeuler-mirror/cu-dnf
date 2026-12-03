@@ -614,8 +614,61 @@ impl RepoManager {
 
     /// 获取缓存管理器
     pub fn cache_manager(&self) -> &CacheManager {
-        todo!()
+        &self.cache_manager
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
 
+    #[test]
+    fn test_rpm_repository_creation() {
+        let config = RepoConfig {
+            id: "test-repo".to_string(),
+            name: "Test Repository".to_string(),
+            baseurl: vec!["http://example.com/".to_string()],
+            enabled: true,
+            ..Default::default()
+        };
+        let cache_manager = CacheManager::default();
+        let repo = RpmRepository::from_config(config.clone(), cache_manager);
+
+        assert_eq!(repo.id(), "test-repo");
+        assert!(repo.is_available());
+    }
+
+    #[test]
+    fn test_repo_manager_priority_sorting() {
+        // 创建模拟的配置
+        let main_config = crate::config::MainConfig::default();
+        let repo1 = RepoConfig {
+            id: "repo1".to_string(),
+            name: "Repo 1".to_string(),
+            priority: 2,
+            ..Default::default()
+        };
+        let repo2 = RepoConfig {
+            id: "repo2".to_string(),
+            name: "Repo 2".to_string(),
+            priority: 1,
+            ..Default::default()
+        };
+
+        let config = Config {
+            main: main_config,
+            repos: vec![repo1, repo2],
+            vars: crate::config::Vars::new(),
+            config_file: PathBuf::from("/etc/dnf/dnf.conf"),
+            repos_dir: PathBuf::from("/etc/yum.repos.d"),
+            refresh: false,
+            installroot: None,
+            unmatched_repos: Vec::new(),
+            disable_excludes: Vec::new(),
+        };
+
+        let manager = RepoManager::new(&config);
+        assert_eq!(manager.repos()[0].id(), "repo2");
+        assert_eq!(manager.repos()[1].id(), "repo1");
+    }
+}
