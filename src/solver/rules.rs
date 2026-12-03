@@ -185,7 +185,14 @@ mod tests {
 
     #[test]
     fn test_problem_creation() {
-        todo!()
+        let problem = Problem {
+            description: "Test problem".to_string(),
+            rules: vec![],
+            severity: ProblemSeverity::Warning,
+        };
+
+        assert_eq!(problem.description, "Test problem");
+        assert_eq!(problem.severity, ProblemSeverity::Warning);
     }
 
     #[test]
