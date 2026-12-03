@@ -163,7 +163,18 @@ impl RpmRepository {
 
     /// 获取可用的 baseurl
     pub fn get_available_baseurl(&self) -> Option<String> {
-        todo!()
+        for url in &self.config.baseurl {
+            if !url.is_empty() {
+                return Some(url.clone());
+            }
+        }
+        if let Some(ref metalink) = self.config.metalink {
+            return Some(metalink.clone());
+        }
+        if let Some(ref mirrorlist) = self.config.mirrorlist {
+            return Some(mirrorlist.clone());
+        }
+        None
     }
 }
 
