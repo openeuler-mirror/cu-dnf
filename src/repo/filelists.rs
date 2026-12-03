@@ -181,7 +181,7 @@ impl FilelistsIndex {
 
 /// 索引文件的路径（与 filelists 缓存放同一个目录）
 pub fn index_path(cache_dir: &Path) -> PathBuf {
-    todo!()
+    cache_dir.join("filelists.db")
 }
 
 
