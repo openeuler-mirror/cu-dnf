@@ -130,7 +130,14 @@ impl SolvableSet {
 
     /// 根据名称查找
     pub fn find_by_name(&self, name: &str) -> Vec<&Solvable> {
-        todo!()
+        self.by_name
+            .get(name)
+            .map(|ids| {
+                ids.iter()
+                    .filter_map(|&id| self.solvables.get(id as usize))
+                    .collect()
+            })
+            .unwrap_or_default()
     }
 
     /// 查找满足依赖的所有可求解单元
