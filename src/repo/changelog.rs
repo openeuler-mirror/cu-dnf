@@ -427,13 +427,44 @@ mod tests {
     /// 只显示比已安装版本更新的条目；过滤后为空的组不输出
     #[test]
     fn test_group_changelogs_skips_older_entries() {
-        todo!()
+        let packages = vec![
+            package("bash", "5.2-1.ule4", Some("bash")),
+            package("zsh", "5.9-1.ule4", Some("zsh")),
+        ];
+        let mut changelogs = HashMap::new();
+        changelogs.insert(
+            ("bash".to_string(), "5.2-1.ule4".to_string()),
+            vec![entry(300, "- new"), entry(100, "- old")],
+        );
+        changelogs.insert(
+            ("zsh".to_string(), "5.9-1.ule4".to_string()),
+            vec![entry(200, "- old")],
+        );
+
+        // bash 已装版本的最新 changelog 时间是 200，zsh 是 300（全部条目都不算新）
+        let groups = group_changelogs(&packages, &changelogs, |name| match name {
+            "bash" => Some(200),
+            _ => Some(300),
+        });
+
+        assert_eq!(groups.len(), 1);
+        assert_eq!(groups[0].title, "Changelogs for bash-5.2-1.ule4.x86_64");
+        assert_eq!(groups[0].entries.len(), 1);
+        assert_eq!(groups[0].entries[0].text, "- new");
     }
 
     /// 标题里 epoch 非 0 时写成 `1:1.44.2-9.ule4`，与 dnf `str(pkg)` 一致
     #[test]
     fn test_changelog_package_label_with_epoch() {
-        todo!()
+        let mut pkg = package("NetworkManager", "1.44.2-9.ule4", None);
+        assert_eq!(pkg.label(), "NetworkManager-1.44.2-9.ule4.x86_64");
+
+        pkg.epoch = Some(1);
+        assert_eq!(pkg.label(), "NetworkManager-1:1.44.2-9.ule4.x86_64");
+
+        // epoch 为 0 时 dnf 不显示
+        pkg.epoch = Some(0);
+        assert_eq!(pkg.label(), "NetworkManager-1.44.2-9.ule4.x86_64");
     }
 
     /// 同一个包同时出现在多个仓库时，标题里只列一次
