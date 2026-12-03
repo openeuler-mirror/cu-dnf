@@ -147,7 +147,7 @@ impl SolvableSet {
 
     /// 获取已安装的
     pub fn installed(&self) -> Vec<&Solvable> {
-        todo!()
+        self.solvables.iter().filter(|s| s.installed).collect()
     }
 
     /// 获取可用的 (未安装)
