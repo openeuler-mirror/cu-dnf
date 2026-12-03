@@ -196,7 +196,78 @@ impl Repository for RpmRepository {
     }
 
     fn refresh(&mut self) -> Result<()> {
-        todo!()
+        #[cfg(feature = "reqwest")]
+        {
+            // 1. 获取可用的 baseurl
+            let baseurl = self.get_available_baseurl().ok_or_else(|| {
+                CuDnfError::RepoError(format!("No available baseurl for repo {}", self.id()))
+            })?;
+
+            let client = Client::new();
+
+            // 2. 构建 repomd.xml URL
+            let repomd_url = if baseurl.ends_with('/') {
+                format!("{}repodata/repomd.xml", baseurl)
+            } else {
+                format!("{}/repodata/repomd.xml", baseurl)
+            };
+
+            // 3. 下载 repomd.xml
+            let repomd_content = client
+                .get(&repomd_url)
+                .send()?
+                .error_for_status()?
+                .bytes()?;
+
+            // 4. 解析 repomd.xml 获取元数据位置
+            let metadata_locations = MetadataParser::parse_repomd(&repomd_content)?;
+
+            // 5. 下载并缓存 primary.xml.gz
+            if let Some(primary_location) =
+                MetadataParser::get_location(&metadata_locations, MetadataType::Primary)
+            {
+                let primary_url = if baseurl.ends_with('/') {
+                    format!("{}{}", baseurl, primary_location.path)
+                } else {
+                    format!("{}/{}", baseurl, primary_location.path)
+                };
+
+                // 确保缓存目录存在
+                let cache_dir = self.cache_manager.ensure_cache_dir(&self.config.id)?;
+                let primary_path = cache_dir.join(MetadataType::Primary.filename());
+
+                // 下载 primary.xml.gz
+                let primary_content = client
+                    .get(&primary_url)
+                    .send()?
+                    .error_for_status()?
+                    .bytes()?;
+
+                // 保存到缓存
+                fs::write(&primary_path, &primary_content)?;
+
+                // 6. 解压 primary.xml.* (自动检测 gzip/zstd) 并入库
+                self.store_primary(
+                    &primary_content,
+                    std::time::SystemTime::now()
+                        .duration_since(std::time::UNIX_EPOCH)
+                        .unwrap_or_default()
+                        .as_secs(),
+                )?;
+
+                // filelists 的缓存与索引不在这里清理：它们按 repomd 里的校验和判断
+                // 是否过期，否则每次启动都要重建一次索引（几分钟）
+            }
+        }
+
+        #[cfg(not(feature = "reqwest"))]
+        {
+            return Err(CuDnfError::RepoError(
+                "Network feature not enabled".to_string(),
+            ));
+        }
+
+        Ok(())
     }
 
     /// 按需加载元数据：`--refresh` 强制重新下载，否则优先用未过期的本地缓存
@@ -230,11 +301,11 @@ impl Repository for RpmRepository {
     }
 
     fn cache_path(&self) -> PathBuf {
-        todo!()
+        self.cache_manager.get_repo_cache_dir(&self.config.id)
     }
 
     fn list_packages(&self) -> Vec<&PackageInfo> {
-        todo!()
+        self.packages.iter().collect()
     }
 
     fn find_file_providers(&self, path: &str) -> Result<Vec<PackageInfo>> {
