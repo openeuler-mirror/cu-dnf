@@ -119,7 +119,13 @@ impl SolvableSet {
 
     /// 添加可求解单元
     pub fn add(&mut self, solvable: Solvable) -> u64 {
-        todo!()
+        let id = self.solvables.len() as u64;
+        self.by_name
+            .entry(solvable.nevra.name.clone())
+            .or_default()
+            .push(id);
+        self.solvables.push(solvable);
+        id
     }
 
     /// 根据名称查找
