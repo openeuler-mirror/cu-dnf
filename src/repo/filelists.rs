@@ -228,7 +228,15 @@ mod tests {
 
     #[test]
     fn test_find_respects_epoch_and_arch() {
-        todo!()
+        let (_dir, mut index) = temp_index("epoch");
+        index
+            .build(std::io::BufReader::new(SAMPLE.as_bytes()))
+            .expect("build");
+
+        let found = index.find("/usr/bin/bash").expect("find");
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].epoch, 1);
+        assert_eq!(found[0].arch, "x86_64");
     }
 
     #[test]
