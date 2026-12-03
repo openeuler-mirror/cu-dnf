@@ -62,7 +62,49 @@ pub struct ConflictDetector;
 impl ConflictDetector {
     /// 检测冲突
     pub fn detect(solvables: &[Solvable]) -> Vec<Problem> {
-        todo!()
+        let mut problems = Vec::new();
+
+        for (i, solvable) in solvables.iter().enumerate() {
+            // 检测废弃
+            for obs in &solvable.obsoletes {
+                for (j, other) in solvables.iter().enumerate() {
+                    if i == j {
+                        continue;
+                    }
+                    if other.nevra.name == obs.name {
+                        problems.push(Problem {
+                            description: format!(
+                                "{} obsoletes {}",
+                                solvable.nevra.name, other.nevra.name
+                            ),
+                            rules: vec![],
+                            severity: ProblemSeverity::Warning,
+                        });
+                    }
+                }
+            }
+
+            // 检测冲突
+            for conflict in &solvable.conflicts {
+                for (j, other) in solvables.iter().enumerate() {
+                    if i == j {
+                        continue;
+                    }
+                    if other.satisfies(conflict) {
+                        problems.push(Problem {
+                            description: format!(
+                                "{} conflicts with {}",
+                                solvable.nevra.name, other.nevra.name
+                            ),
+                            rules: vec![],
+                            severity: ProblemSeverity::Error,
+                        });
+                    }
+                }
+            }
+        }
+
+        problems
     }
 
     /// 解决冲突 - 尝试移除冲突包
