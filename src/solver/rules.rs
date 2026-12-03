@@ -238,7 +238,37 @@ mod tests {
 
     #[test]
     fn test_conflict_detector_conflicts() {
-        todo!()
+        let mut pkg1 = create_test_solvable("pkg1");
+        // pkg1 与 pkg2 冲突
+        pkg1.conflicts.push(Dependency {
+            name: "pkg2".to_string(),
+            flags: DepFlags::default(),
+            epoch: None,
+            version: None,
+            release: None,
+            pre: false,
+        });
+
+        // pkg2 需要提供 pkg2 才能触发冲突检测
+        let mut pkg2 = create_test_solvable("pkg2");
+        pkg2.provides.push(Dependency {
+            name: "pkg2".to_string(),
+            flags: DepFlags::default(),
+            epoch: None,
+            version: None,
+            release: None,
+            pre: false,
+        });
+
+        let problems = ConflictDetector::detect(&[pkg1, pkg2]);
+
+        // 应该检测到冲突
+        assert!(!problems.is_empty());
+        let conflict_problem = problems
+            .iter()
+            .find(|p| p.description.contains("conflicts"));
+        assert!(conflict_problem.is_some());
+        assert_eq!(conflict_problem.unwrap().severity, ProblemSeverity::Error);
     }
 
     #[test]
