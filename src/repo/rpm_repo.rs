@@ -490,19 +490,35 @@ impl RepoManager {
 
     /// 获取所有仓库
     pub fn repos(&self) -> &[Box<dyn Repository>] {
-        todo!()
+        &self.repos
     }
 
     /// 根据 ID 获取仓库
     pub fn get_repo(&self, id: &str) -> Option<&dyn Repository> {
-        todo!()
+        self.repos.iter().find(|r| r.id() == id).map(|v| &**v)
     }
 
     /// 找出所有仓库中包含指定文件路径的包（`provides <path>`）
     ///
     /// 单个仓库失败不影响其它仓库，只在全部失败时才报错。
     pub fn find_file_providers(&self, path: &str) -> Result<Vec<PackageInfo>> {
-        todo!()
+        let mut found = Vec::new();
+        let mut last_error: Option<CuDnfError> = None;
+
+        for repo in &self.repos {
+            match repo.find_file_providers(path) {
+                Ok(packages) => found.extend(packages),
+                Err(e) => last_error = Some(e),
+            }
+        }
+
+        if found.is_empty() {
+            if let Some(e) = last_error {
+                return Err(e);
+            }
+        }
+
+        Ok(found)
     }
 
     /// 取指定包的 changelog，跨仓库合并（先命中的仓库优先）
