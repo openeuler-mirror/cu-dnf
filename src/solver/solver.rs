@@ -157,7 +157,7 @@ impl SolvableSet {
 
     /// 获取所有
     pub fn all(&self) -> &[Solvable] {
-        todo!()
+        &self.solvables
     }
 
     /// 根据名称和更新类型查找
