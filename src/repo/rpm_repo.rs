@@ -283,7 +283,21 @@ impl RepoManager {
     /// `--refresh` 时强制重新下载，否则缓存没过期就直接用本地的，
     /// 对应 dnf 的 `SYNC_LAZY` 与 `--refresh` 的 `freshest_metadata`。
     pub fn load_all(&mut self, force: bool) -> Result<Vec<String>> {
-        todo!()
+        let mut loaded = Vec::new();
+
+        for repo in &mut self.repos {
+            if !repo.is_available() {
+                tracing::debug!("Skipping unavailable repo: {}", repo.id());
+                continue;
+            }
+
+            match repo.load_metadata(force) {
+                Ok(()) => loaded.push(repo.id().to_string()),
+                Err(e) => tracing::warn!("Failed to load metadata for repo {}: {}", repo.id(), e),
+            }
+        }
+
+        Ok(loaded)
     }
 
     /// 强制刷新所有仓库（忽略缓存时间）
