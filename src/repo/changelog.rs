@@ -132,7 +132,98 @@ pub fn parse_changelogs<R: BufRead>(
     reader: R,
     wanted: &HashSet<ChangelogKey>,
 ) -> Result<HashMap<ChangelogKey, Vec<ChangelogEntry>>> {
-    todo!()
+    let mut changelogs: HashMap<ChangelogKey, Vec<ChangelogEntry>> = HashMap::new();
+
+    let mut xml = Reader::from_reader(reader);
+    xml.config_mut().trim_text(true);
+
+    let mut buf = Vec::new();
+    let mut text = Vec::new();
+
+    // 当前 <package> 的标识与当前 <changelog> 的属性
+    let mut name = String::new();
+    let mut evr = String::new();
+    let mut author = String::new();
+    let mut timestamp = 0i64;
+    let mut in_changelog = false;
+
+    loop {
+        match xml.read_event_into(&mut buf) {
+            Ok(Event::Start(e)) => match e.name().as_ref() {
+                b"package" => {
+                    name.clear();
+                    evr.clear();
+                    for attr in e.attributes().filter_map(|a| a.ok()) {
+                        if attr.key.as_ref() == b"name" {
+                            name = std::str::from_utf8(&attr.value)
+                                .unwrap_or("")
+                                .to_string();
+                        }
+                    }
+                }
+                b"changelog" => {
+                    in_changelog = true;
+                    text.clear();
+                    author.clear();
+                    timestamp = 0;
+                    for attr in e.attributes().filter_map(|a| a.ok()) {
+                        let value = decode_attr(&xml, &attr);
+                        match attr.key.as_ref() {
+                            b"author" => author = value,
+                            b"date" => timestamp = value.parse().unwrap_or(0),
+                            _ => {}
+                        }
+                    }
+                }
+                _ => {}
+            },
+            Ok(Event::Empty(e)) => {
+                if e.name().as_ref() == b"version" {
+                    let (mut ver, mut rel) = (String::new(), String::new());
+                    for attr in e.attributes().filter_map(|a| a.ok()) {
+                        let value = decode_attr(&xml, &attr);
+                        match attr.key.as_ref() {
+                            b"ver" => ver = value,
+                            b"rel" => rel = value,
+                            _ => {}
+                        }
+                    }
+                    evr = format!("{}-{}", ver, rel);
+                }
+            }
+            Ok(Event::Text(e)) => {
+                if in_changelog {
+                    text.extend_from_slice(
+                        xml.decoder().decode(&e).unwrap_or_default().as_bytes(),
+                    );
+                }
+            }
+            Ok(Event::CData(e)) => {
+                if in_changelog {
+                    text.extend_from_slice(&e);
+                }
+            }
+            Ok(Event::End(e)) => {
+                if e.name().as_ref() == b"changelog" && in_changelog {
+                    let key = (name.clone(), evr.clone());
+                    if wanted.contains(&key) {
+                        changelogs.entry(key).or_default().push(ChangelogEntry {
+                            timestamp,
+                            author: author.clone(),
+                            text: String::from_utf8_lossy(&text).trim().to_string(),
+                        });
+                    }
+                    in_changelog = false;
+                }
+            }
+            Ok(Event::Eof) => break,
+            Err(e) => return Err(CuDnfError::RepoError(format!("XML parse error: {}", e))),
+            _ => {}
+        }
+        buf.clear();
+    }
+
+    Ok(changelogs)
 }
 
 
