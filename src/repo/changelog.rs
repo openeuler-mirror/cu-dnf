@@ -53,7 +53,14 @@ pub type ChangelogKey = (String, String);
 /// 已安装包的最新 changelog 时间做切分，`installed` 为 `None`（rpmdb 里
 /// 没有 changelog）时全部输出。
 pub fn newer_than(entries: &[ChangelogEntry], installed: Option<i64>) -> Vec<ChangelogEntry> {
-    todo!()
+    match installed {
+        Some(since) => entries
+            .iter()
+            .filter(|entry| entry.timestamp > since)
+            .cloned()
+            .collect(),
+        None => entries.to_vec(),
+    }
 }
 
 /// 一个待输出 changelog 的包（`check-update` 给出的可用版本）
