@@ -142,7 +142,7 @@ impl SolvableSet {
 
     /// 查找满足依赖的所有可求解单元
     pub fn find_satisfying(&self, dep: &Dependency) -> Vec<&Solvable> {
-        todo!()
+        self.solvables.iter().filter(|s| s.satisfies(dep)).collect()
     }
 
     /// 获取已安装的
