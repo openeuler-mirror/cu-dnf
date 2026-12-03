@@ -84,7 +84,13 @@ impl Default for Solvable {
 impl Solvable {
     /// 检查是否满足依赖要求
     pub fn satisfies(&self, dep: &Dependency) -> bool {
-        todo!()
+        // 检查 provides 中是否有满足的项
+        for provide in &self.provides {
+            if provide.satisfies(&dep.name, Some(&self.nevra)) {
+                return true;
+            }
+        }
+        false
     }
 
     /// 获取完整名称
