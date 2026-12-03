@@ -31,7 +31,14 @@ fn join_url(baseurl: &str, path: &str) -> String {
 /// gzip magic: 1f 8b | zstd magic: 28 b5 2f fd
 #[cfg(feature = "reqwest")]
 pub fn decompress_metadata(data: &[u8]) -> crate::error::Result<Vec<u8>> {
-    todo!()
+    if data.len() >= 4 && data[0] == 0x28 && data[1] == 0xb5 && data[2] == 0x2f && data[3] == 0xfd {
+        Ok(zstd::decode_all(data)?)
+    } else {
+        let mut decoder = GzDecoder::new(data);
+        let mut xml = Vec::new();
+        decoder.read_to_end(&mut xml)?;
+        Ok(xml)
+    }
 }
 
 /// RPM 仓库实现
