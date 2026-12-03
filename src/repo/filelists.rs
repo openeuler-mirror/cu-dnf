@@ -22,7 +22,30 @@ pub struct FilelistsIndex {
 impl FilelistsIndex {
     /// 打开（不存在则创建）指定路径的索引库
     pub fn open(path: &Path) -> Result<Self> {
-        todo!()
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent).map_err(|e| {
+                CuDnfError::RepoError(format!("Failed to create {}: {}", parent.display(), e))
+            })?;
+        }
+
+        let conn = Connection::open(path)
+            .map_err(|e| CuDnfError::RepoError(format!("Failed to open index: {}", e)))?;
+
+        conn.execute_batch(
+            "CREATE TABLE IF NOT EXISTS files (
+                path TEXT NOT NULL,
+                name TEXT NOT NULL,
+                epoch INTEGER NOT NULL,
+                version TEXT NOT NULL,
+                release TEXT NOT NULL,
+                arch TEXT NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_files_path ON files(path);
+            CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);",
+        )
+        .map_err(|e| CuDnfError::RepoError(format!("Failed to init index: {}", e)))?;
+
+        Ok(Self { conn })
     }
 
     /// 索引是否可用：已构建，且来自与 `checksum` 相同的 filelists
