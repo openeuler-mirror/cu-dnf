@@ -9,4 +9,5 @@ pub mod logging;
 pub mod package;
 pub mod repo;
 pub mod rpm;
+pub mod solver;
 pub mod utils;
