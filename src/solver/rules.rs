@@ -213,7 +213,27 @@ mod tests {
 
     #[test]
     fn test_conflict_detector_obsoletes() {
-        todo!()
+        let mut pkg1 = create_test_solvable("pkg1");
+        // pkg1 废弃 pkg2
+        pkg1.obsoletes.push(Dependency {
+            name: "pkg2".to_string(),
+            flags: DepFlags::default(),
+            epoch: None,
+            version: None,
+            release: None,
+            pre: false,
+        });
+
+        let pkg2 = create_test_solvable("pkg2");
+        let problems = ConflictDetector::detect(&[pkg1, pkg2]);
+
+        // 应该检测到废弃
+        assert!(!problems.is_empty());
+        let obs_problem = problems
+            .iter()
+            .find(|p| p.description.contains("obsoletes"));
+        assert!(obs_problem.is_some());
+        assert_eq!(obs_problem.unwrap().severity, ProblemSeverity::Warning);
     }
 
     #[test]
