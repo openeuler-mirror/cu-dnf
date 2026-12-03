@@ -470,17 +470,47 @@ mod tests {
     /// 同一个包同时出现在多个仓库时，标题里只列一次
     #[test]
     fn test_group_changelogs_dedups_packages() {
-        todo!()
+        let packages = vec![
+            package("bash", "5.2-1.ule4", Some("bash")),
+            package("bash", "5.2-1.ule4", Some("bash")),
+        ];
+        let mut changelogs = HashMap::new();
+        changelogs.insert(
+            ("bash".to_string(), "5.2-1.ule4".to_string()),
+            vec![entry(300, "- new"), entry(100, "- old")],
+        );
+
+        let groups = group_changelogs(&packages, &changelogs, |_| None);
+
+        assert_eq!(groups.len(), 1);
+        assert_eq!(groups[0].title, "Changelogs for bash-5.2-1.ule4.x86_64");
+        // 新条目在前（dnf 的输出顺序）
+        assert_eq!(groups[0].entries[0].text, "- new");
+        assert_eq!(groups[0].entries[1].text, "- old");
     }
 
     /// 仓库没提供 changelog 的包直接跳过
     #[test]
     fn test_group_changelogs_skips_missing_packages() {
-        todo!()
+        let packages = vec![package("bash", "5.2-1.ule4", Some("bash"))];
+        let changelogs = HashMap::new();
+
+        assert!(group_changelogs(&packages, &changelogs, |_| None).is_empty());
     }
 
     #[test]
     fn test_format_entry() {
-        todo!()
+        let entry = ChangelogEntry {
+            timestamp: 1732276800,
+            author: "Zhang San <zs@example.com>".to_string(),
+            text: "- rebuild".to_string(),
+        };
+
+        let rendered = entry.format();
+        assert!(rendered.starts_with("* "));
+        assert!(rendered.contains("Zhang San <zs@example.com>"));
+        assert!(rendered.ends_with("- rebuild"));
+        // 形如 `* <时间> <作者>\n<正文>`
+        assert_eq!(rendered.lines().count(), 2);
     }
 }
