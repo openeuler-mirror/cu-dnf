@@ -1,0 +1,131 @@
+//! other.xml 里的 changelog 数据（`dnf check-update --changelogs` 的数据源）
+//!
+//! 仓库把每个包的 `%changelog` 放在 `other.xml(.gz/.zst)` 里：
+//!
+//! ```xml
+//! <package pkgid="..." name="bash" arch="x86_64">
+//!   <version epoch="0" ver="5.2.15" rel="14.ule4"/>
+//!   <changelog author="Name <mail>" date="1732276800">- fix something</changelog>
+//! </package>
+//! ```
+//!
+//! dnf 只在带 `--changelogs` 时才让仓库加载这份元数据
+//! （`Repo.load_metadata_other = True`），解压后同样可达几百 MB，
+//! 因此与 filelists 一样流式解析、只保留调用方要的那些包。
+
+use std::collections::{HashMap, HashSet};
+use std::io::BufRead;
+
+use quick_xml::events::Event;
+use quick_xml::Reader;
+
+use crate::error::{CuDnfError, Result};
+
+/// 一条 changelog 条目
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ChangelogEntry {
+    /// 条目时间（Unix 秒，来自 `<changelog date="...">`）
+    pub timestamp: i64,
+    /// 提交者（`Name <mail>`）
+    pub author: String,
+    /// 条目正文（`%changelog` 的内容，通常每行以 `- ` 开头）
+    pub text: String,
+}
+
+impl ChangelogEntry {
+    /// 按 dnf `Output.format_changelog()` 渲染：`* <时间> <作者>\n<正文>`
+    ///
+    /// 时间与 dnf 的 `strftime("%c")` 一致，取本地时区。
+    pub fn format(&self) -> String {
+        todo!()
+    }
+}
+
+/// 包标识：`(包名, version-release)`
+///
+/// `other.xml` 的 `<package>` 只有 name/arch 与 `<version>`，
+/// 用 `version-release` 就能定位到 check-update 给出的那个可用版本。
+pub type ChangelogKey = (String, String);
+
+/// 只保留比已安装版本更新的条目
+///
+/// 对齐 dnf `latest_changelogs()`：条目本身不带版本号，dnf 用 rpmdb 里
+/// 已安装包的最新 changelog 时间做切分，`installed` 为 `None`（rpmdb 里
+/// 没有 changelog）时全部输出。
+pub fn newer_than(entries: &[ChangelogEntry], installed: Option<i64>) -> Vec<ChangelogEntry> {
+    todo!()
+}
+
+/// 一个待输出 changelog 的包（`check-update` 给出的可用版本）
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ChangelogPackage {
+    /// 包名
+    pub name: String,
+    /// 可用版本 `version-release`
+    pub evr: String,
+    /// 架构
+    pub arch: String,
+    /// epoch；`Some(0)` / `None` 都不显示（dnf 的 `str(pkg)` 同款）
+    pub epoch: Option<u32>,
+    /// 源码包名（`sourcerpm`）；同源打出来的二进制包共享一份 changelog
+    pub source: Option<String>,
+}
+
+impl ChangelogPackage {
+    /// `check-update --changelog` 标题里的写法：`name-[epoch:]version-release.arch`
+    ///
+    /// 与 dnf `str(pkg)` 同款：epoch 非 0 时显示为 `1:1.44.2-9.ule4`。
+    pub fn label(&self) -> String {
+        todo!()
+    }
+
+    /// other.xml 里的定位键
+    pub fn key(&self) -> ChangelogKey {
+        todo!()
+    }
+}
+
+/// 一组待输出的 changelog（标题 + 条目）
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ChangelogGroup {
+    /// `Changelogs for <包>, <包>, ...`
+    pub title: String,
+    /// 要显示的条目（已按 dnf 口径过滤掉不比已安装版本更新的部分）
+    pub entries: Vec<ChangelogEntry>,
+}
+
+/// 按 dnf `print_changelogs()` 的口径分组并挑出要显示的条目
+///
+/// - 同一源码包（`sourcerpm`）打出的多个二进制包共享同一份 changelog，dnf 把它们
+///   归到同一条 `Changelogs for ...` 标题下避免重复输出，这里同口径；
+///   `sourcerpm` 缺失时退化为按包名分组；
+/// - 每组只用其中一个包取 changelog，条目经 `newer_than()` 过滤掉不比 rpmdb 里
+///   已安装包更新的部分（dnf `latest_changelogs()`）；
+/// - 没有 changelog 或过滤后无条目的组直接跳过，输出按源码包名排序。
+pub fn group_changelogs(
+    packages: &[ChangelogPackage],
+    changelogs: &HashMap<ChangelogKey, Vec<ChangelogEntry>>,
+    installed_changelog_time: impl Fn(&str) -> Option<i64>,
+) -> Vec<ChangelogGroup> {
+    todo!()
+}
+
+/// 取出属性值并解码 XML 实体
+///
+/// other.xml 里作者写成 `Name &lt;mail&gt;`，不解码就会原样显示 `&lt;`。
+fn decode_attr(xml: &Reader<impl BufRead>, attr: &quick_xml::events::attributes::Attribute) -> String {
+    todo!()
+}
+
+/// 流式解析 other.xml，只收集 `wanted` 里那些包的 changelog
+///
+/// 与 `MetadataParser::parse_filelists()` 同思路：解压后的 other.xml 很大，
+/// 不驻留内存，边解析边丢弃无关的包。
+pub fn parse_changelogs<R: BufRead>(
+    reader: R,
+    wanted: &HashSet<ChangelogKey>,
+) -> Result<HashMap<ChangelogKey, Vec<ChangelogEntry>>> {
+    todo!()
+}
+
+
