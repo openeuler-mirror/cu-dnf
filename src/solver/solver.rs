@@ -105,7 +105,10 @@ pub struct SolvableSet {
 impl SolvableSet {
     /// 创建新的可求解集合
     pub fn new() -> Self {
-        todo!()
+        Self {
+            solvables: Vec::new(),
+            by_name: std::collections::HashMap::new(),
+        }
     }
 
     /// 添加可求解单元
