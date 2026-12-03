@@ -125,7 +125,48 @@ pub fn group_changelogs(
     changelogs: &HashMap<ChangelogKey, Vec<ChangelogEntry>>,
     installed_changelog_time: impl Fn(&str) -> Option<i64>,
 ) -> Vec<ChangelogGroup> {
-    todo!()
+    // 按源码包分组，按源码包名排序输出（dnf 用 sorted(bysrpm)）
+    let mut members: HashMap<String, Vec<&ChangelogPackage>> = HashMap::new();
+    for package in packages {
+        let source = package.source.clone().unwrap_or_else(|| package.name.clone());
+        let group = members.entry(source).or_default();
+        // 同一个包可能同时出现在多个仓库里，标题里只列一次
+        if !group.iter().any(|p| p.label() == package.label()) {
+            group.push(package);
+        }
+    }
+
+    let mut keys: Vec<&String> = members.keys().collect();
+    keys.sort();
+
+    let mut groups = Vec::new();
+    for key in keys {
+        let group = &members[key];
+        let Some(entries) = group.iter().find_map(|p| changelogs.get(&p.key())) else {
+            continue;
+        };
+
+        // dnf 的输出是「新条目在前」，other.xml 里的顺序并不保证，这里显式排序
+        let mut entries = newer_than(entries, installed_changelog_time(&group[0].name));
+        entries.sort_by(|a, b| b.timestamp.cmp(&a.timestamp));
+        if entries.is_empty() {
+            continue;
+        }
+
+        groups.push(ChangelogGroup {
+            title: format!(
+                "Changelogs for {}",
+                group
+                    .iter()
+                    .map(|p| p.label())
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            ),
+            entries,
+        });
+    }
+
+    groups
 }
 
 /// 取出属性值并解码 XML 实体
