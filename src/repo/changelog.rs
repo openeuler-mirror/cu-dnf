@@ -321,7 +321,14 @@ mod tests {
 
     #[test]
     fn test_parse_multiple_packages() {
-        todo!()
+        let changelogs = parse_changelogs(
+            OTHER_XML.as_bytes(),
+            &wanted(&[("bash", "5.2.15-14.ule4"), ("zsh", "5.9-1.ule4")]),
+        )
+        .unwrap();
+
+        assert_eq!(changelogs.len(), 2);
+        assert!(changelogs.contains_key(&("zsh".to_string(), "5.9-1.ule4".to_string())));
     }
 
     /// 版本对不上就没有 changelog（other.xml 里同一包的不同版本各自有条目）
