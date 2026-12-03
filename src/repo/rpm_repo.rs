@@ -184,7 +184,7 @@ impl Repository for RpmRepository {
     }
 
     fn config(&self) -> &RepoConfig {
-        todo!()
+        &self.config
     }
 
     fn metadata(&self) -> Option<&RepoMetadata> {
