@@ -197,7 +197,10 @@ mod tests {
 
     #[test]
     fn test_problem_severity_order() {
-        todo!()
+        // Info < Warning < Error < Fatal
+        assert!(ProblemSeverity::Info < ProblemSeverity::Warning);
+        assert!(ProblemSeverity::Warning < ProblemSeverity::Error);
+        assert!(ProblemSeverity::Error < ProblemSeverity::Fatal);
     }
 
     #[test]
