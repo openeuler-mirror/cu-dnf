@@ -95,7 +95,17 @@ impl RpmRepository {
     /// 下载某类元数据到仓库缓存目录（覆盖旧文件）
     #[cfg(feature = "reqwest")]
     fn download_metadata(&self, kind: MetadataType, url: &str) -> Result<PathBuf> {
-        todo!()
+        let cache_dir = self.cache_manager.ensure_cache_dir(&self.config.id)?;
+        let path = cache_dir.join(kind.filename());
+
+        let content = Client::new()
+            .get(url)
+            .send()?
+            .error_for_status()?
+            .bytes()?;
+        fs::write(&path, &content)?;
+
+        Ok(path)
     }
 
     /// 元数据缓存是否还能用（T-21）
