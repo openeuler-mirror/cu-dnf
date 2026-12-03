@@ -306,7 +306,17 @@ mod tests {
 
     #[test]
     fn test_parse_only_wanted_packages() {
-        todo!()
+        let changelogs = parse_changelogs(OTHER_XML.as_bytes(), &wanted(&[("bash", "5.2.15-14.ule4")]))
+            .unwrap();
+
+        assert_eq!(changelogs.len(), 1);
+        let entries = changelogs.get(&("bash".to_string(), "5.2.15-14.ule4".to_string())).unwrap();
+        assert_eq!(entries.len(), 2);
+        // other.xml 里新条目在前，顺序保持
+        assert_eq!(entries[0].timestamp, 1732276800);
+        assert_eq!(entries[0].author, "Zhang San <zs@example.com>");
+        assert_eq!(entries[0].text, "- rebuild");
+        assert_eq!(entries[1].text, "- older entry");
     }
 
     #[test]
