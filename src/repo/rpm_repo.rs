@@ -135,7 +135,32 @@ impl Repository for RpmRepository {
 
     /// 按需加载元数据：`--refresh` 强制重新下载，否则优先用未过期的本地缓存
     fn load_metadata(&mut self, force: bool) -> Result<()> {
-        todo!()
+        #[cfg(feature = "reqwest")]
+        {
+            if !force && self.cache_is_fresh() {
+                match self.load_from_cache() {
+                    Ok(()) => {
+                        tracing::debug!("Reusing cached metadata for repo {}", self.id());
+                        return Ok(());
+                    }
+                    Err(e) => tracing::warn!(
+                        "Failed to load cached metadata for repo {}: {}",
+                        self.id(),
+                        e
+                    ),
+                }
+            }
+
+            self.refresh()
+        }
+
+        #[cfg(not(feature = "reqwest"))]
+        {
+            let _ = force;
+            Err(CuDnfError::RepoError(
+                "Network feature not enabled".to_string(),
+            ))
+        }
     }
 
     fn cache_path(&self) -> PathBuf {
