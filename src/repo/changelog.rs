@@ -173,7 +173,9 @@ pub fn group_changelogs(
 ///
 /// other.xml 里作者写成 `Name &lt;mail&gt;`，不解码就会原样显示 `&lt;`。
 fn decode_attr(xml: &Reader<impl BufRead>, attr: &quick_xml::events::attributes::Attribute) -> String {
-    todo!()
+    attr.decode_and_unescape_value(xml.decoder())
+        .map(|value| value.to_string())
+        .unwrap_or_default()
 }
 
 /// 流式解析 other.xml，只收集 `wanted` 里那些包的 changelog
