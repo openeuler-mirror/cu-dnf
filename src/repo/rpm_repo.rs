@@ -142,7 +142,23 @@ impl RpmRepository {
     /// 解压并解析 primary 元数据（下载或读缓存后共用）
     #[cfg(feature = "reqwest")]
     fn store_primary(&mut self, content: &[u8], timestamp: u64) -> Result<()> {
-        todo!()
+        let primary_xml = decompress_metadata(content)?;
+        let mut packages = MetadataParser::parse_primary(&primary_xml)?;
+
+        let repo_id = self.id().to_string();
+        for pkg in &mut packages {
+            pkg.repo_id = repo_id.clone();
+        }
+        tracing::info!("Parsed {} packages from repo {}", packages.len(), self.id());
+        self.packages = packages;
+
+        self.metadata = Some(RepoMetadata {
+            repo_id,
+            checksum: String::new(),
+            timestamp,
+        });
+
+        Ok(())
     }
 
     /// 获取可用的 baseurl
