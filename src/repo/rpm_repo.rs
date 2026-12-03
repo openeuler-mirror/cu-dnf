@@ -20,7 +20,11 @@ use std::io::{BufRead, Read};
 
 /// 把相对路径拼到 baseurl 后面
 fn join_url(baseurl: &str, path: &str) -> String {
-    todo!()
+    if baseurl.ends_with('/') {
+        format!("{}{}", baseurl, path)
+    } else {
+        format!("{}/{}", baseurl, path)
+    }
 }
 
 /// 解压仓库元数据（自动检测 gzip/zstd 压缩格式）
