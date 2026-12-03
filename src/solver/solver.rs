@@ -58,7 +58,26 @@ pub struct Solvable {
 
 impl Default for Solvable {
     fn default() -> Self {
-        todo!()
+        Self {
+            id: 0,
+            nevra: Nevra::default(),
+            repo_id: String::new(),
+            requires: Vec::new(),
+            provides: Vec::new(),
+            conflicts: Vec::new(),
+            obsoletes: Vec::new(),
+            recommends: Vec::new(),
+            suggests: Vec::new(),
+            supplements: Vec::new(),
+            enhances: Vec::new(),
+            installed: false,
+            local_path: None,
+            download_size: 0,
+            installed_size: 0,
+            location: None,
+            checksum: None,
+            update_type: RepoUpdateType::default(),
+        }
     }
 }
 
