@@ -42,7 +42,12 @@ pub struct RpmRepository {
 impl RpmRepository {
     /// 从配置创建仓库
     pub fn from_config(config: RepoConfig, cache_manager: CacheManager) -> Self {
-        todo!()
+        Self {
+            config,
+            metadata: None,
+            cache_manager,
+            packages: Vec::new(),
+        }
     }
 
     /// 获取仓库中的所有包
