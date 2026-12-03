@@ -280,4 +280,97 @@ pub fn parse_changelogs<R: BufRead>(
     Ok(changelogs)
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
 
+    const OTHER_XML: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
+<otherdata xmlns="http://linux.duke.edu/metadata/other" packages="2">
+<package pkgid="aaa" name="bash" arch="x86_64">
+  <version epoch="0" ver="5.2.15" rel="14.ule4"/>
+  <changelog author="Zhang San &lt;zs@example.com&gt;" date="1732276800">- rebuild</changelog>
+  <changelog author="Li Si &lt;ls@example.com&gt;" date="1732104000">- older entry</changelog>
+</package>
+<package pkgid="bbb" name="zsh" arch="x86_64">
+  <version epoch="0" ver="5.9" rel="1.ule4"/>
+  <changelog author="Wang Wu &lt;ww@example.com&gt;" date="1732000000">- initial</changelog>
+</package>
+</otherdata>
+"#;
+
+    fn wanted(keys: &[(&str, &str)]) -> HashSet<ChangelogKey> {
+        keys.iter()
+            .map(|(name, evr)| (name.to_string(), evr.to_string()))
+            .collect()
+    }
+
+    #[test]
+    fn test_parse_only_wanted_packages() {
+        todo!()
+    }
+
+    #[test]
+    fn test_parse_multiple_packages() {
+        todo!()
+    }
+
+    /// 版本对不上就没有 changelog（other.xml 里同一包的不同版本各自有条目）
+    #[test]
+    fn test_parse_ignores_other_versions() {
+        todo!()
+    }
+
+    #[test]
+    fn test_newer_than_installed_version() {
+        todo!()
+    }
+
+    fn package(name: &str, evr: &str, source: Option<&str>) -> ChangelogPackage {
+        todo!()
+    }
+
+    fn entry(timestamp: i64, text: &str) -> ChangelogEntry {
+        todo!()
+    }
+
+    /// 同源的多个二进制包合并到一条标题下，只用其中一份 changelog
+    #[test]
+    fn test_group_changelogs_merges_same_source() {
+        todo!()
+    }
+
+    /// 没有 sourcerpm 时按包名分组，不会互相吞掉
+    #[test]
+    fn test_group_changelogs_without_source() {
+        todo!()
+    }
+
+    /// 只显示比已安装版本更新的条目；过滤后为空的组不输出
+    #[test]
+    fn test_group_changelogs_skips_older_entries() {
+        todo!()
+    }
+
+    /// 标题里 epoch 非 0 时写成 `1:1.44.2-9.ule4`，与 dnf `str(pkg)` 一致
+    #[test]
+    fn test_changelog_package_label_with_epoch() {
+        todo!()
+    }
+
+    /// 同一个包同时出现在多个仓库时，标题里只列一次
+    #[test]
+    fn test_group_changelogs_dedups_packages() {
+        todo!()
+    }
+
+    /// 仓库没提供 changelog 的包直接跳过
+    #[test]
+    fn test_group_changelogs_skips_missing_packages() {
+        todo!()
+    }
+
+    #[test]
+    fn test_format_entry() {
+        todo!()
+    }
+}
