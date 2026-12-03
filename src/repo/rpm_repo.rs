@@ -180,7 +180,7 @@ impl RpmRepository {
 
 impl Repository for RpmRepository {
     fn id(&self) -> &str {
-        todo!()
+        &self.config.id
     }
 
     fn config(&self) -> &RepoConfig {
