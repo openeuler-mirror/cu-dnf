@@ -367,7 +367,11 @@ mod tests {
     }
 
     fn entry(timestamp: i64, text: &str) -> ChangelogEntry {
-        todo!()
+        ChangelogEntry {
+            timestamp,
+            author: "someone <s@example.com>".to_string(),
+            text: text.to_string(),
+        }
     }
 
     /// 同源的多个二进制包合并到一条标题下，只用其中一份 changelog
