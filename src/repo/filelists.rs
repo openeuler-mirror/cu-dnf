@@ -147,7 +147,35 @@ impl FilelistsIndex {
 
     /// 查包含指定路径的包
     pub fn find(&self, path: &str) -> Result<Vec<FilelistMatch>> {
-        todo!()
+        let mut stmt = self
+            .conn
+            .prepare(
+                "SELECT DISTINCT name, epoch, version, release, arch FROM files WHERE path = ?1",
+            )
+            .map_err(|e| CuDnfError::RepoError(format!("Failed to prepare query: {}", e)))?;
+
+        let rows = stmt
+            .query_map([path], |row| {
+                Ok(FilelistMatch {
+                    name: row.get(0)?,
+                    epoch: row.get(1)?,
+                    version: row.get(2)?,
+                    release: row.get(3)?,
+                    arch: row.get(4)?,
+                })
+            })
+            .map_err(|e| CuDnfError::RepoError(format!("Failed to query index: {}", e)))?;
+
+        let mut matches = Vec::new();
+        let mut seen = HashSet::new();
+        for row in rows {
+            let m = row.map_err(|e| CuDnfError::RepoError(format!("Failed to read row: {}", e)))?;
+            if seen.insert(m.nevra_key()) {
+                matches.push(m);
+            }
+        }
+
+        Ok(matches)
     }
 }
 
