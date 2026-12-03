@@ -408,7 +408,20 @@ mod tests {
     /// 没有 sourcerpm 时按包名分组，不会互相吞掉
     #[test]
     fn test_group_changelogs_without_source() {
-        todo!()
+        let packages = vec![
+            package("bash", "5.2-1.ule4", None),
+            package("zsh", "5.9-1.ule4", None),
+        ];
+        let mut changelogs = HashMap::new();
+        changelogs.insert(
+            ("bash".to_string(), "5.2-1.ule4".to_string()),
+            vec![entry(300, "- fix")],
+        );
+
+        let groups = group_changelogs(&packages, &changelogs, |_| None);
+
+        assert_eq!(groups.len(), 1);
+        assert_eq!(groups[0].title, "Changelogs for bash-5.2-1.ule4.x86_64");
     }
 
     /// 只显示比已安装版本更新的条目；过滤后为空的组不输出
