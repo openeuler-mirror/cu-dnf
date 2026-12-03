@@ -76,7 +76,50 @@ impl FilelistsIndex {
     /// 几百万行写进一个事务，因此关掉日志与同步写：这是可重建的缓存，
     /// 构建中断时宁可整体重来，也不要让回滚日志膨胀到几百 MB。
     pub fn build<R: BufRead>(&mut self, reader: R) -> Result<usize> {
-        todo!()
+        self.conn
+            .execute_batch("PRAGMA synchronous = OFF; PRAGMA journal_mode = OFF;")
+            .map_err(|e| CuDnfError::RepoError(format!("Failed to tune index db: {}", e)))?;
+
+        let tx = self
+            .conn
+            .transaction()
+            .map_err(|e| CuDnfError::RepoError(format!("Failed to start transaction: {}", e)))?;
+
+        let mut rows = 0usize;
+        {
+            let mut stmt = tx
+                .prepare(
+                    "INSERT INTO files (path, name, epoch, version, release, arch)
+                     VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+                )
+                .map_err(|e| CuDnfError::RepoError(format!("Failed to prepare insert: {}", e)))?;
+
+            MetadataParser::parse_filelists_all(reader, |path, m| {
+                if stmt
+                    .execute(rusqlite::params![
+                        path,
+                        m.name,
+                        m.epoch,
+                        m.version,
+                        m.release,
+                        m.arch,
+                    ])
+                    .is_ok()
+                {
+                    rows += 1;
+                }
+            })?;
+        }
+
+        tx.commit()
+            .map_err(|e| CuDnfError::RepoError(format!("Failed to commit index: {}", e)))?;
+
+        // 建完索引再补上路径索引，比边插边维护快得多
+        self.conn
+            .execute_batch("CREATE INDEX IF NOT EXISTS idx_files_path ON files(path);")
+            .map_err(|e| CuDnfError::RepoError(format!("Failed to index paths: {}", e)))?;
+
+        Ok(rows)
     }
 
     /// 查包含指定路径的包
