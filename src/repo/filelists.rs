@@ -241,7 +241,12 @@ mod tests {
 
     #[test]
     fn test_find_unknown_path_is_empty() {
-        todo!()
+        let (_dir, mut index) = temp_index("missing");
+        index
+            .build(std::io::BufReader::new(SAMPLE.as_bytes()))
+            .expect("build");
+
+        assert!(index.find("/usr/bin/nope").expect("find").is_empty());
     }
 
     #[test]
