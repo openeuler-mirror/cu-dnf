@@ -160,7 +160,11 @@ mod tests {
 
     #[test]
     fn test_rule_type_variants() {
-        todo!()
+        // 测试各种变体存在
+        let _ = RuleType::Requires;
+        let _ = RuleType::Conflicts;
+        let _ = RuleType::Obsoletes;
+        let _ = RuleType::Elevates;
     }
 
     #[test]
