@@ -528,13 +528,60 @@ impl RepoManager {
         &self,
         wanted: &HashSet<ChangelogKey>,
     ) -> Result<HashMap<ChangelogKey, Vec<ChangelogEntry>>> {
-        todo!()
+        let mut merged: HashMap<ChangelogKey, Vec<ChangelogEntry>> = HashMap::new();
+
+        for repo in &self.repos {
+            if !repo.is_available() || merged.len() >= wanted.len() {
+                continue;
+            }
+
+            if let Ok(found) = repo.changelogs(wanted) {
+                for (key, entries) in found {
+                    merged.entry(key).or_insert(entries);
+                }
+            }
+        }
+
+        Ok(merged)
     }
 
     /// 刷新所有仓库
     /// 返回成功刷新的仓库 ID 列表
     pub fn refresh_all(&mut self, force: bool) -> Result<Vec<String>> {
-        todo!()
+        let mut refreshed_repos = Vec::new();
+
+        for repo in &mut self.repos {
+            if repo.is_available() {
+                tracing::info!("Refreshing repository: {}", repo.id());
+
+                // 如果不是强制刷新，先检查是否需要刷新
+                if !force {
+                    if let Some(metadata) = repo.metadata() {
+                        let now = std::time::SystemTime::now()
+                            .duration_since(std::time::UNIX_EPOCH)
+                            .unwrap_or_default()
+                            .as_secs();
+                        // 如果元数据在 24 小时内，跳过刷新
+                        if now - metadata.timestamp < 86400 {
+                            tracing::debug!("Skipping repo {} - metadata still fresh", repo.id());
+                            continue;
+                        }
+                    }
+                }
+
+                match repo.refresh() {
+                    Ok(_) => {
+                        tracing::info!("Successfully refreshed repo: {}", repo.id());
+                        refreshed_repos.push(repo.id().to_string());
+                    }
+                    Err(e) => tracing::warn!("Failed to refresh repo {}: {}", repo.id(), e),
+                }
+            } else {
+                tracing::debug!("Skipping unavailable repo: {}", repo.id());
+            }
+        }
+
+        Ok(refreshed_repos)
     }
 
     /// 按需加载所有仓库的元数据（T-21）
@@ -562,7 +609,7 @@ impl RepoManager {
     /// 强制刷新所有仓库（忽略缓存时间）
     /// 返回成功刷新的仓库 ID 列表
     pub fn refresh_all_forced(&mut self) -> Result<Vec<String>> {
-        todo!()
+        self.refresh_all(true)
     }
 
     /// 获取缓存管理器
