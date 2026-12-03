@@ -72,7 +72,24 @@ impl RpmRepository {
     /// repomd.xml 只有几 KB，每次重新拉取即可拿到最新的位置与校验和。
     #[cfg(feature = "reqwest")]
     fn metadata_location(&self, kind: MetadataType) -> Result<(String, String)> {
-        todo!()
+        let baseurl = self.get_available_baseurl().ok_or_else(|| {
+            CuDnfError::RepoError(format!("No available baseurl for repo {}", self.id()))
+        })?;
+
+        let repomd_url = join_url(&baseurl, "repodata/repomd.xml");
+        let repomd_content = Client::new()
+            .get(&repomd_url)
+            .send()?
+            .error_for_status()?
+            .bytes()?;
+        let locations = MetadataParser::parse_repomd(&repomd_content)?;
+
+        let location =
+            MetadataParser::get_location(&locations, kind).ok_or_else(|| {
+                CuDnfError::RepoError(format!("No {:?} metadata for repo {}", kind, self.id()))
+            })?;
+
+        Ok((join_url(&baseurl, &location.path), location.checksum.clone()))
     }
 
     /// 下载某类元数据到仓库缓存目录（覆盖旧文件）
