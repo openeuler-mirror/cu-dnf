@@ -251,6 +251,12 @@ mod tests {
 
     #[test]
     fn test_is_built_before_and_after() {
-        todo!()
+        let (_dir, mut index) = temp_index("empty");
+        assert!(!index.is_built().expect("is_built"));
+
+        index
+            .build(std::io::BufReader::new(SAMPLE.as_bytes()))
+            .expect("build");
+        assert!(index.is_built().expect("is_built"));
     }
 }
