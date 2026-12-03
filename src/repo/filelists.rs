@@ -184,4 +184,49 @@ pub fn index_path(cache_dir: &Path) -> PathBuf {
     cache_dir.join("filelists.db")
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
 
+    /// 两个包的最小 filelists.xml
+    const SAMPLE: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
+<filelists xmlns="http://linux.duke.edu/metadata/filelists" packages="2">
+<package pkgid="aaa" name="coreutils" arch="x86_64">
+  <version epoch="0" ver="9.4" rel="11.ule4"/>
+  <file type="dir">/usr/bin</file>
+  <file>/usr/bin/ls</file>
+</package>
+<package pkgid="bbb" name="bash" arch="x86_64">
+  <version epoch="1" ver="5.2" rel="1.ule4"/>
+  <file>/usr/bin/bash</file>
+</package>
+</filelists>
+"#;
+
+    fn temp_index(name: &str) -> (tempfile::TempDir, FilelistsIndex) {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let index = FilelistsIndex::open(&index_path(dir.path())).expect("open index");
+        let _ = name;
+        (dir, index)
+    }
+
+    #[test]
+    fn test_build_and_find() {
+        todo!()
+    }
+
+    #[test]
+    fn test_find_respects_epoch_and_arch() {
+        todo!()
+    }
+
+    #[test]
+    fn test_find_unknown_path_is_empty() {
+        todo!()
+    }
+
+    #[test]
+    fn test_is_built_before_and_after() {
+        todo!()
+    }
+}
