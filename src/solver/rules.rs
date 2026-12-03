@@ -123,4 +123,83 @@ impl ConflictDetector {
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::package::{DepFlags, Dependency, Nevra};
+    use crate::repo::UpdateType;
 
+    fn create_test_solvable(name: &str) -> Solvable {
+        Solvable {
+            id: 0,
+            nevra: Nevra {
+                name: name.to_string(),
+                epoch: 0,
+                version: "1.0".to_string(),
+                release: "1".to_string(),
+                arch: "x86_64".to_string(),
+            },
+            repo_id: "test".to_string(),
+            requires: vec![],
+            provides: vec![],
+            conflicts: vec![],
+            obsoletes: vec![],
+            recommends: vec![],
+            suggests: vec![],
+            supplements: vec![],
+            enhances: vec![],
+            installed: false,
+            local_path: None,
+            download_size: 0,
+            installed_size: 0,
+            location: None,
+            checksum: None,
+            update_type: UpdateType::default(),
+        }
+    }
+
+    #[test]
+    fn test_rule_type_variants() {
+        todo!()
+    }
+
+    #[test]
+    fn test_rule_creation() {
+        todo!()
+    }
+
+    #[test]
+    fn test_problem_creation() {
+        todo!()
+    }
+
+    #[test]
+    fn test_problem_severity_order() {
+        todo!()
+    }
+
+    #[test]
+    fn test_conflict_detector_no_conflicts() {
+        todo!()
+    }
+
+    #[test]
+    fn test_conflict_detector_obsoletes() {
+        todo!()
+    }
+
+    #[test]
+    fn test_conflict_detector_conflicts() {
+        todo!()
+    }
+
+    #[test]
+    fn test_conflict_resolve_no_fatal() {
+        todo!()
+    }
+
+    #[test]
+    fn test_conflict_resolve_with_fatal() {
+        todo!()
+    }
+}
