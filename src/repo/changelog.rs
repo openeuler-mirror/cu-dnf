@@ -99,7 +99,7 @@ impl ChangelogPackage {
 
     /// other.xml 里的定位键
     pub fn key(&self) -> ChangelogKey {
-        todo!()
+        (self.name.clone(), self.evr.clone())
     }
 }
 
