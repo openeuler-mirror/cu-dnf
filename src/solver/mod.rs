@@ -8,8 +8,10 @@
 //! - 事务执行与回滚
 
 mod rules;
+#[allow(clippy::module_inception)]
+mod solver;
 
 
 pub use rules::{ConflictDetector, Problem, ProblemSeverity, Rule, RuleType};
-
+pub use solver::{Solvable, SolvableSet, SolverPolicy};
 
