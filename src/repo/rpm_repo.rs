@@ -113,7 +113,8 @@ impl RpmRepository {
     /// dnf 默认用 `SYNC_LAZY`：本地缓存没超过 `metadata_expire` 就不去联网，
     /// 只有 `--refresh`（`freshest_metadata`）才强制重新拉取。
     fn cache_is_fresh(&self) -> bool {
-        todo!()
+        self.cache_manager
+            .is_cache_valid(&self.config.id, MetadataType::Primary)
     }
 
     /// 从本地缓存加载 primary 元数据
