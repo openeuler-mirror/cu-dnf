@@ -169,7 +169,18 @@ mod tests {
 
     #[test]
     fn test_rule_creation() {
-        todo!()
+        let rule = Rule {
+            rule_type: RuleType::Requires,
+            from_id: 1,
+            to_id: 2,
+            dependency: "libfoo".to_string(),
+            satisfied: true,
+        };
+
+        assert_eq!(rule.rule_type, RuleType::Requires);
+        assert_eq!(rule.from_id, 1);
+        assert_eq!(rule.to_id, 2);
+        assert!(rule.satisfied);
     }
 
     #[test]
