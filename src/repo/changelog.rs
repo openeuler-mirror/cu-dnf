@@ -342,7 +342,18 @@ mod tests {
 
     #[test]
     fn test_newer_than_installed_version() {
-        todo!()
+        let entries = vec![
+            ChangelogEntry { timestamp: 300, author: "c".to_string(), text: "- c".to_string() },
+            ChangelogEntry { timestamp: 200, author: "b".to_string(), text: "- b".to_string() },
+            ChangelogEntry { timestamp: 100, author: "a".to_string(), text: "- a".to_string() },
+        ];
+
+        let newer = newer_than(&entries, Some(200));
+        assert_eq!(newer.len(), 1);
+        assert_eq!(newer[0].text, "- c");
+
+        // rpmdb 里没有 changelog 时全部输出（dnf 同口径）
+        assert_eq!(newer_than(&entries, None).len(), 3);
     }
 
     fn package(name: &str, evr: &str, source: Option<&str>) -> ChangelogPackage {
