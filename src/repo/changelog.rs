@@ -357,7 +357,13 @@ mod tests {
     }
 
     fn package(name: &str, evr: &str, source: Option<&str>) -> ChangelogPackage {
-        todo!()
+        ChangelogPackage {
+            name: name.to_string(),
+            evr: evr.to_string(),
+            arch: "x86_64".to_string(),
+            epoch: None,
+            source: source.map(|s| s.to_string()),
+        }
     }
 
     fn entry(timestamp: i64, text: &str) -> ChangelogEntry {
