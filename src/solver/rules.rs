@@ -273,7 +273,22 @@ mod tests {
 
     #[test]
     fn test_conflict_resolve_no_fatal() {
-        todo!()
+        let problems = vec![
+            Problem {
+                description: "Warning problem".to_string(),
+                rules: vec![],
+                severity: ProblemSeverity::Warning,
+            },
+            Problem {
+                description: "Error problem".to_string(),
+                rules: vec![],
+                severity: ProblemSeverity::Error,
+            },
+        ];
+
+        let result = ConflictDetector::resolve(&problems, &mut Transaction::new());
+        // 没有 Fatal 级别的问题，应该返回 true
+        assert!(result);
     }
 
     #[test]
