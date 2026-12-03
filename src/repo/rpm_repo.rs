@@ -126,7 +126,7 @@ impl Repository for RpmRepository {
     }
 
     fn is_available(&self) -> bool {
-        todo!()
+        self.get_available_baseurl().is_some()
     }
 
     fn refresh(&mut self) -> Result<()> {
