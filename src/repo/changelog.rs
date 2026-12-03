@@ -91,7 +91,10 @@ impl ChangelogPackage {
     ///
     /// 与 dnf `str(pkg)` 同款：epoch 非 0 时显示为 `1:1.44.2-9.ule4`。
     pub fn label(&self) -> String {
-        todo!()
+        match self.epoch {
+            Some(epoch) if epoch > 0 => format!("{}-{}:{}.{}", self.name, epoch, self.evr, self.arch),
+            _ => format!("{}-{}.{}", self.name, self.evr, self.arch),
+        }
     }
 
     /// other.xml 里的定位键
