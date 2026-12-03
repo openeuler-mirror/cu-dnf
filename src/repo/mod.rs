@@ -8,6 +8,7 @@ mod changelog;
 mod filelists;
 mod metadata;
 mod repository;
+mod rpm_repo;
 
 pub use cache::{CacheConfig, CacheManager};
 pub use changelog::{
@@ -20,4 +21,4 @@ pub use metadata::{
     UpdateType,
 };
 pub use repository::{MetadataLocation, MetadataType, RepoMetadata, Repository};
-
+pub use rpm_repo::{decompress_metadata, RepoManager, RpmRepository};

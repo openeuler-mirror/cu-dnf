@@ -1,0 +1,217 @@
+//! RPM repository implementation and repository manager
+
+use crate::config::{Config, RepoConfig};
+use crate::error::{CuDnfError, Result};
+use crate::repo::PackageInfo;
+use crate::repo::{
+    index_path, parse_changelogs, CacheConfig, CacheManager, ChangelogEntry, ChangelogKey,
+    FilelistsIndex, MetadataParser, MetadataType, RepoMetadata, Repository,
+};
+use std::collections::{HashMap, HashSet};
+use std::fs;
+use std::path::PathBuf;
+
+#[cfg(feature = "reqwest")]
+use flate2::read::GzDecoder;
+#[cfg(feature = "reqwest")]
+use reqwest::blocking::Client;
+#[cfg(feature = "reqwest")]
+use std::io::{BufRead, Read};
+
+/// 把相对路径拼到 baseurl 后面
+fn join_url(baseurl: &str, path: &str) -> String {
+    todo!()
+}
+
+/// 解压仓库元数据（自动检测 gzip/zstd 压缩格式）
+/// gzip magic: 1f 8b | zstd magic: 28 b5 2f fd
+#[cfg(feature = "reqwest")]
+pub fn decompress_metadata(data: &[u8]) -> crate::error::Result<Vec<u8>> {
+    todo!()
+}
+
+/// RPM 仓库实现
+pub struct RpmRepository {
+    config: RepoConfig,
+    metadata: Option<RepoMetadata>,
+    cache_manager: CacheManager,
+    /// 仓库中的包列表
+    packages: Vec<PackageInfo>,
+}
+
+impl RpmRepository {
+    /// 从配置创建仓库
+    pub fn from_config(config: RepoConfig, cache_manager: CacheManager) -> Self {
+        todo!()
+    }
+
+    /// 获取仓库中的所有包
+    pub fn packages(&self) -> &[PackageInfo] {
+        todo!()
+    }
+
+    /// 从 repomd.xml 取某类元数据的下载地址与校验和
+    ///
+    /// 这些文件很大（压缩后十几 MB、解压后几百 MB），只在真正需要时才拉取；
+    /// repomd.xml 只有几 KB，每次重新拉取即可拿到最新的位置与校验和。
+    #[cfg(feature = "reqwest")]
+    fn metadata_location(&self, kind: MetadataType) -> Result<(String, String)> {
+        todo!()
+    }
+
+    /// 下载某类元数据到仓库缓存目录（覆盖旧文件）
+    #[cfg(feature = "reqwest")]
+    fn download_metadata(&self, kind: MetadataType, url: &str) -> Result<PathBuf> {
+        todo!()
+    }
+
+    /// 元数据缓存是否还能用（T-21）
+    ///
+    /// dnf 默认用 `SYNC_LAZY`：本地缓存没超过 `metadata_expire` 就不去联网，
+    /// 只有 `--refresh`（`freshest_metadata`）才强制重新拉取。
+    fn cache_is_fresh(&self) -> bool {
+        todo!()
+    }
+
+    /// 从本地缓存加载 primary 元数据
+    #[cfg(feature = "reqwest")]
+    fn load_from_cache(&mut self) -> Result<()> {
+        todo!()
+    }
+
+    /// 解压并解析 primary 元数据（下载或读缓存后共用）
+    #[cfg(feature = "reqwest")]
+    fn store_primary(&mut self, content: &[u8], timestamp: u64) -> Result<()> {
+        todo!()
+    }
+
+    /// 获取可用的 baseurl
+    pub fn get_available_baseurl(&self) -> Option<String> {
+        todo!()
+    }
+}
+
+impl Repository for RpmRepository {
+    fn id(&self) -> &str {
+        todo!()
+    }
+
+    fn config(&self) -> &RepoConfig {
+        todo!()
+    }
+
+    fn metadata(&self) -> Option<&RepoMetadata> {
+        todo!()
+    }
+
+    fn is_available(&self) -> bool {
+        todo!()
+    }
+
+    fn refresh(&mut self) -> Result<()> {
+        todo!()
+    }
+
+    /// 按需加载元数据：`--refresh` 强制重新下载，否则优先用未过期的本地缓存
+    fn load_metadata(&mut self, force: bool) -> Result<()> {
+        todo!()
+    }
+
+    fn cache_path(&self) -> PathBuf {
+        todo!()
+    }
+
+    fn list_packages(&self) -> Vec<&PackageInfo> {
+        todo!()
+    }
+
+    fn find_file_providers(&self, path: &str) -> Result<Vec<PackageInfo>> {
+        todo!()
+    }
+
+    /// 从 other.xml 取 changelog（`check-update --changelog` 的数据源）
+    ///
+    /// other.xml 解压后同样很大，因此按需下载一次并留在缓存里，
+    /// 用 repomd 登记的校验和判断是否过期（仓库刷新时校验和会变）。
+    fn changelogs(
+        &self,
+        wanted: &HashSet<ChangelogKey>,
+    ) -> Result<HashMap<ChangelogKey, Vec<ChangelogEntry>>> {
+        todo!()
+    }
+}
+
+/// 打开压缩的元数据文件，返回流式解压后的读取器
+///
+/// 自动识别 zstd / gzip，按流式解压，避免把解压后的几百 MB 一次性读入内存。
+#[cfg(feature = "reqwest")]
+fn open_metadata_reader(path: &std::path::Path) -> Result<Box<dyn std::io::BufRead>> {
+    todo!()
+}
+
+/// 仓库管理器
+pub struct RepoManager {
+    repos: Vec<Box<dyn Repository>>,
+    cache_manager: CacheManager,
+}
+
+impl RepoManager {
+    /// 创建新的仓库管理器
+    pub fn new(config: &Config) -> Self {
+        todo!()
+    }
+
+    /// 获取所有仓库
+    pub fn repos(&self) -> &[Box<dyn Repository>] {
+        todo!()
+    }
+
+    /// 根据 ID 获取仓库
+    pub fn get_repo(&self, id: &str) -> Option<&dyn Repository> {
+        todo!()
+    }
+
+    /// 找出所有仓库中包含指定文件路径的包（`provides <path>`）
+    ///
+    /// 单个仓库失败不影响其它仓库，只在全部失败时才报错。
+    pub fn find_file_providers(&self, path: &str) -> Result<Vec<PackageInfo>> {
+        todo!()
+    }
+
+    /// 取指定包的 changelog，跨仓库合并（先命中的仓库优先）
+    ///
+    /// 只有带 `--changelog` 时才需要 other.xml，没提供这份元数据的仓库直接跳过。
+    pub fn changelogs(
+        &self,
+        wanted: &HashSet<ChangelogKey>,
+    ) -> Result<HashMap<ChangelogKey, Vec<ChangelogEntry>>> {
+        todo!()
+    }
+
+    /// 刷新所有仓库
+    /// 返回成功刷新的仓库 ID 列表
+    pub fn refresh_all(&mut self, force: bool) -> Result<Vec<String>> {
+        todo!()
+    }
+
+    /// 按需加载所有仓库的元数据（T-21）
+    ///
+    /// `--refresh` 时强制重新下载，否则缓存没过期就直接用本地的，
+    /// 对应 dnf 的 `SYNC_LAZY` 与 `--refresh` 的 `freshest_metadata`。
+    pub fn load_all(&mut self, force: bool) -> Result<Vec<String>> {
+        todo!()
+    }
+
+    /// 强制刷新所有仓库（忽略缓存时间）
+    /// 返回成功刷新的仓库 ID 列表
+    pub fn refresh_all_forced(&mut self) -> Result<Vec<String>> {
+        todo!()
+    }
+
+    /// 获取缓存管理器
+    pub fn cache_manager(&self) -> &CacheManager {
+        todo!()
+    }
+}
+
+
