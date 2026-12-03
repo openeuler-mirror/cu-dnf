@@ -188,7 +188,7 @@ impl Repository for RpmRepository {
     }
 
     fn metadata(&self) -> Option<&RepoMetadata> {
-        todo!()
+        self.metadata.as_ref()
     }
 
     fn is_available(&self) -> bool {
