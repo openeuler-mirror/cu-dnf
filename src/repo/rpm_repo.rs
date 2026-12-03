@@ -63,7 +63,7 @@ impl RpmRepository {
 
     /// 获取仓库中的所有包
     pub fn packages(&self) -> &[PackageInfo] {
-        todo!()
+        &self.packages
     }
 
     /// 从 repomd.xml 取某类元数据的下载地址与校验和
