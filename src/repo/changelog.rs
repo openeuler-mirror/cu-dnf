@@ -37,7 +37,15 @@ impl ChangelogEntry {
     ///
     /// 时间与 dnf 的 `strftime("%c")` 一致，取本地时区。
     pub fn format(&self) -> String {
-        todo!()
+        use chrono::TimeZone;
+
+        let when = chrono::Local
+            .timestamp_opt(self.timestamp, 0)
+            .single()
+            .map(|t| t.format("%c").to_string())
+            .unwrap_or_else(|| self.timestamp.to_string());
+
+        format!("* {} {}\n{}", when, self.author, self.text)
     }
 }
 
