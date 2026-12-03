@@ -377,7 +377,32 @@ mod tests {
     /// 同源的多个二进制包合并到一条标题下，只用其中一份 changelog
     #[test]
     fn test_group_changelogs_merges_same_source() {
-        todo!()
+        let packages = vec![
+            package("NetworkManager", "1.44.2-9.ule4", Some("NetworkManager")),
+            package("NetworkManager-libnm", "1.44.2-9.ule4", Some("NetworkManager")),
+            package("zsh", "5.9-1.ule4", Some("zsh")),
+        ];
+        let mut changelogs = HashMap::new();
+        changelogs.insert(
+            ("NetworkManager".to_string(), "1.44.2-9.ule4".to_string()),
+            vec![entry(300, "- fix")],
+        );
+        changelogs.insert(
+            ("zsh".to_string(), "5.9-1.ule4".to_string()),
+            vec![entry(200, "- initial")],
+        );
+
+        let groups = group_changelogs(&packages, &changelogs, |_| None);
+
+        assert_eq!(groups.len(), 2);
+        assert_eq!(
+            groups[0].title,
+            "Changelogs for NetworkManager-1.44.2-9.ule4.x86_64, \
+             NetworkManager-libnm-1.44.2-9.ule4.x86_64"
+        );
+        assert_eq!(groups[0].entries.len(), 1);
+        // 输出按源码包名排序
+        assert_eq!(groups[1].title, "Changelogs for zsh-5.9-1.ule4.x86_64");
     }
 
     /// 没有 sourcerpm 时按包名分组，不会互相吞掉
