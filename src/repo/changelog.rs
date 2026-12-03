@@ -334,7 +334,10 @@ mod tests {
     /// 版本对不上就没有 changelog（other.xml 里同一包的不同版本各自有条目）
     #[test]
     fn test_parse_ignores_other_versions() {
-        todo!()
+        let changelogs =
+            parse_changelogs(OTHER_XML.as_bytes(), &wanted(&[("bash", "5.2.15-13.ule4")])).unwrap();
+
+        assert!(changelogs.is_empty());
     }
 
     #[test]
