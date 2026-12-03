@@ -95,7 +95,7 @@ impl Solvable {
 
     /// 获取完整名称
     pub fn full_name(&self) -> String {
-        todo!()
+        self.nevra.to_string()
     }
 }
 
