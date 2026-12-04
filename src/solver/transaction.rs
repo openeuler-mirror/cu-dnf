@@ -2191,7 +2191,23 @@ impl TransactionExecutor {
 
     /// 在下载目录中查找指定包名对应的 RPM 文件
     pub fn find_cached_rpm(&self, name: &str) -> Option<std::path::PathBuf> {
-        todo!()
+        let prefix = format!("{}-", name);
+        let mut candidates: Vec<std::path::PathBuf> = std::fs::read_dir(&self.download_dir)
+            .ok()?
+            .filter_map(|entry| entry.ok())
+            .map(|entry| entry.path())
+            .filter(|path| {
+                path.extension().map(|ext| ext == "rpm").unwrap_or(false)
+                    && path
+                        .file_name()
+                        .and_then(|file| file.to_str())
+                        .map(|file| file.starts_with(&prefix))
+                        .unwrap_or(false)
+            })
+            .collect();
+        // 结果稳定：按文件名排序后取第一个
+        candidates.sort();
+        candidates.into_iter().next()
     }
 
     /// 用 `rpm --install --nodeps` 安装指定 RPM 文件
@@ -2203,12 +2219,51 @@ impl TransactionExecutor {
         nevra: &Nevra,
         phase: &str,
     ) -> Result<(), CuDnfError> {
-        todo!()
+        let output = crate::rpm::command()
+            .arg("--install")
+            .arg("--nodeps")
+            .arg(rpm_path)
+            .output()
+            .map_err(|e| CuDnfError::TransactionError(format!("Failed to execute rpm: {}", e)))?;
+
+        if !output.status.success() {
+            let stderr = String::from_utf8_lossy(&output.stderr);
+            return Err(CuDnfError::TransactionError(format!(
+                "{} failed for {}: {}",
+                phase,
+                nevra,
+                stderr.trim()
+            )));
+        }
+
+        Ok(())
     }
 
     /// 回滚恢复旧版本
     fn rollback_restore_old(&self, item: &RollbackItem) -> Result<(), CuDnfError> {
-        todo!()
+        if let Some(ref nevra) = item.nevra {
+            tracing::info!("Rollback: restoring old version of {}", nevra);
+            // 尝试用备份路径中的旧版本 RPM 恢复
+            if let Some(ref backup) = item.backup_path {
+                if backup.as_os_str().is_empty() {
+                    return Ok(());
+                }
+                let output = crate::rpm::command()
+                    .arg("--upgrade")
+                    .arg("--nodeps")
+                    .arg("--oldpackage")
+                    .arg(backup)
+                    .output()
+                    .map_err(|e| {
+                        CuDnfError::TransactionError(format!("Rollback rpm failed: {}", e))
+                    })?;
+                if !output.status.success() {
+                    let stderr = String::from_utf8_lossy(&output.stderr);
+                    tracing::warn!("Rollback restore failed for {}: {}", nevra, stderr);
+                }
+            }
+        }
+        Ok(())
     }
 
     /// 回滚删除新包
