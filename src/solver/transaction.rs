@@ -1107,12 +1107,12 @@ impl RollbackInfo {
 
     /// 添加回滚项
     pub fn add_item(&mut self, item: RollbackItem) {
-        todo!()
+        self.items.push(item);
     }
 
     /// 添加卸载回滚
     pub fn add_uninstall(&mut self, nevra: Nevra) {
-        todo!()
+        self.items.push(RollbackItem::uninstall(nevra));
     }
 
     /// 添加带来源 RPM 路径的卸载回滚
@@ -1120,7 +1120,9 @@ impl RollbackInfo {
     /// 删除系统上已安装的包后，回滚时若缓存中留有同名 RPM，
     /// 记录其路径可以让回滚直接使用该文件重新安装。
     pub fn add_uninstall_with_source(&mut self, nevra: Nevra, rpm_path: Option<std::path::PathBuf>) {
-        todo!()
+        let mut item = RollbackItem::uninstall(nevra);
+        item.backup_path = rpm_path;
+        self.items.push(item);
     }
 
     /// 添加恢复旧版本回滚
