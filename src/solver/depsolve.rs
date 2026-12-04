@@ -1328,7 +1328,31 @@ impl DependencySolver {
         temp_mark: &mut std::collections::HashSet<String>,
         result: &mut Vec<&'a Solvable>,
     ) {
-        todo!()
+        let name = &pkg.nevra.name;
+
+        if temp_mark.contains(name) {
+            // 检测到循环依赖，跳过
+            return;
+        }
+
+        if visited.contains(name) {
+            return;
+        }
+
+        temp_mark.insert(name.to_string());
+
+        // 递归访问依赖
+        for dep in &pkg.requires {
+            if let Ok(candidates) = self.find_candidates(&dep.name) {
+                if let Some(dep_pkg) = candidates.first() {
+                    self.topological_sort_visit(dep_pkg, visited, temp_mark, result);
+                }
+            }
+        }
+
+        temp_mark.remove(name);
+        visited.insert(name.to_string());
+        result.push(pkg);
     }
 }
 
@@ -1353,7 +1377,144 @@ pub struct SolveStats {
 /// 通过 rpm -q --whatprovides 查询哪个已安装包提供指定文件路径
 /// 用于解析文件路径依赖（如 /sbin/ldconfig），RPM 通过文件列表而非 provides 匹配
 fn query_rpm_file_provider(file_path: &str) -> Option<String> {
-    todo!()
+    crate::rpm::command()
+        .args(["-q", "--whatprovides", "--queryformat", "%{NAME}", file_path])
+        .output()
+        .ok()
+        .and_then(|out| {
+            if out.status.success() {
+                let name = String::from_utf8_lossy(&out.stdout).trim().to_string();
+                if !name.is_empty() {
+                    return Some(name);
+                }
+            }
+            None
+        })
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::package::Nevra;
 
+    /// 创建测试用求解器
+    fn create_test_solver() -> DependencySolver {
+        let solver_config = SolverConfig::default();
+        // 手动创建，避免依赖 Config 的 Default 实现
+        DependencySolver {
+            config: solver_config,
+            installed: SolvableSet::new(),
+            available: SolvableSet::new(),
+        }
+    }
+
+    /// 创建测试用 Solvable
+    fn create_test_solvable(name: &str, version: &str, installed: bool) -> super::Solvable {
+        todo!()
+    }
+
+    #[test]
+    fn test_solver_config_default() {
+        todo!()
+    }
+
+    /// `--best` / `--nobest`：候选选择随策略变化（T-22）
+    #[test]
+    fn test_select_best_candidate_honors_policy() {
+        todo!()
+    }
+
+    #[test]
+    fn test_solve_job_default() {
+        todo!()
+    }
+
+    #[test]
+    fn test_solve_job_default_local_empty() {
+        todo!()
+    }
+
+    /// 构造「待装 foo 与已装 bar 冲突」的求解器
+    fn conflicting_solver(installed_version: &str, conflict: Dependency) -> DependencySolver {
+        todo!()
+    }
+
+    fn dependency(name: &str, version: Option<&str>, flags: DepFlags) -> Dependency {
+        todo!()
+    }
+
+    /// `Conflicts:` 挡住安装：不带 `--allowerasing` 时报 problem（dnf 同口径）
+    #[test]
+    fn test_conflict_blocks_install_without_allowerasing() {
+        todo!()
+    }
+
+    /// `--allowerasing`：冲突的已安装包作为 Remove 项进入事务
+    #[test]
+    fn test_allowerasing_erases_conflicting_package() {
+        todo!()
+    }
+
+    /// 带版本约束的 Conflicts 不该误伤（`bar < 3` 对已装的 bar-3.16 不成立）
+    #[test]
+    fn test_versioned_conflict_out_of_range_is_no_problem() {
+        todo!()
+    }
+
+    /// `install ./x.rpm` 时必须选中带本地文件路径的候选，
+    /// 而不是仓库里版本更高的同名包（dnf `@commandline` 的语义）
+    #[test]
+    fn test_install_local_prefers_cmdline_candidate() {
+        todo!()
+    }
+
+    #[test]
+    fn test_solver_result_creation() {
+        todo!()
+    }
+
+    #[test]
+    fn test_dependency_solver_from_config() {
+        todo!()
+    }
+
+    #[test]
+    fn test_load_installed() {
+        todo!()
+    }
+
+    #[test]
+    fn test_load_available() {
+        todo!()
+    }
+
+    #[test]
+    fn test_check_satisfiable() {
+        todo!()
+    }
+
+    #[test]
+    fn test_resolve_result_creation() {
+        todo!()
+    }
+
+    #[test]
+    fn test_unresolved_dep() {
+        todo!()
+    }
+
+    #[test]
+    fn test_circular_dep() {
+        todo!()
+    }
+
+    #[test]
+    fn test_dep_node() {
+        todo!()
+    }
+
+    #[test]
+    fn test_solve_stats_default() {
+        todo!()
+    }
+}
