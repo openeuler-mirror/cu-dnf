@@ -1038,12 +1038,24 @@ pub struct RollbackItem {
 impl RollbackItem {
     /// 创建卸载回滚项
     pub fn uninstall(nevra: Nevra) -> Self {
-        todo!()
+        Self {
+            operation: RollbackOperation::Uninstall,
+            nevra: Some(nevra),
+            file_path: None,
+            backup_path: None,
+            description: "Uninstall package".to_string(),
+        }
     }
 
     /// 创建恢复旧版本回滚项
     pub fn restore_old(nevra: Nevra, backup_path: std::path::PathBuf) -> Self {
-        todo!()
+        Self {
+            operation: RollbackOperation::RestoreOldVersion,
+            nevra: Some(nevra),
+            file_path: None,
+            backup_path: Some(backup_path),
+            description: "Restore old version".to_string(),
+        }
     }
 
     /// 创建删除新包回滚项
@@ -1062,7 +1074,13 @@ impl RollbackItem {
         original_path: std::path::PathBuf,
         backup_path: std::path::PathBuf,
     ) -> Self {
-        todo!()
+        Self {
+            operation: RollbackOperation::RestoreFile,
+            nevra: None,
+            file_path: Some(original_path),
+            backup_path: Some(backup_path),
+            description: "Restore original file".to_string(),
+        }
     }
 }
 
