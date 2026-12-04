@@ -2292,17 +2292,73 @@ impl TransactionExecutor {
     /// 回滚语义是“把该版本的包再装一遍”，因此与 [`Self::rollback_uninstall`]
     /// 共用同一套 RPM 查找与安装逻辑。
     fn rollback_reinstall(&self, item: &RollbackItem) -> Result<(), CuDnfError> {
-        todo!()
+        let Some(ref nevra) = item.nevra else {
+            return Ok(());
+        };
+        tracing::info!("Rollback: reinstalling {} from cache", nevra);
+
+        let exact = self.download_dir.join(format!(
+            "{}-{}-{}.{}.rpm",
+            nevra.name, nevra.version, nevra.release, nevra.arch
+        ));
+        if exact.exists() {
+            return self.rpm_reinstall(&exact.to_string_lossy(), nevra);
+        }
+
+        match self.find_cached_rpm(&nevra.name) {
+            Some(found) => self.rpm_reinstall(&found.to_string_lossy(), nevra),
+            None => {
+                tracing::warn!(
+                    "Rollback: cannot reinstall {} because no cached RPM was found in {}",
+                    nevra,
+                    self.download_dir.display()
+                );
+                Ok(())
+            }
+        }
     }
 
     /// 用 `rpm --upgrade --nodeps --replacepkgs` 重新安装指定 RPM 文件
     fn rpm_reinstall(&self, rpm_path: &str, nevra: &Nevra) -> Result<(), CuDnfError> {
-        todo!()
+        let output = crate::rpm::command()
+            .arg("--upgrade")
+            .arg("--nodeps")
+            .arg("--replacepkgs")
+            .arg(rpm_path)
+            .output()
+            .map_err(|e| CuDnfError::TransactionError(format!("Failed to execute rpm: {}", e)))?;
+
+        if !output.status.success() {
+            let stderr = String::from_utf8_lossy(&output.stderr);
+            return Err(CuDnfError::TransactionError(format!(
+                "rollback reinstall failed for {}: {}",
+                nevra,
+                stderr.trim()
+            )));
+        }
+
+        Ok(())
     }
 
     /// 回滚恢复文件
     fn rollback_restore_file(&self, item: &RollbackItem) -> Result<(), CuDnfError> {
-        todo!()
+        if let (Some(ref original), Some(ref backup)) = (&item.file_path, &item.backup_path) {
+            if backup.as_os_str().is_empty() {
+                return Ok(());
+            }
+            tracing::info!(
+                "Rollback: restoring file from {:?} to {:?}",
+                backup,
+                original
+            );
+            std::fs::copy(backup, original).map_err(|e| {
+                CuDnfError::IoError(std::io::Error::new(
+                    std::io::ErrorKind::Other,
+                    format!("Rollback file copy failed: {}", e),
+                ))
+            })?;
+        }
+        Ok(())
     }
 
     /// 触发下载开始回调
