@@ -1150,7 +1150,7 @@ impl RollbackInfo {
 
     /// 获取回滚项数量
     pub fn len(&self) -> usize {
-        todo!()
+        self.items.len()
     }
 
     /// 检查是否为空
@@ -1184,7 +1184,7 @@ pub struct TransactionExecutorConfig {
 
 /// 默认 RPM 下载目录（`--installroot` 时会被放到根目录下，P6）
 pub fn default_download_dir() -> PathBuf {
-    todo!()
+    crate::rpm::under_root("/var/cache/cu-dnf/packages")
 }
 
 impl Default for TransactionExecutorConfig {
@@ -1302,7 +1302,7 @@ impl TransactionExecutor {
 
     /// 获取下载目录
     pub fn download_dir(&self) -> &Path {
-        todo!()
+        &self.download_dir
     }
 
     /// 获取配置
