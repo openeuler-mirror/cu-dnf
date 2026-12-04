@@ -60,7 +60,7 @@ pub struct TransactionItem {
 impl TransactionItem {
     /// 该包是否来自命令行指定的本地 RPM 文件
     pub fn is_local(&self) -> bool {
-        todo!()
+        self.local_path.is_some()
     }
 }
 
@@ -160,7 +160,7 @@ impl TransactionProgress {
 
     /// 检查是否完成
     pub fn is_complete(&self) -> bool {
-        todo!()
+        self.completed >= self.total
     }
 }
 
@@ -247,7 +247,7 @@ impl Transaction {
 
     /// 检查是否为空
     pub fn is_empty(&self) -> bool {
-        todo!()
+        self.items.is_empty()
     }
 
     /// 获取项目数
