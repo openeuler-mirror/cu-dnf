@@ -1709,17 +1709,94 @@ impl TransactionExecutor {
 
     /// 执行升级
     fn execute_upgrade(&self, item: &TransactionItem) -> Result<String, CuDnfError> {
-        todo!()
+        let rpm_path = self.download_dir.join(&format!(
+            "{}-{}-{}.{}.rpm",
+            item.nevra.name, item.nevra.version, item.nevra.release, item.nevra.arch
+        ));
+        tracing::info!(
+            "Upgrading package: {} from {:?}",
+            item.nevra,
+            rpm_path
+        );
+
+        let output = crate::rpm::command()
+            .arg("--upgrade")
+            .arg("--nodeps")
+            .arg(&rpm_path)
+            .output()
+            .map_err(|e| CuDnfError::TransactionError(format!("Failed to execute rpm: {}", e)))?;
+
+        let stderr = String::from_utf8_lossy(&output.stderr).to_string();
+
+        if !output.status.success() {
+            return Err(CuDnfError::TransactionError(format!(
+                "rpm upgrade failed for {}: {}",
+                item.nevra.name, stderr
+            )));
+        }
+
+        Ok(stderr)
     }
 
     /// 执行降级
     fn execute_downgrade(&self, item: &TransactionItem) -> Result<String, CuDnfError> {
-        todo!()
+        let rpm_path = self.download_dir.join(&format!(
+            "{}-{}-{}.{}.rpm",
+            item.nevra.name, item.nevra.version, item.nevra.release, item.nevra.arch
+        ));
+        tracing::info!(
+            "Downgrading package: {} from {:?}",
+            item.nevra,
+            rpm_path
+        );
+
+        let output = crate::rpm::command()
+            .arg("--upgrade")
+            .arg("--nodeps")
+            .arg("--oldpackage")
+            .arg(&rpm_path)
+            .output()
+            .map_err(|e| CuDnfError::TransactionError(format!("Failed to execute rpm: {}", e)))?;
+
+        let stderr = String::from_utf8_lossy(&output.stderr).to_string();
+
+        if !output.status.success() {
+            return Err(CuDnfError::TransactionError(format!(
+                "rpm downgrade failed for {}: {}",
+                item.nevra.name, stderr
+            )));
+        }
+
+        Ok(stderr)
     }
 
     /// 执行重装
     fn execute_reinstall(&self, item: &TransactionItem) -> Result<String, CuDnfError> {
-        todo!()
+        let rpm_path = self.rpm_file_path(item);
+        tracing::info!(
+            "Reinstalling package: {} from {:?}",
+            item.nevra,
+            rpm_path
+        );
+
+        let output = crate::rpm::command()
+            .arg("--upgrade")
+            .arg("--nodeps")
+            .arg("--replacepkgs")
+            .arg(&rpm_path)
+            .output()
+            .map_err(|e| CuDnfError::TransactionError(format!("Failed to execute rpm: {}", e)))?;
+
+        let stderr = String::from_utf8_lossy(&output.stderr).to_string();
+
+        if !output.status.success() {
+            return Err(CuDnfError::TransactionError(format!(
+                "rpm reinstall failed for {}: {}",
+                item.nevra.name, stderr
+            )));
+        }
+
+        Ok(stderr)
     }
 
     /// 执行删除
