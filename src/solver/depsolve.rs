@@ -162,7 +162,78 @@ impl DependencySolver {
 
     /// 求解依赖
     pub fn solve(&self, job: &SolveJob) -> Result<SolverResult> {
-        todo!()
+        // 构建问题图
+        let mut problem_graph = ProblemGraph::new();
+
+        // 添加安装请求
+        for name in &job.install {
+            problem_graph.add_install(name.clone());
+        }
+
+        // 添加本地 RPM 安装请求（`install ./x.rpm` / `--local`）
+        for name in &job.install_local {
+            problem_graph.add_install_local(name.clone());
+        }
+
+        // 添加删除请求
+        for name in &job.remove {
+            problem_graph.add_remove(name.clone());
+        }
+
+        // 添加更新请求
+        for name in &job.update {
+            problem_graph.add_update(name.clone());
+        }
+
+        // 添加降级请求
+        for name in &job.downgrade {
+            problem_graph.add_downgrade(name.clone());
+        }
+        problem_graph.downgrade_targets = job.downgrade_targets.clone();
+
+        // 添加重装请求
+        for name in &job.reinstall {
+            problem_graph.add_reinstall(name.clone());
+        }
+
+        // 添加发行版同步请求
+        for name in &job.distrosync {
+            problem_graph.add_distrosync(name.clone());
+        }
+
+        // 求解
+        let mut transaction = self.resolve_dependencies(&problem_graph)?;
+        // 去重：同一个包可能通过不同依赖链被多次加入事务
+        transaction.deduplicate();
+
+        // `Conflicts:` 检查与 `--allowerasing` 处理（T-22）
+        let problems = if job.check_conflicts {
+            self.resolve_conflicts(&mut transaction, job.allow_erasing)
+        } else {
+            Vec::new()
+        };
+
+        // 记录用户显式请求的包名，用于输出时区分用户请求与依赖
+        transaction.user_requested = problem_graph
+            .required
+            .iter()
+            .chain(&problem_graph.reinstall)
+            .chain(&problem_graph.distrosync)
+            .cloned()
+            .collect();
+
+        let result = SolverResult {
+            transaction,
+            success: problems.is_empty(),
+            problems,
+        };
+
+        // 调试输出
+        if self.config.debug_solver {
+            self.debug_dump(job, &result);
+        }
+
+        Ok(result)
     }
 
     /// 输出求解器调试信息
