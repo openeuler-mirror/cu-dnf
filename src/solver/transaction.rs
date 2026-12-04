@@ -684,7 +684,8 @@ impl TransactionExecutor {
 
     /// 设置仓库 URL 映射 (repo_id → baseurl)
     pub fn with_repo_urls(mut self, urls: HashMap<String, String>) -> Self {
-        todo!()
+        self.repo_urls = urls;
+        self
     }
 
     /// 获取下载目录
@@ -901,7 +902,22 @@ impl TransactionExecutor {
 
     /// 回滚删除新包
     fn rollback_remove_new(&self, item: &RollbackItem) -> Result<(), CuDnfError> {
-        todo!()
+        if let Some(ref nevra) = item.nevra {
+            tracing::info!("Rollback: removing new package {}", nevra);
+            let output = crate::rpm::command()
+                .arg("--erase")
+                .arg("--nodeps")
+                .arg(&nevra.name)
+                .output()
+                .map_err(|e| {
+                    CuDnfError::TransactionError(format!("Rollback rpm remove failed: {}", e))
+                })?;
+            if !output.status.success() {
+                let stderr = String::from_utf8_lossy(&output.stderr);
+                tracing::warn!("Rollback remove failed for {}: {}", nevra.name, stderr);
+            }
+        }
+        Ok(())
     }
 
     /// 回滚重新安装
@@ -966,7 +982,7 @@ impl TransactionExecutor {
 
 impl Default for TransactionExecutor {
     fn default() -> Self {
-        todo!()
+        Self::new()
     }
 }
 
