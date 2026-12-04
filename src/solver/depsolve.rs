@@ -225,7 +225,7 @@ impl DependencySolver {
     /// `rpmlib(...)` 由 rpm 自身提供，`config(<pkg>)` 是包对自己的依赖，
     /// 布尔依赖（`(pkg-a or pkg-b)`）要先展开才能求解——都直接跳过。
     fn is_synthetic_requirement(name: &str) -> bool {
-        todo!()
+        name.starts_with("rpmlib(") || name.starts_with("config(") || name.starts_with('(')
     }
 
     /// 查找降级候选：仓库中版本低于已安装版本的包
