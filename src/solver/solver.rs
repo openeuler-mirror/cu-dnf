@@ -174,7 +174,10 @@ impl SolvableSet {
 
     /// 查找所有指定更新类型的包
     pub fn find_by_update_type(&self, update_type: RepoUpdateType) -> Vec<&Solvable> {
-        todo!()
+        self.solvables
+            .iter()
+            .filter(|s| s.update_type == update_type)
+            .collect()
     }
 }
 
