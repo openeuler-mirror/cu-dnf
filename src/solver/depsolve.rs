@@ -145,7 +145,11 @@ impl DependencySolver {
 
     /// 加载已安装包
     pub fn load_installed(&mut self, solvables: Vec<Solvable>) {
-        todo!()
+        self.installed = SolvableSet::new();
+        for mut s in solvables {
+            s.installed = true;
+            self.installed.add(s);
+        }
     }
 
     /// 加载可用包
