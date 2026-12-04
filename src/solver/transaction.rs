@@ -2107,7 +2107,28 @@ impl TransactionExecutor {
 
     /// 执行回滚
     pub fn rollback(&mut self) -> Result<RollbackInfo, CuDnfError> {
-        todo!()
+        tracing::info!("Starting rollback with {} items", self.rollback_info.len());
+
+        // 逆序执行回滚操作
+        for item in self.rollback_info.items.iter().rev() {
+            let result = match item.operation {
+                RollbackOperation::Uninstall => self.rollback_uninstall(item),
+                RollbackOperation::RestoreOldVersion => self.rollback_restore_old(item),
+                RollbackOperation::RemoveNewPackage => self.rollback_remove_new(item),
+                RollbackOperation::Reinstall => self.rollback_reinstall(item),
+                RollbackOperation::RestoreFile => self.rollback_restore_file(item),
+            };
+
+            if let Err(e) = result {
+                self.rollback_info.set_error(&e.to_string());
+                self.trigger_rollback_complete(false, &e.to_string());
+                return Err(e);
+            }
+        }
+
+        self.state = ExecutionState::RolledBack;
+        self.trigger_rollback_complete(true, "Rollback completed successfully");
+        Ok(self.rollback_info.clone())
     }
 
     /// 回滚卸载：把已删除的包重新安装回原版本
@@ -2116,12 +2137,56 @@ impl TransactionExecutor {
     /// 回滚时用 `rpm --install --nodeps` 把它装回去；若缓存中的 RPM 已不存在，
     /// 则记录警告并返回成功——真正的失败由 `rollback()` 汇总判断。
     pub fn rollback_uninstall(&self, item: &RollbackItem) -> Result<(), CuDnfError> {
-        todo!()
+        let Some(ref nevra) = item.nevra else {
+            return Ok(());
+        };
+        tracing::info!("Rollback: reinstalling {}", nevra);
+
+        // 优先使用执行前记录的真实 RPM 路径（备份路径）
+        if let Some(ref backup) = item.backup_path {
+            if !backup.as_os_str().is_empty() && backup.exists() {
+                return self.rpm_install(&backup.to_string_lossy(), nevra, "rollback reinstall");
+            }
+        }
+
+        // 退回到下载缓存中的同名 RPM
+        let cached = self.download_dir.join(format!(
+            "{}-{}-{}.{}.rpm",
+            nevra.name, nevra.version, nevra.release, nevra.arch
+        ));
+        if cached.exists() {
+            return self.rpm_install(&cached.to_string_lossy(), nevra, "rollback reinstall");
+        }
+
+        // 版本不同名（例如缓存里只有别的版本）时，尝试缓存中的任意匹配包名文件
+        if let Some(found) = self.find_cached_rpm(&nevra.name) {
+            tracing::warn!(
+                "Rollback: exact version of {} not found in cache, using {}",
+                nevra,
+                found.display()
+            );
+            return self.rpm_install(&found.to_string_lossy(), nevra, "rollback reinstall");
+        }
+
+        tracing::warn!(
+            "Rollback: cannot reinstall {} because no cached RPM was found in {}",
+            nevra,
+            self.download_dir.display()
+        );
+        Ok(())
     }
 
     /// 下载缓存中与指定 NEVRA 精确对应的 RPM 路径（不存在时返回 `None`）
     pub fn cached_rpm_path(&self, nevra: &Nevra) -> Option<std::path::PathBuf> {
-        todo!()
+        let path = self.download_dir.join(format!(
+            "{}-{}-{}.{}.rpm",
+            nevra.name, nevra.version, nevra.release, nevra.arch
+        ));
+        if path.exists() {
+            Some(path)
+        } else {
+            None
+        }
     }
 
     /// 在下载目录中查找指定包名对应的 RPM 文件
