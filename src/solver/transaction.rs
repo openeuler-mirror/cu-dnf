@@ -483,17 +483,202 @@ impl Transaction {
 
     /// 摘要
     pub fn summary(&self) -> String {
-        todo!()
+        format!(
+            "Transaction Summary:\n\
+             Install:   {}\n\
+             Remove:    {}\n\
+             Upgrade:   {}\n\
+             Downgrade: {}\n\
+             Reinstall: {}\n\
+             DistroSync:{}",
+            self.install_count, self.remove_count, self.upgrade_count, self.downgrade_count, self.reinstall_count, self.distrosync_count
+        )
     }
 
     /// 生成 dnf 风格的事务详情表格，自动适配终端宽度
     pub fn detail_display(&self) -> String {
-        todo!()
+        let width = terminal_width().unwrap_or(90);
+        self.detail_display_with_width(width)
     }
 
     /// 生成 dnf 风格的事务详情表格，指定输出宽度
     pub fn detail_display_with_width(&self, width: usize) -> String {
-        todo!()
+        let use_color = is_stdout_tty();
+        let min_width: usize = 60;
+        let width = width.max(min_width);
+
+        // 统计各列长度分布（仿 dnf calcColumns）
+        let mut n_data: HashMap<usize, usize> = HashMap::new();
+        let mut v_data: HashMap<usize, usize> = HashMap::new();
+        let mut r_data: HashMap<usize, usize> = HashMap::new();
+        let mut a_wid = 0usize;
+        let mut s_wid = 5usize;
+
+        for item in &self.items {
+            let n_len = item.nevra.name.len();
+            *n_data.entry(n_len).or_insert(0) += 1;
+
+            let v = Self::item_version(item);
+            *v_data.entry(v.len()).or_insert(0) += 1;
+
+            let repo = if item.action == TransactionAction::Remove {
+                "@System".to_string()
+            } else {
+                item.repo_id.clone()
+            };
+            *r_data.entry(repo.len()).or_insert(0) += 1;
+
+            a_wid = a_wid.max(item.nevra.arch.len());
+            s_wid = s_wid.max(Self::item_size(item).len());
+        }
+
+        // dnf 默认初始列宽：Package=1, Arch=max_arch, Version=1, Repository=1, Size=5
+        let data = vec![n_data, HashMap::new(), v_data, r_data, HashMap::new()];
+        let columns = vec![1usize, a_wid.max(1), 1, 1, s_wid.max(1)];
+        let calculated = calc_columns(data, columns, 2, width, " ");
+        let (n_wid, a_wid, v_wid, r_wid, s_wid) = (
+            calculated[0], calculated[1], calculated[2], calculated[3], calculated[4],
+        );
+
+        // 分隔线铺满输出宽度（内容过宽时允许超出终端宽度）
+        let real_width = calculated.iter().sum::<usize>() + 5; // 4 个列间隔 + 1 个前导空格
+        let output_width = width.max(real_width);
+        let sep = "=".repeat(output_width);
+
+        // 根据列宽选择完整/缩写表头
+        let msg_package = select_short_long(n_wid, "Package", "Package");
+        let msg_arch = select_short_long(a_wid, "Arch", "Architecture");
+        let msg_version = select_short_long(v_wid, "Version", "Version");
+        let msg_repository = select_short_long(r_wid, "Repo", "Repository");
+        let msg_size = select_short_long(s_wid, "Size", "Size");
+
+        let header = format!(
+            " {} {} {} {} {}",
+            left_pad(&msg_package, n_wid),
+            left_pad(&msg_arch, a_wid),
+            left_pad(&msg_version, v_wid),
+            left_pad(&msg_repository, r_wid),
+            right_pad(&msg_size, s_wid)
+        );
+
+        let mut lines = vec![sep.clone(), header, sep.clone()];
+
+        // 安装项：区分用户请求和依赖，并按包名排序以匹配 dnf 输出
+        let mut installs = self.installs();
+        installs.sort_by_key(|i| &i.nevra.name);
+        let (mut user_installs, mut dep_installs): (Vec<_>, Vec<_>) = installs
+            .into_iter()
+            .partition(|i| self.user_requested.contains(&i.nevra.name));
+        user_installs.sort_by_key(|i| &i.nevra.name);
+        dep_installs.sort_by_key(|i| &i.nevra.name);
+
+        if !user_installs.is_empty() {
+            lines.push("Installing:".to_string());
+            for item in user_installs {
+                lines.push(Self::format_item_row(item, n_wid, a_wid, v_wid, r_wid, s_wid, use_color));
+            }
+            lines.push(String::new());
+        }
+
+        if !dep_installs.is_empty() {
+            lines.push("Installing dependencies:".to_string());
+            for item in dep_installs {
+                lines.push(Self::format_item_row(item, n_wid, a_wid, v_wid, r_wid, s_wid, use_color));
+            }
+            lines.push(String::new());
+        }
+
+        // 卸载项：区分用户显式指定与被 --autoremove 级联清理的依赖
+        let removes = self.removes();
+        let (mut auto_removes, mut user_removes): (Vec<_>, Vec<_>) = removes
+            .into_iter()
+            .partition(|i| self.autoremoved.contains(&i.nevra.name));
+        user_removes.sort_by_key(|i| &i.nevra.name);
+        auto_removes.sort_by_key(|i| &i.nevra.name);
+
+        // 其他动作类别
+        let mut categories: Vec<(&str, Vec<&TransactionItem>)> = vec![
+            ("Upgrading:", self.upgrades()),
+            ("Downgrading:", self.downgrades()),
+            ("Reinstalling:", self.reinstalls()),
+        ];
+
+        for (label, items) in &mut categories {
+            if items.is_empty() {
+                continue;
+            }
+            items.sort_by_key(|i| &i.nevra.name);
+            lines.push(label.to_string());
+            for item in items.iter() {
+                lines.push(Self::format_item_row(item, n_wid, a_wid, v_wid, r_wid, s_wid, use_color));
+            }
+            lines.push(String::new());
+        }
+
+        if !user_removes.is_empty() {
+            lines.push("Removing:".to_string());
+            for item in &user_removes {
+                lines.push(Self::format_item_row(item, n_wid, a_wid, v_wid, r_wid, s_wid, use_color));
+            }
+            lines.push(String::new());
+        }
+
+        if !auto_removes.is_empty() {
+            lines.push("Removing unused dependencies:".to_string());
+            for item in &auto_removes {
+                lines.push(Self::format_item_row(item, n_wid, a_wid, v_wid, r_wid, s_wid, use_color));
+            }
+            lines.push(String::new());
+        }
+
+        // 事务摘要
+        lines.push("Transaction Summary".to_string());
+        lines.push(sep.clone());
+
+        let mut summary_parts = Vec::new();
+        if self.install_count > 0 {
+            summary_parts.push(format!("Install  {} Package{}", self.install_count, if self.install_count > 1 { "s" } else { "" }));
+        }
+        if self.upgrade_count > 0 {
+            summary_parts.push(format!("Upgrade  {} Package{}", self.upgrade_count, if self.upgrade_count > 1 { "s" } else { "" }));
+        }
+        if self.downgrade_count > 0 {
+            summary_parts.push(format!("Downgrade  {} Package{}", self.downgrade_count, if self.downgrade_count > 1 { "s" } else { "" }));
+        }
+        if self.reinstall_count > 0 {
+            summary_parts.push(format!("Reinstall  {} Package{}", self.reinstall_count, if self.reinstall_count > 1 { "s" } else { "" }));
+        }
+        if self.remove_count > 0 {
+            summary_parts.push(format!("Remove  {} Package{}", self.remove_count, if self.remove_count > 1 { "s" } else { "" }));
+        }
+
+        for part in &summary_parts {
+            lines.push(part.clone());
+        }
+
+        if !summary_parts.is_empty() {
+            lines.push(String::new());
+        }
+
+        // 输出大小信息
+        let total_dl = self.total_download_size();
+        let installed_size = self.total_install_size_change();
+        let freed_size = self.total_remove_size();
+
+        if total_dl > 0 {
+            lines.push(format!("Total download size: {}", format_size(total_dl as i64)));
+        }
+        if installed_size > 0 {
+            lines.push(format!("Installed size: {}", format_size(installed_size)));
+        }
+        if freed_size > 0 {
+            lines.push(format!("Freed space: {}", format_size(freed_size as i64)));
+        }
+        if total_dl > 0 || installed_size > 0 || freed_size > 0 {
+            lines.push(String::new());
+        }
+
+        lines.join("\n")
     }
 
     /// 计算总下载大小（所有非删除项）
