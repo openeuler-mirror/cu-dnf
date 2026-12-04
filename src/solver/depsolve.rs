@@ -801,12 +801,90 @@ impl DependencySolver {
 
     /// 查找满足依赖的包（已安装优先，对齐 dnf 行为：依赖已满足则不再安装）
     fn find_satisfying_package(&self, name: &str) -> Result<Vec<&Solvable>> {
-        todo!()
+        // 1. 按包名精确匹配：已安装优先
+        let by_name_installed = self.installed.find_by_name(name);
+        if !by_name_installed.is_empty() {
+            return Ok(by_name_installed);
+        }
+        let by_name_available = self.available.find_by_name(name);
+        if !by_name_available.is_empty() {
+            return Ok(by_name_available);
+        }
+
+        // 2. 通过 provides 匹配：已安装优先
+        //    dnf 行为：如果已安装包提供了所需能力，则不再从仓库安装/升级
+        let simple_dep = Dependency {
+            name: name.to_string(),
+            flags: DepFlags::default(),
+            epoch: None,
+            version: None,
+            release: None,
+            pre: false,
+        };
+        let provided_by_installed = self.installed.find_satisfying(&simple_dep);
+        if !provided_by_installed.is_empty() {
+            return Ok(provided_by_installed);
+        }
+
+        // 3. 通过 provides 在可用包中查找
+        let provided_by_available = self.available.find_satisfying(&simple_dep);
+        if !provided_by_available.is_empty() {
+            return Ok(provided_by_available);
+        }
+
+        // 4. 兜底：遍历 available 的 provides（处理 find_satisfying 边界情况）
+        for solvable in self.available.all() {
+            for provide in &solvable.provides {
+                if provide.name == name {
+                    return Ok(vec![solvable]);
+                }
+            }
+        }
+
+        // 5. 文件路径依赖兜底（如 /sbin/ldconfig）
+        //    RPM 通过文件列表解析文件路径依赖，非 provides。cu-dnf 通过
+        //    rpm -q --whatprovides 查询哪个已安装包提供该文件。
+        if name.starts_with('/') {
+            if let Some(pkg_name) = query_rpm_file_provider(name) {
+                let installed_candidates: Vec<&Solvable> =
+                    self.installed.find_by_name(&pkg_name);
+                if !installed_candidates.is_empty() {
+                    return Ok(installed_candidates);
+                }
+            }
+        }
+
+        Ok(Vec::new())
     }
 
     /// 选择最佳候选
     fn select_best_candidate<'a>(&self, candidates: &[&'a Solvable]) -> Result<&'a Solvable> {
-        todo!()
+        if candidates.is_empty() {
+            return Err(CuDnfError::PackageNotFound("No candidates".to_string()));
+        }
+
+        match self.config.policy {
+            SolverPolicy::Best => {
+                // 选择版本最高的
+                let mut best = candidates[0];
+                for candidate in candidates {
+                    if candidate.nevra.compare(&best.nevra) == std::cmp::Ordering::Greater {
+                        best = candidate;
+                    }
+                }
+                Ok(best)
+            }
+            SolverPolicy::FirstMatch => Ok(candidates[0]),
+            SolverPolicy::KeepInstalled => {
+                // 优先选择已安装的
+                for candidate in candidates {
+                    if candidate.installed {
+                        return Ok(candidate);
+                    }
+                }
+                Ok(candidates[0])
+            }
+        }
     }
 
     /// 是否是求解器按包名无法解析的伪依赖
@@ -823,7 +901,18 @@ impl DependencySolver {
     /// 指定的版本时只保留 EVR 一致的候选。包未安装或没有更低的版本时返回空，
     /// 由调用方报「无法降级」。
     fn find_downgrade_candidates(&self, name: &str, target: Option<&str>) -> Vec<&Solvable> {
-        todo!()
+        let Some(installed) = self.find_installed(name) else {
+            return Vec::new();
+        };
+
+        self.available
+            .find_by_name(name)
+            .into_iter()
+            .filter(|candidate| {
+                candidate.nevra.compare(&installed.nevra) == std::cmp::Ordering::Less
+            })
+            .filter(|candidate| target.map_or(true, |t| candidate.nevra.matches_evr(t)))
+            .collect()
     }
 
     /// 选择降级候选（在 `find_downgrade_candidates()` 给出的低于当前版本的候选中，
