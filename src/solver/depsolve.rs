@@ -1074,15 +1074,15 @@ impl ProblemGraph {
     }
 
     fn add_update(&mut self, name: String) {
-        todo!()
+        self.update.push(name);
     }
 
     fn add_downgrade(&mut self, name: String) {
-        todo!()
+        self.downgrade.push(name);
     }
 
     fn add_reinstall(&mut self, name: String) {
-        todo!()
+        self.reinstall.push(name);
     }
 
     fn add_distrosync(&mut self, name: String) {
