@@ -433,17 +433,26 @@ impl Transaction {
 
     /// 获取安装列表
     pub fn installs(&self) -> Vec<&TransactionItem> {
-        todo!()
+        self.items
+            .iter()
+            .filter(|i| i.action == TransactionAction::Install)
+            .collect()
     }
 
     /// 获取删除列表
     pub fn removes(&self) -> Vec<&TransactionItem> {
-        todo!()
+        self.items
+            .iter()
+            .filter(|i| i.action == TransactionAction::Remove)
+            .collect()
     }
 
     /// 获取升级列表
     pub fn upgrades(&self) -> Vec<&TransactionItem> {
-        todo!()
+        self.items
+            .iter()
+            .filter(|i| i.action == TransactionAction::Upgrade)
+            .collect()
     }
 
     /// 获取降级列表
