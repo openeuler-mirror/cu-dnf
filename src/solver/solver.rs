@@ -166,7 +166,10 @@ impl SolvableSet {
         name: &str,
         update_type: RepoUpdateType,
     ) -> Vec<&Solvable> {
-        todo!()
+        self.find_by_name(name)
+            .into_iter()
+            .filter(|s| s.update_type == update_type)
+            .collect()
     }
 
     /// 查找所有指定更新类型的包
