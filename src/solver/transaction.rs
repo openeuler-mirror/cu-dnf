@@ -330,7 +330,30 @@ impl Transaction {
         s_wid: usize,
         use_color: bool,
     ) -> String {
-        todo!()
+        let pkg_padded = format!("{:<w$}", item.nevra.name, w = n_wid);
+        let pkg_colored = if use_color {
+            green(&pkg_padded)
+        } else {
+            pkg_padded
+        };
+
+        let arch = &item.nevra.arch;
+        let version = Self::item_version(item);
+        let repo = if item.action == TransactionAction::Remove {
+            "@System".to_string()
+        } else {
+            item.repo_id.clone()
+        };
+        let size_str = Self::item_size(item);
+
+        format!(
+            " {} {} {} {} {}",
+            pkg_colored,
+            left_pad(arch, a_wid),
+            left_pad(&version, v_wid),
+            left_pad(&repo, r_wid),
+            right_pad(&size_str, s_wid)
+        )
     }
 
     /// 返回事务项的版本字符串
@@ -346,7 +369,19 @@ impl Transaction {
 
 /// 格式化文件大小
 fn format_size(bytes: i64) -> String {
-    todo!()
+    let abs_bytes = bytes.unsigned_abs();
+    if abs_bytes == 0 {
+        return String::new();
+    }
+    if abs_bytes < 1024 {
+        format!("{} B", bytes)
+    } else if abs_bytes < 1024 * 1024 {
+        format!("{:.0} k", bytes as f64 / 1024.0)
+    } else if abs_bytes < 1024 * 1024 * 1024 {
+        format!("{:.1} M", bytes as f64 / (1024.0 * 1024.0))
+    } else {
+        format!("{:.1} G", bytes as f64 / (1024.0 * 1024.0 * 1024.0))
+    }
 }
 
 /// 获取当前终端宽度
@@ -932,7 +967,23 @@ impl TransactionExecutor {
         path: &std::path::Path,
         item: &TransactionItem,
     ) -> Result<(), CuDnfError> {
-        todo!()
+        if !self.config.verify_checksum {
+            return Ok(());
+        }
+        if item.checksum.is_none() {
+            return Ok(());
+        }
+
+        match crate::package::verify_file_checksum(path, item.checksum.as_deref()) {
+            Ok(()) => Ok(()),
+            Err(e) => {
+                let _ = std::fs::remove_file(path);
+                Err(CuDnfError::TransactionError(format!(
+                    "Checksum verification failed for {}: {}",
+                    item.nevra, e
+                )))
+            }
+        }
     }
 
     /// 执行回滚
