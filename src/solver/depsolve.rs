@@ -963,17 +963,48 @@ impl DependencySolver {
 
     /// 查找已安装的包
     fn find_installed(&self, name: &str) -> Option<&Solvable> {
-        todo!()
+        self.installed.find_by_name(name).first().copied()
     }
 
     /// 求解更新
     pub fn solve_update(&self, packages: Option<Vec<String>>) -> Result<SolverResult> {
-        todo!()
+        let mut job = SolveJob::default();
+
+        if let Some(pkgs) = packages {
+            // 更新指定包
+            job.update = pkgs;
+        } else {
+            // 更新所有可更新的包
+            for installed in self.installed.all() {
+                let updates = self.available.find_by_name(&installed.nevra.name);
+                for update in updates {
+                    if update.nevra.compare(&installed.nevra) == std::cmp::Ordering::Greater {
+                        job.update.push(installed.nevra.name.clone());
+                        break;
+                    }
+                }
+            }
+        }
+
+        self.solve(&job)
     }
 
     /// 求解升级整个系统
     pub fn solve_upgrade(&self) -> Result<SolverResult> {
-        todo!()
+        let mut job = SolveJob::default();
+
+        // 获取所有可升级的包
+        for installed in self.installed.all() {
+            let updates = self.available.find_by_name(&installed.nevra.name);
+            for update in updates {
+                if update.nevra.compare(&installed.nevra) == std::cmp::Ordering::Greater {
+                    job.update.push(installed.nevra.name.clone());
+                    break;
+                }
+            }
+        }
+
+        self.solve(&job)
     }
 
     /// 求解降级指定包
