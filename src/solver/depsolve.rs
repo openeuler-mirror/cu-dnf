@@ -119,7 +119,11 @@ pub struct DependencySolver {
 impl DependencySolver {
     /// 创建新的求解器
     pub fn new(config: SolverConfig) -> Self {
-        todo!()
+        Self {
+            config,
+            installed: SolvableSet::new(),
+            available: SolvableSet::new(),
+        }
     }
 
     /// 从配置创建求解器 (已废弃，请使用 new)
