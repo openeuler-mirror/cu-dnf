@@ -11,8 +11,13 @@ mod depsolve;
 mod rules;
 #[allow(clippy::module_inception)]
 mod solver;
+mod transaction;
 
 pub use depsolve::{DependencySolver, SolveJob, SolverConfig, SolverResult};
 pub use rules::{ConflictDetector, Problem, ProblemSeverity, Rule, RuleType};
 pub use solver::{Solvable, SolvableSet, SolverPolicy};
-
+pub use transaction::{
+    ExecutionState, RollbackInfo, RollbackItem, RollbackOperation, Transaction, TransactionAction,
+    TransactionCallback, TransactionExecutor, TransactionExecutorConfig, TransactionItem,
+    TransactionProgress,
+};

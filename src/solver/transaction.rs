@@ -1,0 +1,894 @@
+//! 事务管理
+
+use crate::error::CuDnfError;
+use crate::package::Nevra;
+use serde::{Deserialize, Serialize};
+use std::collections::{HashMap, HashSet};
+use std::ffi::CString;
+use std::io::{Read, Write};
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+/// 事务动作
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum TransactionAction {
+    /// 安装
+    Install,
+    /// 升级
+    Upgrade,
+    /// 降级
+    Downgrade,
+    /// 重装
+    Reinstall,
+    /// 删除
+    Remove,
+    /// 保留 (无动作)
+    Keep,
+}
+
+/// 事务项
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TransactionItem {
+    /// 动作
+    pub action: TransactionAction,
+    /// NEVRA
+    pub nevra: Nevra,
+    /// 旧版本 NEVRA（升级/降级/发行版同步时使用）
+    pub old_nevra: Option<Nevra>,
+    /// 仓库 ID
+    pub repo_id: String,
+    /// 理由 (为何执行此操作)
+    pub reason: String,
+    /// 大小变化
+    pub size_change: i64,
+    /// RPM 包下载大小 (字节)
+    pub download_size: u64,
+    /// 仓库中 RPM 的相对路径 (来自 primary.xml <location href="...">)
+    pub location: Option<String>,
+    /// RPM 包校验和 (来自 primary.xml <checksum>，用于下载后校验)
+    pub checksum: Option<String>,
+    /// 本地 RPM 文件路径（`install ./x.rpm` / `--local`）
+    ///
+    /// 有值时安装阶段直接使用该文件，跳过下载与校验和校验
+    /// （与 dnf 的 `@commandline` 包一致）。
+    #[serde(default)]
+    pub local_path: Option<PathBuf>,
+    /// 该包依赖的名称列表（用于安装阶段拓扑排序）
+    pub requires: Vec<String>,
+}
+
+impl TransactionItem {
+    /// 该包是否来自命令行指定的本地 RPM 文件
+    pub fn is_local(&self) -> bool {
+        todo!()
+    }
+}
+
+impl TransactionItem {
+    /// 创建安装项
+    pub fn new_install(nevra: Nevra, repo_id: String, size: i64, download_size: u64, location: Option<String>, checksum: Option<String>, requires: Vec<String>) -> Self {
+        todo!()
+    }
+
+    /// 创建删除项
+    pub fn new_remove(nevra: Nevra, reason: String) -> Self {
+        todo!()
+    }
+
+    /// 返回动作标识符（用于去重比对）
+    pub fn action_key(&self) -> &str {
+        todo!()
+    }
+}
+
+/// 执行状态
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+pub enum ExecutionState {
+    /// 待执行
+    #[default]
+    Pending,
+    /// 执行中
+    Running,
+    /// 已完成
+    Completed,
+    /// 失败
+    Failed,
+    /// 已回滚
+    RolledBack,
+}
+
+/// 事务进度
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct TransactionProgress {
+    /// 总操作数
+    pub total: usize,
+    /// 已完成数
+    pub completed: usize,
+    /// 当前操作描述
+    pub current_action: String,
+    /// 进度百分比 (0-100)
+    pub percent: u8,
+    /// 错误信息 (如有)
+    pub error_message: Option<String>,
+}
+
+impl TransactionProgress {
+    /// 创建新进度
+    pub fn new(total: usize) -> Self {
+        todo!()
+    }
+
+    /// 更新进度
+    pub fn update(&mut self, completed: usize, action: &str) {
+        todo!()
+    }
+
+    /// 设置错误
+    pub fn set_error(&mut self, error: &str) {
+        todo!()
+    }
+
+    /// 检查是否完成
+    pub fn is_complete(&self) -> bool {
+        todo!()
+    }
+}
+
+/// 事务
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct Transaction {
+    /// 事务项列表
+    pub items: Vec<TransactionItem>,
+    /// 用户显式请求的包名集合（用于输出区分）
+    pub user_requested: HashSet<String>,
+    /// 因 `remove --autoremove` 被级联清理的包名集合（用于输出区分）
+    ///
+    /// 对应 dnf 输出里的 `Removing unused dependencies:` 分组。
+    #[serde(default)]
+    pub autoremoved: HashSet<String>,
+    /// 安装计数
+    pub install_count: usize,
+    /// 删除计数
+    pub remove_count: usize,
+    /// 升级计数
+    pub upgrade_count: usize,
+    /// 降级计数
+    pub downgrade_count: usize,
+    /// 重装计数
+    pub reinstall_count: usize,
+    /// 发行版同步计数
+    pub distrosync_count: usize,
+    /// 总大小变化
+    pub total_size_change: i64,
+}
+
+impl Transaction {
+    /// 创建新事务
+    pub fn new() -> Self {
+        todo!()
+    }
+
+    /// 添加安装项
+    pub fn add_install(&mut self, solvable: super::Solvable) {
+        todo!()
+    }
+
+    /// 添加删除项
+    pub fn add_remove(&mut self, solvable: super::Solvable) {
+        todo!()
+    }
+
+    /// 添加删除项，并指定理由（`--allowerasing` 会写「为消除冲突而删除」）
+    pub fn add_remove_with_reason(&mut self, solvable: super::Solvable, reason: String) {
+        todo!()
+    }
+
+    /// 添加升级项
+    pub fn add_upgrade(&mut self, old_solvable: super::Solvable, new_solvable: super::Solvable) {
+        todo!()
+    }
+
+    /// 添加降级项
+    pub fn add_downgrade(
+        &mut self,
+        old_solvable: super::Solvable,
+        new_solvable: super::Solvable,
+    ) {
+        todo!()
+    }
+
+    /// 添加重装项
+    pub fn add_reinstall(
+        &mut self,
+        old_solvable: super::Solvable,
+        new_solvable: super::Solvable,
+    ) {
+        todo!()
+    }
+
+    /// 添加发行版同步项（根据版本比较决定升级或降级）
+    pub fn add_distrosync(
+        &mut self,
+        old_solvable: super::Solvable,
+        new_solvable: super::Solvable,
+    ) {
+        todo!()
+    }
+
+    /// 检查是否为空
+    pub fn is_empty(&self) -> bool {
+        todo!()
+    }
+
+    /// 获取项目数
+    pub fn len(&self) -> usize {
+        todo!()
+    }
+
+    /// 去重：合并 NEVRA 重复的事务项，重新计算计数
+    pub fn deduplicate(&mut self) {
+        todo!()
+    }
+
+    /// 获取安装列表
+    pub fn installs(&self) -> Vec<&TransactionItem> {
+        todo!()
+    }
+
+    /// 获取删除列表
+    pub fn removes(&self) -> Vec<&TransactionItem> {
+        todo!()
+    }
+
+    /// 获取升级列表
+    pub fn upgrades(&self) -> Vec<&TransactionItem> {
+        todo!()
+    }
+
+    /// 获取降级列表
+    pub fn downgrades(&self) -> Vec<&TransactionItem> {
+        todo!()
+    }
+
+    /// 获取重装列表
+    pub fn reinstalls(&self) -> Vec<&TransactionItem> {
+        todo!()
+    }
+
+    /// 获取发行版同步列表（包含升级、降级、重装）
+    pub fn distrosyncs(&self) -> Vec<&TransactionItem> {
+        todo!()
+    }
+
+    /// 摘要
+    pub fn summary(&self) -> String {
+        todo!()
+    }
+
+    /// 生成 dnf 风格的事务详情表格，自动适配终端宽度
+    pub fn detail_display(&self) -> String {
+        todo!()
+    }
+
+    /// 生成 dnf 风格的事务详情表格，指定输出宽度
+    pub fn detail_display_with_width(&self, width: usize) -> String {
+        todo!()
+    }
+
+    /// 计算总下载大小（所有非删除项）
+    pub fn total_download_size(&self) -> u64 {
+        todo!()
+    }
+
+    /// 计算总安装大小变化
+    pub fn total_install_size_change(&self) -> i64 {
+        todo!()
+    }
+
+    /// 计算总释放空间
+    pub fn total_remove_size(&self) -> u64 {
+        todo!()
+    }
+
+    /// 格式化单个事务项行
+    fn format_item_row(
+        item: &TransactionItem,
+        n_wid: usize,
+        a_wid: usize,
+        v_wid: usize,
+        r_wid: usize,
+        s_wid: usize,
+        use_color: bool,
+    ) -> String {
+        todo!()
+    }
+
+    /// 返回事务项的版本字符串
+    fn item_version(item: &TransactionItem) -> String {
+        todo!()
+    }
+
+    /// 返回事务项的大小字符串
+    fn item_size(item: &TransactionItem) -> String {
+        todo!()
+    }
+}
+
+/// 格式化文件大小
+fn format_size(bytes: i64) -> String {
+    todo!()
+}
+
+/// 获取当前终端宽度
+fn terminal_width() -> Option<usize> {
+    todo!()
+}
+
+/// 检查 stdout 是否为终端（决定是否启用颜色）
+fn is_stdout_tty() -> bool {
+    todo!()
+}
+
+/// 绿色 ANSI 着色
+fn green(s: &str) -> String {
+    todo!()
+}
+
+/// 仿 dnf 的 select_short_long：列宽足够时使用完整表头，否则使用缩写
+fn select_short_long(width: usize, short: &str, long: &str) -> String {
+    todo!()
+}
+
+/// 左对齐填充到指定宽度
+fn left_pad(s: &str, width: usize) -> String {
+    todo!()
+}
+
+/// 右对齐填充到指定宽度
+fn right_pad(s: &str, width: usize) -> String {
+    todo!()
+}
+
+/// 仿 dnf calcColumns 动态计算列宽。
+///
+/// - data: 每列的长度分布，键为长度，值为该长度的项数。
+/// - columns: 每列初始宽度。
+/// - remainder_column: 均分剩余空间时余数优先放入的列索引。
+/// - total_width: 输出总宽度。
+/// - indent: 行首缩进字符串。
+fn calc_columns(
+    data: Vec<HashMap<usize, usize>>,
+    mut columns: Vec<usize>,
+    remainder_column: usize,
+    total_width: usize,
+    indent: &str,
+) -> Vec<usize> {
+    todo!()
+}
+
+/// 格式化下载速度
+fn format_speed(bytes_per_sec: f64) -> String {
+    todo!()
+}
+
+/// 格式化下载大小（dnf 风格：B, kB, MB, GB）
+fn format_download_size(bytes: i64) -> String {
+    todo!()
+}
+
+/// 格式化耗时 (秒 → mm:ss)
+fn format_duration(seconds: u64) -> String {
+    todo!()
+}
+
+/// 打印 RPM 事务操作步骤
+fn print_rpm_action(action: &str, pkg_name: &str, current: usize, total: usize, max_name_len: u64) {
+    todo!()
+}
+
+/// 回滚操作类型
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum RollbackOperation {
+    /// 卸载已安装的包
+    Uninstall,
+    /// 恢复旧版本包
+    RestoreOldVersion,
+    /// 删除新安装的包
+    RemoveNewPackage,
+    /// 恢复被删除的包
+    Reinstall,
+    /// 恢复文件
+    RestoreFile,
+}
+
+/// 单个回滚项
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RollbackItem {
+    /// 回滚操作类型
+    pub operation: RollbackOperation,
+    /// 包 NEVRA (用于包相关操作)
+    pub nevra: Option<Nevra>,
+    /// 文件路径 (用于文件相关操作)
+    pub file_path: Option<std::path::PathBuf>,
+    /// 备份路径 (用于恢复)
+    pub backup_path: Option<std::path::PathBuf>,
+    /// 回滚描述
+    pub description: String,
+}
+
+impl RollbackItem {
+    /// 创建卸载回滚项
+    pub fn uninstall(nevra: Nevra) -> Self {
+        todo!()
+    }
+
+    /// 创建恢复旧版本回滚项
+    pub fn restore_old(nevra: Nevra, backup_path: std::path::PathBuf) -> Self {
+        todo!()
+    }
+
+    /// 创建删除新包回滚项
+    pub fn remove_new(nevra: Nevra) -> Self {
+        todo!()
+    }
+
+    /// 创建恢复文件回滚项
+    pub fn restore_file(
+        original_path: std::path::PathBuf,
+        backup_path: std::path::PathBuf,
+    ) -> Self {
+        todo!()
+    }
+}
+
+/// 回滚信息
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct RollbackInfo {
+    /// 回滚项列表
+    pub items: Vec<RollbackItem>,
+    /// 回滚是否成功
+    pub success: bool,
+    /// 错误信息 (如有)
+    pub error_message: Option<String>,
+}
+
+impl RollbackInfo {
+    /// 创建新的回滚信息
+    pub fn new() -> Self {
+        todo!()
+    }
+
+    /// 添加回滚项
+    pub fn add_item(&mut self, item: RollbackItem) {
+        todo!()
+    }
+
+    /// 添加卸载回滚
+    pub fn add_uninstall(&mut self, nevra: Nevra) {
+        todo!()
+    }
+
+    /// 添加带来源 RPM 路径的卸载回滚
+    ///
+    /// 删除系统上已安装的包后，回滚时若缓存中留有同名 RPM，
+    /// 记录其路径可以让回滚直接使用该文件重新安装。
+    pub fn add_uninstall_with_source(&mut self, nevra: Nevra, rpm_path: Option<std::path::PathBuf>) {
+        todo!()
+    }
+
+    /// 添加恢复旧版本回滚
+    pub fn add_restore_old(&mut self, nevra: Nevra, backup_path: std::path::PathBuf) {
+        todo!()
+    }
+
+    /// 添加删除新包回滚
+    pub fn add_remove_new(&mut self, nevra: Nevra) {
+        todo!()
+    }
+
+    /// 添加恢复文件回滚
+    pub fn add_restore_file(&mut self, original: std::path::PathBuf, backup: std::path::PathBuf) {
+        todo!()
+    }
+
+    /// 设置错误
+    pub fn set_error(&mut self, error: &str) {
+        todo!()
+    }
+
+    /// 获取回滚项数量
+    pub fn len(&self) -> usize {
+        todo!()
+    }
+
+    /// 检查是否为空
+    pub fn is_empty(&self) -> bool {
+        todo!()
+    }
+}
+
+/// 事务执行器配置
+#[derive(Debug, Clone)]
+pub struct TransactionExecutorConfig {
+    /// 是否在执行前检查磁盘空间
+    pub check_disk_space: bool,
+    /// 是否在执行前检查依赖权限
+    pub check_permissions: bool,
+    /// 是否启用事务锁
+    pub use_lock: bool,
+    /// 是否启用回滚
+    pub enable_rollback: bool,
+    /// 下载完成后是否校验 RPM 校验和（与 dnf 一致，默认开启）
+    pub verify_checksum: bool,
+    /// 安装前是否校验 RPM 的 GPG 签名（由仓库 gpgcheck 与全局 --nogpgcheck 决定）
+    pub gpg_policy: crate::package::GpgPolicy,
+    /// 最小可用磁盘空间 (字节)
+    pub min_disk_space: u64,
+    /// 事务锁路径
+    pub lock_path: Option<std::path::PathBuf>,
+    /// 是否只下载不安装（`--downloadonly`，T-22）
+    pub download_only: bool,
+}
+
+/// 默认 RPM 下载目录（`--installroot` 时会被放到根目录下，P6）
+pub fn default_download_dir() -> PathBuf {
+    todo!()
+}
+
+impl Default for TransactionExecutorConfig {
+    fn default() -> Self {
+        todo!()
+    }
+}
+
+/// 事务执行器
+pub struct TransactionExecutor {
+    /// 配置
+    config: TransactionExecutorConfig,
+    /// 当前进度
+    progress: TransactionProgress,
+    /// 回滚信息
+    rollback_info: RollbackInfo,
+    /// 执行状态
+    state: ExecutionState,
+    /// 回调函数
+    callbacks: Vec<TransactionCallback>,
+    /// RPM 下载目录
+    download_dir: PathBuf,
+    /// 仓库 ID → baseurl 映射（取第一个可用 baseurl）
+    repo_urls: HashMap<String, String>,
+    /// 事务锁（`use_lock` 为真时在 `execute()` 期间持有）
+    lock: Option<crate::utils::TransactionLock>,
+}
+
+/// 事务回调函数
+pub struct TransactionCallback {
+    /// 下载开始回调
+    pub on_download_start: Option<Box<dyn Fn(&str) + Send + Sync>>,
+    /// 下载进度回调
+    pub on_download_progress: Option<Box<dyn Fn(&str, u64, u64) + Send + Sync>>,
+    /// 下载完成回调
+    pub on_download_complete: Option<Box<dyn Fn(&str) + Send + Sync>>,
+    /// 安装开始回调
+    pub on_install_start: Option<Box<dyn Fn(&Nevra) + Send + Sync>>,
+    /// 安装进度回调
+    pub on_install_progress: Option<Box<dyn Fn(&Nevra, u64, u64) + Send + Sync>>,
+    /// 安装完成回调
+    pub on_install_complete: Option<Box<dyn Fn(&Nevra) + Send + Sync>>,
+    /// 错误回调
+    pub on_error: Option<Box<dyn Fn(&str) + Send + Sync>>,
+    /// 回滚完成回调
+    pub on_rollback_complete: Option<Box<dyn Fn(bool, &str) + Send + Sync>>,
+}
+
+impl Default for TransactionCallback {
+    fn default() -> Self {
+        todo!()
+    }
+}
+
+impl TransactionExecutor {
+    /// 创建新的事务执行器
+    pub fn new() -> Self {
+        todo!()
+    }
+
+    /// 使用配置创建事务执行器
+    pub fn with_config(config: TransactionExecutorConfig) -> Self {
+        todo!()
+    }
+
+    /// 设置下载目录
+    pub fn with_download_dir(mut self, dir: PathBuf) -> Self {
+        todo!()
+    }
+
+    /// 设置仓库 URL 映射 (repo_id → baseurl)
+    pub fn with_repo_urls(mut self, urls: HashMap<String, String>) -> Self {
+        todo!()
+    }
+
+    /// 获取下载目录
+    pub fn download_dir(&self) -> &Path {
+        todo!()
+    }
+
+    /// 获取配置
+    pub fn config(&self) -> &TransactionExecutorConfig {
+        todo!()
+    }
+
+    /// 获取进度
+    pub fn progress(&self) -> &TransactionProgress {
+        todo!()
+    }
+
+    /// 获取回滚信息
+    pub fn rollback_info(&self) -> &RollbackInfo {
+        todo!()
+    }
+
+    /// 获取执行状态
+    pub fn state(&self) -> ExecutionState {
+        todo!()
+    }
+
+    /// 添加回调
+    pub fn add_callback(&mut self, callback: TransactionCallback) {
+        todo!()
+    }
+
+    /// 获取事务锁
+    ///
+    /// 按 `use_lock` 决定是否加锁，锁文件路径取 `lock_path`
+    /// （未配置时使用 [`crate::utils::DEFAULT_LOCK_PATH`]）。
+    /// 锁需要在 `execute()` 全程持有，因此直接保存到执行器上，
+    /// 由 `release_lock()` 或执行器析构时释放。
+    fn acquire_lock(&mut self) -> Result<(), CuDnfError> {
+        todo!()
+    }
+
+    /// 释放事务锁
+    pub fn release_lock(&mut self) {
+        todo!()
+    }
+
+    /// 当前是否持有事务锁
+    pub fn holds_lock(&self) -> bool {
+        todo!()
+    }
+
+    /// 执行预检查
+    fn precheck(&self) -> Result<(), CuDnfError> {
+        todo!()
+    }
+
+    /// 检查磁盘空间
+    fn check_disk_space(&self) -> Result<(), CuDnfError> {
+        todo!()
+    }
+
+    /// 检查权限
+    fn check_permissions(&self) -> Result<(), CuDnfError> {
+        todo!()
+    }
+
+    /// 执行事务
+    pub fn execute(
+        &mut self,
+        transaction: &Transaction,
+    ) -> Result<TransactionProgress, CuDnfError> {
+        todo!()
+    }
+
+    /// 批量下载所有需要安装/升级的 RPM 包
+    fn download_all(&self, transaction: &Transaction) -> Result<(), CuDnfError> {
+        todo!()
+    }
+
+    /// 按依赖关系对安装项进行拓扑排序
+    ///
+    /// 如果包 A 依赖包 B（requires 中包含 B 的名称），则 B 排在 A 之前。
+    /// 这样能保证 RPM 按依赖深度由底向上安装，与 dnf 使用 librpm 事务的
+    /// 安装顺序保持一致。
+    fn topological_sort_install_items<'a>(items: &[&'a TransactionItem]) -> Vec<&'a TransactionItem> {
+        todo!()
+    }
+
+    /// 执行事务项 (RPM 操作阶段, 下载已在 download_all 中完成)
+    ///
+    /// 输出阶段与 dnf 保持一致：
+    /// 1. Preparing 1/1
+    /// 2. Erasing / Installing / Upgrading / ... + Running scriptlet
+    /// 3. 最后统一 Verifying 所有包
+    fn execute_items(&mut self, transaction: &Transaction) -> Result<(), CuDnfError> {
+        todo!()
+    }
+
+    /// 执行安装
+    ///
+    /// 返回 rpm 命令的 stderr 内容（空字符串表示无输出），用于与 dnf 一致地
+    /// 在所有包安装完成后统一打印脚本警告信息。
+    fn execute_install(&self, item: &TransactionItem) -> Result<String, CuDnfError> {
+        todo!()
+    }
+
+    /// 执行升级
+    fn execute_upgrade(&self, item: &TransactionItem) -> Result<String, CuDnfError> {
+        todo!()
+    }
+
+    /// 执行降级
+    fn execute_downgrade(&self, item: &TransactionItem) -> Result<String, CuDnfError> {
+        todo!()
+    }
+
+    /// 执行重装
+    fn execute_reinstall(&self, item: &TransactionItem) -> Result<String, CuDnfError> {
+        todo!()
+    }
+
+    /// 执行删除
+    fn execute_remove(&self, item: &TransactionItem) -> Result<String, CuDnfError> {
+        todo!()
+    }
+
+    /// 安装/升级/降级/重装时实际使用的 RPM 文件路径
+    ///
+    /// 命令行给出的本地 RPM 文件（`install ./x.rpm`）直接用原文件路径；
+    /// 其余包使用下载目录里的缓存文件。
+    fn rpm_file_path(&self, item: &TransactionItem) -> PathBuf {
+        todo!()
+    }
+
+    /// 从仓库下载 RPM 包到本地
+    ///
+    /// 返回 `(本地路径, 实际下载字节数, 实际下载耗时秒数)`。
+    /// 缓存命中时返回 `(路径, 0, 0.0)`。
+    fn download_rpm(
+        &self,
+        item: &TransactionItem,
+        current: usize,
+        total: usize,
+    ) -> Result<(PathBuf, u64, f64), CuDnfError> {
+        todo!()
+    }
+
+    /// 安装前校验 RPM 的 GPG 签名（下载完成后调用）
+    ///
+    /// 仓库开启 `gpgcheck` 时（`GpgPolicy::Strict`），签名无效或缺少公钥都会
+    /// 中止事务；全局 `--nogpgcheck` 对应 `GpgPolicy::Disabled`，直接放行。
+    /// 未签名的包与 dnf 默认行为（`localpkg_gpgcheck=0`）一致，仅告警不阻断。
+    fn verify_rpm_signature(
+        &self,
+        path: &std::path::Path,
+        item: &TransactionItem,
+    ) -> Result<(), CuDnfError> {
+        todo!()
+    }
+
+    /// 校验 RPM 文件的校验和（下载完成或缓存命中后调用）
+    ///
+    /// 校验失败时删除损坏文件并返回错误，由调用方中止事务，避免损坏的 RPM
+    /// 被安装或残留到缓存中被下次复用。
+    fn verify_rpm_checksum(
+        &self,
+        path: &std::path::Path,
+        item: &TransactionItem,
+    ) -> Result<(), CuDnfError> {
+        todo!()
+    }
+
+    /// 执行回滚
+    pub fn rollback(&mut self) -> Result<RollbackInfo, CuDnfError> {
+        todo!()
+    }
+
+    /// 回滚卸载：把已删除的包重新安装回原版本
+    ///
+    /// 本包在事务中被 `rpm --erase` 删除（此时 RPM 通常仍留在下载缓存中），
+    /// 回滚时用 `rpm --install --nodeps` 把它装回去；若缓存中的 RPM 已不存在，
+    /// 则记录警告并返回成功——真正的失败由 `rollback()` 汇总判断。
+    pub fn rollback_uninstall(&self, item: &RollbackItem) -> Result<(), CuDnfError> {
+        todo!()
+    }
+
+    /// 下载缓存中与指定 NEVRA 精确对应的 RPM 路径（不存在时返回 `None`）
+    pub fn cached_rpm_path(&self, nevra: &Nevra) -> Option<std::path::PathBuf> {
+        todo!()
+    }
+
+    /// 在下载目录中查找指定包名对应的 RPM 文件
+    pub fn find_cached_rpm(&self, name: &str) -> Option<std::path::PathBuf> {
+        todo!()
+    }
+
+    /// 用 `rpm --install --nodeps` 安装指定 RPM 文件
+    ///
+    /// `phase` 仅用于错误信息，便于区分是事务执行阶段还是回滚阶段失败。
+    fn rpm_install(
+        &self,
+        rpm_path: &str,
+        nevra: &Nevra,
+        phase: &str,
+    ) -> Result<(), CuDnfError> {
+        todo!()
+    }
+
+    /// 回滚恢复旧版本
+    fn rollback_restore_old(&self, item: &RollbackItem) -> Result<(), CuDnfError> {
+        todo!()
+    }
+
+    /// 回滚删除新包
+    fn rollback_remove_new(&self, item: &RollbackItem) -> Result<(), CuDnfError> {
+        todo!()
+    }
+
+    /// 回滚重新安装
+    ///
+    /// 重装（`rpm -U --replacepkgs`）在版本不变的前提下只刷新文件内容，
+    /// 回滚语义是“把该版本的包再装一遍”，因此与 [`Self::rollback_uninstall`]
+    /// 共用同一套 RPM 查找与安装逻辑。
+    fn rollback_reinstall(&self, item: &RollbackItem) -> Result<(), CuDnfError> {
+        todo!()
+    }
+
+    /// 用 `rpm --upgrade --nodeps --replacepkgs` 重新安装指定 RPM 文件
+    fn rpm_reinstall(&self, rpm_path: &str, nevra: &Nevra) -> Result<(), CuDnfError> {
+        todo!()
+    }
+
+    /// 回滚恢复文件
+    fn rollback_restore_file(&self, item: &RollbackItem) -> Result<(), CuDnfError> {
+        todo!()
+    }
+
+    /// 触发下载开始回调
+    fn trigger_download_start(&self, name: &str) {
+        todo!()
+    }
+
+    /// 触发下载进度回调
+    fn trigger_download_progress(&self, name: &str, downloaded: u64, total: u64) {
+        todo!()
+    }
+
+    /// 触发下载完成回调
+    fn trigger_download_complete(&self, name: &str) {
+        todo!()
+    }
+
+    /// 触发安装开始回调
+    fn trigger_install_start(&self, nevra: &Nevra) {
+        todo!()
+    }
+
+    /// 触发安装进度回调
+    fn trigger_install_progress(&self, nevra: &Nevra, installed: u64, total: u64) {
+        todo!()
+    }
+
+    /// 触发安装完成回调
+    fn trigger_install_complete(&self, nevra: &Nevra) {
+        todo!()
+    }
+
+    /// 触发错误回调
+    fn trigger_error(&self, error: &str) {
+        todo!()
+    }
+
+    /// 触发回滚完成回调
+    fn trigger_rollback_complete(&self, success: bool, message: &str) {
+        todo!()
+    }
+}
+
+impl Default for TransactionExecutor {
+    fn default() -> Self {
+        todo!()
+    }
+}
+
+
