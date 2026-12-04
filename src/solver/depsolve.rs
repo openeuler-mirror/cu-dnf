@@ -334,7 +334,260 @@ impl DependencySolver {
 
     /// 解析依赖
     fn resolve_dependencies(&self, graph: &ProblemGraph) -> Result<Transaction> {
-        todo!()
+        let mut transaction = Transaction::new();
+        let mut resolved = std::collections::HashSet::new();
+        let mut queue: Vec<String> = graph.required.clone();
+
+        // 降级包集合
+        let downgrade_set: std::collections::HashSet<&str> =
+            graph.downgrade.iter().map(|s| s.as_str()).collect();
+
+        // 重装包集合
+        let reinstall_set: std::collections::HashSet<&str> =
+            graph.reinstall.iter().map(|s| s.as_str()).collect();
+
+        // 发行版同步包集合
+        let distrosync_set: std::collections::HashSet<&str> =
+            graph.distrosync.iter().map(|s| s.as_str()).collect();
+
+        // 命令行 RPM 文件包集合（`install ./x.rpm`）：命中时强制使用本地文件对应的候选
+        let local_set: std::collections::HashSet<&str> =
+            graph.local.iter().map(|s| s.as_str()).collect();
+
+        // 用户显式请求的包集合（required + reinstall + distrosync）
+        // 用于区分：用户请求的包允许升级，依赖包如果已安装则跳过
+        let user_requested: std::collections::HashSet<&str> = {
+            let mut s: std::collections::HashSet<&str> = graph.required.iter().map(|s| s.as_str()).collect();
+            for name in &graph.reinstall { s.insert(name.as_str()); }
+            for name in &graph.distrosync { s.insert(name.as_str()); }
+            // update/upgrade 请求的包允许"已安装 → 仓库更高版本"的升级
+            for name in &graph.update { s.insert(name.as_str()); }
+            s
+        };
+
+        // 将降级包加入队列（如果不在 required 中）
+        for name in &graph.downgrade {
+            if !queue.contains(name) {
+                queue.push(name.clone());
+            }
+        }
+
+        // 将重装包加入队列（如果不在 required 中）
+        for name in &graph.reinstall {
+            if !queue.contains(name) {
+                queue.push(name.clone());
+            }
+        }
+
+        // 将发行版同步包加入队列（如果不在 required 中）
+        for name in &graph.distrosync {
+            if !queue.contains(name) {
+                queue.push(name.clone());
+            }
+        }
+
+        // 将更新包加入队列（如果不在 required 中）
+        //
+        // 复测修复：graph.update 此前从未入队，update/upgrade 的更新请求
+        // 根本不会被求解——`update sqlite` 静默输出 Nothing to do、
+        // `upgrade` 只剩 obsoletes 移除项而没有升级项
+        for name in &graph.update {
+            if !queue.contains(name) {
+                queue.push(name.clone());
+            }
+        }
+
+        // BFS 解析依赖
+        let mut steps = 0;
+        while let Some(name) = queue.pop() {
+            steps += 1;
+            if steps > self.config.max_steps {
+                return Err(CuDnfError::DependencyError(
+                    "Max resolution steps exceeded".to_string(),
+                ));
+            }
+
+            if resolved.contains(&name) {
+                continue;
+            }
+
+            // rpm 自身提供的伪依赖（`rpmlib(...)`、自依赖 `config(<pkg>)`、
+            // 布尔依赖 `(a and b)`）没有对应的包，dnf 由 libsolv 内部满足，
+            // 仓库里查不到，跳过而不是报「找不到包」
+            if Self::is_synthetic_requirement(&name) {
+                continue;
+            }
+
+            // 查找满足的包
+            //
+            // 降级与 dnf `query.downgrades()` 同口径：候选只取仓库里版本低于已安装
+            // 版本的包；指定目标版本时（`downgrade pkg-1.0`）再按该 EVR 过滤。
+            // 其余场景沿用 find_satisfying_package（已安装优先）。
+            let is_downgrade = downgrade_set.contains(name.as_str());
+            let is_distrosync = distrosync_set.contains(name.as_str());
+            let candidates = if is_downgrade {
+                self.find_downgrade_candidates(
+                    &name,
+                    graph.downgrade_targets.get(name.as_str()).map(String::as_str),
+                )
+            } else if is_distrosync {
+                // 同步目标是**仓库版本**（复测修复）：已安装版本不参与候选。
+                // 此前沿用 find_satisfying_package 的「已安装优先且仅返回已安装」，
+                // distro-sync 永远只能"重装当前版本"，升级/降级方向完全失效。
+                // 仓库里没有的已安装包（无法同步）按 dnf 语义静默保留
+                self.available.find_by_name(&name)
+            } else {
+                self.find_satisfying_package(&name)?
+            };
+
+            if candidates.is_empty() {
+                if is_distrosync {
+                    continue;
+                }
+                if !graph.optional.contains(&name) {
+                    return Err(CuDnfError::PackageNotFound(name));
+                }
+                continue;
+            }
+
+            // 选择最佳候选
+            let is_reinstall = reinstall_set.contains(name.as_str());
+            let is_user_requested = user_requested.contains(name.as_str());
+            let best = if is_downgrade {
+                self.select_downgrade_candidate(&candidates)?
+            } else if is_reinstall {
+                self.select_reinstall_candidate(&candidates)?
+            } else if is_distrosync {
+                self.select_distrosync_candidate(&candidates)?
+            } else {
+                self.select_best_candidate(&candidates)?
+            };
+
+            // 命令行 RPM 文件优先：仓库里同名的其它版本不参与竞争，
+            // 否则 `install ./x.rpm` 可能装到仓库里的另一个版本
+            let best = if local_set.contains(name.as_str()) {
+                candidates
+                    .iter()
+                    .find(|c| c.local_path.is_some())
+                    .copied()
+                    .unwrap_or(best)
+            } else {
+                best
+            };
+            resolved.insert(name.clone());
+
+            // 添加到事务
+            if is_downgrade {
+                if let Some(installed_pkg) = self.find_installed(&name) {
+                    transaction
+                        .add_downgrade(installed_pkg.clone(), best.clone());
+                }
+            } else if is_reinstall {
+                if let Some(installed_pkg) = self.find_installed(&name) {
+                    transaction
+                        .add_reinstall(installed_pkg.clone(), best.clone());
+                }
+            } else if is_distrosync {
+                if let Some(installed_pkg) = self.find_installed(&name) {
+                    transaction
+                        .add_distrosync(installed_pkg.clone(), best.clone());
+                } else {
+                    // 包未安装，则安装仓库中的最佳版本
+                    transaction.add_install(best.clone());
+                }
+            } else if best.installed && !is_user_requested {
+                // 依赖已被已安装包满足 → 跳过，不升级，不解析子依赖
+                // dnf 行为：依赖如果已由已安装包提供，不会触发仓库版本升级
+                continue;
+            } else if !best.installed {
+                // 候选来自可用仓库，但需要检查是否已安装旧版本
+                if let Some(installed_pkg) = self.find_installed(&best.nevra.name) {
+                    // 已安装旧版本 -> 升级（仅当用户显式请求或名称匹配时）
+                    if is_user_requested {
+                        transaction.add_upgrade(installed_pkg.clone(), best.clone());
+                    } else {
+                        // 依赖解析：已安装版本可能不满足新版依赖，但当前已安装
+                        // 跳过，不触发升级
+                        continue;
+                    }
+                } else {
+                    transaction.add_install(best.clone());
+                }
+            } else {
+                // 包已安装，检查仓库中是否有更高版本（仅用户请求的包才升级）
+                if is_user_requested {
+                    let available = self.available.find_by_name(&name);
+                    if let Some(repo_best) = available
+                        .iter()
+                        .max_by(|a, b| a.nevra.compare(&b.nevra))
+                        .copied()
+                    {
+                        if repo_best.nevra.compare(&best.nevra) == std::cmp::Ordering::Greater {
+                            transaction.add_upgrade(best.clone(), repo_best.clone());
+                            // 使用新版本的依赖继续解析
+                            for dep in &repo_best.requires {
+                                if !resolved.contains(&dep.name) {
+                                    queue.push(dep.name.clone());
+                                }
+                            }
+
+                            // 扫描同版本已安装包，一起升级（处理同源 rpm 子包）
+                            let old_evr = (
+                                best.nevra.epoch,
+                                best.nevra.version.clone(),
+                                best.nevra.release.clone(),
+                            );
+                            for installed_pkg in self.installed.all() {
+                                let pkg_name = &installed_pkg.nevra.name;
+                                if pkg_name == &name || resolved.contains(pkg_name) {
+                                    continue;
+                                }
+                                let pkg_evr = (
+                                    installed_pkg.nevra.epoch,
+                                    installed_pkg.nevra.version.clone(),
+                                    installed_pkg.nevra.release.clone(),
+                                );
+                                if pkg_evr == old_evr {
+                                    // 同版本兄弟包，检查仓库是否有更高版本
+                                    if let Some(pkg_repo_best) = self
+                                        .available
+                                        .find_by_name(pkg_name)
+                                        .iter()
+                                        .max_by(|a, b| a.nevra.compare(&b.nevra))
+                                        .copied()
+                                    {
+                                        if pkg_repo_best.nevra.compare(&installed_pkg.nevra)
+                                            == std::cmp::Ordering::Greater
+                                        {
+                                            queue.push(pkg_name.clone());
+                                        }
+                                    }
+                                }
+                            }
+                            continue;
+                        }
+                    }
+                }
+                // 已安装版本 >= 仓库版本，或非用户请求包 → 跳过
+                continue;
+            }
+
+            // 收集该包的依赖继续解析
+            for dep in &best.requires {
+                if !resolved.contains(&dep.name) {
+                    queue.push(dep.name.clone());
+                }
+            }
+        }
+
+        // 处理删除
+        for name in &graph.remove {
+            if let Some(installed) = self.find_installed(name) {
+                transaction.add_remove(installed.clone());
+            }
+        }
+
+        Ok(transaction)
     }
 
     /// 冲突检查与 `--allowerasing` 处理（T-22）
