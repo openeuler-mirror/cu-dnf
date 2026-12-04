@@ -213,17 +213,31 @@ impl Transaction {
 
     /// 添加安装项
     pub fn add_install(&mut self, solvable: super::Solvable) {
-        todo!()
+        let requires = solvable.requires.iter().map(|d| d.name.clone()).collect();
+        let mut item = TransactionItem::new_install(
+            solvable.nevra,
+            solvable.repo_id,
+            solvable.installed_size as i64,
+            solvable.download_size,
+            solvable.location,
+            solvable.checksum,
+            requires,
+        );
+        item.local_path = solvable.local_path.clone();
+        self.items.push(item);
+        self.install_count += 1;
     }
 
     /// 添加删除项
     pub fn add_remove(&mut self, solvable: super::Solvable) {
-        todo!()
+        self.add_remove_with_reason(solvable, "Dependency removed".to_string());
     }
 
     /// 添加删除项，并指定理由（`--allowerasing` 会写「为消除冲突而删除」）
     pub fn add_remove_with_reason(&mut self, solvable: super::Solvable, reason: String) {
-        todo!()
+        self.items
+            .push(TransactionItem::new_remove(solvable.nevra, reason));
+        self.remove_count += 1;
     }
 
     /// 添加升级项
