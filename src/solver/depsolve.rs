@@ -154,7 +154,10 @@ impl DependencySolver {
 
     /// 加载可用包
     pub fn load_available(&mut self, solvables: Vec<Solvable>) {
-        todo!()
+        self.available = SolvableSet::new();
+        for s in solvables {
+            self.available.add(s);
+        }
     }
 
     /// 求解依赖
