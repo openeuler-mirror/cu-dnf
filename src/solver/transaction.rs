@@ -825,7 +825,7 @@ fn left_pad(s: &str, width: usize) -> String {
 
 /// 右对齐填充到指定宽度
 fn right_pad(s: &str, width: usize) -> String {
-    todo!()
+    format!("{:>w$}", s, w = width)
 }
 
 /// 仿 dnf calcColumns 动态计算列宽。
@@ -842,7 +842,121 @@ fn calc_columns(
     total_width: usize,
     indent: &str,
 ) -> Vec<usize> {
-    todo!()
+    let cols = data.len();
+    assert_eq!(cols, columns.len());
+
+    // 将每列数据按长度升序排列为 (长度, 数量) 列表
+    let mut sorted_data: Vec<Vec<(usize, usize)>> = data
+        .iter()
+        .map(|d| {
+            let mut v: Vec<_> = d.iter().map(|(&k, &v)| (k, v)).collect();
+            v.sort_by_key(|x| x.0);
+            v
+        })
+        .collect();
+
+    let mut remaining = if total_width == 0 {
+        // 非交互式输出：返回能容纳所有内容的最大宽度
+        return (0..cols)
+            .map(|d| {
+                let max_len = sorted_data[d].last().map(|x| x.0).unwrap_or(columns[d]);
+                let mut w = max_len.max(columns[d]);
+                if d == 0 {
+                    w += indent.len() * 2;
+                }
+                w
+            })
+            .collect();
+    } else {
+        let init_sum: usize = columns.iter().sum();
+        total_width.saturating_sub(init_sum + (cols - 1) + indent.len())
+    };
+
+    while remaining > 0 {
+        // 清理已经被当前列宽容纳的长度级别
+        for d in 0..cols {
+            while !sorted_data[d].is_empty() && sorted_data[d][0].0 <= columns[d] {
+                sorted_data[d].remove(0);
+            }
+        }
+
+        let mut best_helps = 0usize;
+        let mut best_col = 0usize;
+        let mut found = false;
+
+        for d in 0..cols {
+            if sorted_data[d].is_empty() {
+                continue;
+            }
+            let current = columns[d];
+            // 在剩余空间内，扩展该列能帮助多少项
+            let helps = sorted_data[d]
+                .iter()
+                .take_while(|&&(len, _)| len.saturating_sub(current) <= remaining)
+                .map(|&(_, count)| count)
+                .sum::<usize>();
+
+            if helps == 0 {
+                continue;
+            }
+
+            // 与 dnf 保持一致：优先让前面列扩展，最后一列需要半数以上优势才优先
+            if found && d == cols - 1 && helps / 2 < best_helps {
+                continue;
+            }
+            if helps < best_helps {
+                continue;
+            }
+
+            best_helps = helps;
+            best_col = d;
+            found = true;
+        }
+
+        if found {
+            let current = columns[best_col];
+            let next_len = sorted_data[best_col][0].0;
+            let diff = next_len.saturating_sub(current);
+            if current == 0 && best_col == cols - 1 && remaining >= 1 {
+                // 最后一列从 0 扩展时，先为前面的分隔符留出 1 格
+                remaining -= 1;
+            }
+            let actual_diff = diff.min(remaining);
+            columns[best_col] += actual_diff;
+            remaining -= actual_diff;
+            continue;
+        }
+
+        // 没有可贪婪扩展的列，均分剩余空间
+        let overflowed_cols: Vec<usize> = (0..cols)
+            .filter(|&d| !sorted_data[d].is_empty())
+            .collect();
+
+        if !overflowed_cols.is_empty() {
+            let norm = remaining / overflowed_cols.len();
+            if norm > 0 {
+                for &d in &overflowed_cols {
+                    columns[d] += norm;
+                    remaining -= norm;
+                }
+            }
+        }
+
+        // 最后将剩余空间均分给除最后一列外的所有列，余数放入 remainder_column
+        let non_last_cols = cols - 1;
+        if non_last_cols > 0 {
+            let norm = remaining / non_last_cols;
+            for d in 0..non_last_cols {
+                columns[d] += norm;
+            }
+            if remainder_column < cols {
+                columns[remainder_column] += remaining - (non_last_cols * norm);
+            }
+        }
+        remaining = 0;
+    }
+
+    columns
 }
 
 /// 格式化下载速度
@@ -880,7 +994,15 @@ fn format_duration(seconds: u64) -> String {
 
 /// 打印 RPM 事务操作步骤
 fn print_rpm_action(action: &str, pkg_name: &str, current: usize, total: usize, max_name_len: u64) {
-    todo!()
+    let action_padded = format!("{:<16}", action);
+    let name_padded = format!("{:<width$}", pkg_name, width = max_name_len as usize);
+    println!(
+        "  {} : {} {}/{}",
+        action_padded,
+        name_padded,
+        current,
+        total
+    );
 }
 
 /// 回滚操作类型
