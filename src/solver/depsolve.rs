@@ -1479,17 +1479,31 @@ mod tests {
 
     #[test]
     fn test_solve_job_default() {
-        todo!()
+        let job = SolveJob::default();
+        assert!(job.install.is_empty());
+        assert!(job.remove.is_empty());
+        assert!(job.update.is_empty());
+        assert!(!job.allow_downgrade);
+        assert!(job.allow_protected);
     }
 
     #[test]
     fn test_solve_job_default_local_empty() {
-        todo!()
+        let job = SolveJob::default();
+        assert!(job.install_local.is_empty());
     }
 
     /// 构造「待装 foo 与已装 bar 冲突」的求解器
     fn conflicting_solver(installed_version: &str, conflict: Dependency) -> DependencySolver {
-        todo!()
+        let mut solver = create_test_solver();
+
+        let installed_bar = create_test_solvable("bar", installed_version, true);
+        let mut available_foo = create_test_solvable("foo", "1.0", false);
+        available_foo.conflicts.push(conflict);
+
+        solver.load_installed(vec![installed_bar]);
+        solver.load_available(vec![available_foo]);
+        solver
     }
 
     fn dependency(name: &str, version: Option<&str>, flags: DepFlags) -> Dependency {
