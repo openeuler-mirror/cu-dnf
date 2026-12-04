@@ -1564,19 +1564,57 @@ mod tests {
     /// 带版本约束的 Conflicts 不该误伤（`bar < 3` 对已装的 bar-3.16 不成立）
     #[test]
     fn test_versioned_conflict_out_of_range_is_no_problem() {
-        todo!()
+        let solver = conflicting_solver("3.16", dependency("bar", Some("3"), DepFlags::LESS));
+
+        let mut job = SolveJob::default();
+        job.install = vec!["foo".to_string()];
+        job.check_conflicts = true;
+
+        let result = solver.solve(&job).unwrap();
+        assert!(result.success);
+        assert!(result.problems.is_empty());
     }
 
     /// `install ./x.rpm` 时必须选中带本地文件路径的候选，
     /// 而不是仓库里版本更高的同名包（dnf `@commandline` 的语义）
     #[test]
     fn test_install_local_prefers_cmdline_candidate() {
-        todo!()
+        let mut solver = create_test_solver();
+
+        let repo_pkg = create_test_solvable("vim", "9.1", false);
+        let mut local_pkg = create_test_solvable("vim", "9.0", false);
+        local_pkg.repo_id = crate::package::CMDLINE_REPO_ID.to_string();
+        local_pkg.local_path = Some(std::path::PathBuf::from("/tmp/vim-9.0-1.x86_64.rpm"));
+
+        solver.load_available(vec![repo_pkg, local_pkg]);
+
+        let mut job = SolveJob::default();
+        job.install_local = vec!["vim".to_string()];
+
+        let result = solver.solve(&job).unwrap();
+        let items: Vec<_> = result
+            .transaction
+            .items
+            .iter()
+            .filter(|i| i.nevra.name == "vim")
+            .collect();
+
+        assert_eq!(items.len(), 1);
+        assert_eq!(items[0].nevra.version, "9.0");
+        assert_eq!(items[0].repo_id, crate::package::CMDLINE_REPO_ID);
+        assert!(items[0].is_local());
     }
 
     #[test]
     fn test_solver_result_creation() {
-        todo!()
+        let result = SolverResult {
+            transaction: Transaction::new(),
+            problems: vec![],
+            success: true,
+        };
+        assert!(result.transaction.is_empty());
+        assert!(result.problems.is_empty());
+        assert!(result.success);
     }
 
     #[test]
