@@ -257,12 +257,28 @@ mod tests {
 
     #[test]
     fn test_solvable_set_add() {
-        todo!()
+        let mut set = SolvableSet::new();
+        let solvable = create_test_solvable("test-pkg", "1.0", false);
+        let id = set.add(solvable);
+        assert_eq!(id, 0);
+        assert_eq!(set.all().len(), 1);
     }
 
     #[test]
     fn test_solvable_set_find_by_name() {
-        todo!()
+        let mut set = SolvableSet::new();
+        set.add(create_test_solvable("vim", "9.0", true));
+        set.add(create_test_solvable("vim", "8.0", false));
+        set.add(create_test_solvable("bash", "5.0", true));
+
+        let vim_packages = set.find_by_name("vim");
+        assert_eq!(vim_packages.len(), 2);
+
+        let bash_packages = set.find_by_name("bash");
+        assert_eq!(bash_packages.len(), 1);
+
+        let not_exist = set.find_by_name("nonexistent");
+        assert_eq!(not_exist.len(), 0);
     }
 
     #[test]
