@@ -98,7 +98,14 @@ pub struct SolverConfig {
 
 impl Default for SolverConfig {
     fn default() -> Self {
-        todo!()
+        Self {
+            policy: SolverPolicy::Best,
+            install_recommends: true,
+            install_weak_deps: false,
+            max_steps: 10000,
+            allow_protected: true,
+            debug_solver: false,
+        }
     }
 }
 
