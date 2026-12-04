@@ -683,17 +683,29 @@ impl Transaction {
 
     /// 计算总下载大小（所有非删除项）
     pub fn total_download_size(&self) -> u64 {
-        todo!()
+        self.items
+            .iter()
+            .filter(|i| i.action != TransactionAction::Remove)
+            .map(|i| i.download_size)
+            .sum()
     }
 
     /// 计算总安装大小变化
     pub fn total_install_size_change(&self) -> i64 {
-        todo!()
+        self.items
+            .iter()
+            .filter(|i| i.action != TransactionAction::Remove)
+            .map(|i| i.size_change)
+            .sum()
     }
 
     /// 计算总释放空间
     pub fn total_remove_size(&self) -> u64 {
-        todo!()
+        self.items
+            .iter()
+            .filter(|i| i.action == TransactionAction::Remove)
+            .map(|i| i.size_change.unsigned_abs())
+            .sum()
     }
 
     /// 格式化单个事务项行
