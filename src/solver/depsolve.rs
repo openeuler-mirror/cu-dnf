@@ -1,0 +1,434 @@
+//! 依赖求解主逻辑
+
+use super::{Solvable, SolvableSet, SolverPolicy, Transaction, TransactionAction};
+use crate::config::Config;
+use crate::error::{CuDnfError, Result};
+use crate::package::{DepFlags, Dependency, Nevra};
+use crate::solver::{Problem, ProblemSeverity};
+use std::collections::{HashMap, HashSet};
+
+/// 求解任务
+#[derive(Debug, Clone)]
+pub struct SolveJob {
+    /// 要安装的包
+    pub install: Vec<String>,
+    /// 要安装的本地 RPM 包名（`install ./x.rpm` / `--local`）
+    ///
+    /// 这些包来自 `@commandline` 仓库，求解时优先选用带本地文件路径的候选，
+    /// 与 dnf 用 `sack.add_cmdline_package()` 后再标记安装的行为一致。
+    pub install_local: Vec<String>,
+    /// 要删除的包
+    pub remove: Vec<String>,
+    /// 要更新的包
+    pub update: Vec<String>,
+    /// 要降级的包
+    pub downgrade: Vec<String>,
+    /// 降级目标版本（`dnf downgrade pkg-1.0`）：包名 -> `version[-release]`
+    ///
+    /// 留空表示降到「低于已安装版本的最高版本」，即 dnf 默认的降一级。
+    pub downgrade_targets: HashMap<String, String>,
+    /// 要重装的包
+    pub reinstall: Vec<String>,
+    /// 要发行版同步的包
+    pub distrosync: Vec<String>,
+    /// 是否允许降级
+    pub allow_downgrade: bool,
+    /// 是否允许删除核心包
+    pub allow_protected: bool,
+    /// 跳过破坏的包
+    pub skip_broken: bool,
+    /// 是否允许删除包来解决冲突（`--allowerasing`，T-22）
+    ///
+    /// 为假时，被冲突挡住的安装直接报 problem，与 dnf 不带该选项的行为一致。
+    pub allow_erasing: bool,
+    /// 是否检查 `Conflicts:` 关系（T-22）
+    ///
+    /// 只有「已安装包来自 rpmdb」的命令（如 `install`）才能开：update/upgrade
+    /// 目前把仓库包同时当作已安装包加载，开启会误判出大量冲突。
+    pub check_conflicts: bool,
+}
+
+impl Default for SolveJob {
+    fn default() -> Self {
+        todo!()
+    }
+}
+
+/// 求解结果
+#[derive(Debug, Clone)]
+pub struct SolverResult {
+    /// 事务
+    pub transaction: Transaction,
+    /// 问题列表
+    pub problems: Vec<Problem>,
+    /// 是否成功
+    pub success: bool,
+}
+
+/// 求解器配置
+#[derive(Debug, Clone)]
+pub struct SolverConfig {
+    /// 求解策略
+    pub policy: SolverPolicy,
+    /// 是否安装建议的依赖
+    pub install_recommends: bool,
+    /// 是否安装弱依赖
+    pub install_weak_deps: bool,
+    /// 最大求解步数 (防止无限循环)
+    pub max_steps: u32,
+    /// 是否允许删除保护包
+    pub allow_protected: bool,
+    /// 是否输出求解器调试信息
+    pub debug_solver: bool,
+}
+
+impl Default for SolverConfig {
+    fn default() -> Self {
+        todo!()
+    }
+}
+
+/// 依赖求解器
+pub struct DependencySolver {
+    config: SolverConfig,
+    pub(crate) installed: SolvableSet,
+    pub(crate) available: SolvableSet,
+}
+
+impl DependencySolver {
+    /// 创建新的求解器
+    pub fn new(config: SolverConfig) -> Self {
+        todo!()
+    }
+
+    /// 从配置创建求解器 (已废弃，请使用 new)
+    #[deprecated(since = "0.1.0", note = "Use DependencySolver::new instead")]
+    pub fn from_config(_config: &crate::config::Config, solver_config: SolverConfig) -> Self {
+        todo!()
+    }
+
+    /// 设置求解策略（T-22：`--best` / `--nobest`）
+    ///
+    /// 与 dnf 一致：默认取最佳候选，`--nobest` 时不再要求「必须是最高版本」。
+    pub fn set_policy(&mut self, policy: SolverPolicy) {
+        todo!()
+    }
+
+    /// 加载已安装包
+    pub fn load_installed(&mut self, solvables: Vec<Solvable>) {
+        todo!()
+    }
+
+    /// 加载可用包
+    pub fn load_available(&mut self, solvables: Vec<Solvable>) {
+        todo!()
+    }
+
+    /// 求解依赖
+    pub fn solve(&self, job: &SolveJob) -> Result<SolverResult> {
+        todo!()
+    }
+
+    /// 输出求解器调试信息
+    fn debug_dump(&self, job: &SolveJob, result: &SolverResult) {
+        todo!()
+    }
+
+    /// 解析依赖
+    fn resolve_dependencies(&self, graph: &ProblemGraph) -> Result<Transaction> {
+        todo!()
+    }
+
+    /// 冲突检查与 `--allowerasing` 处理（T-22）
+    ///
+    /// 逐个比对「事务执行完会同时存在」的包之间的 `Conflicts:` 关系：
+    /// - 冲突涉及已安装包且 `allow_erasing` 为真 → 把该包作为 Remove 项加入事务，
+    ///   对应 dnf 的 `--allowerasing`（`dnf` 会在事务里多出 `Removing:` 分组）；
+    /// - 否则记为 problem，由上层按 dnf 的口径打印
+    ///   `Problem: package A conflicts with B provided by C` 并终止事务；
+    /// - 冲突双方都是待安装的包时删除无意义，始终是 problem。
+    fn resolve_conflicts(
+        &self,
+        transaction: &mut Transaction,
+        allow_erasing: bool,
+    ) -> Vec<Problem> {
+        todo!()
+    }
+
+    /// 包是否命中某个能力（包名或 provides 相同，且版本满足约束）
+    ///
+    /// 不能直接用 `Solvable::satisfies()`：它拿 provide 条目的 flags 与包自身
+    /// 版本做「自证」，对带版本的 `Conflicts: filesystem < 3` 会一律判成命中。
+    /// 这里改成用 dep 的版本约束去比对 provide（或包自身）的版本。
+    fn matches_capability(pkg: &Solvable, dep: &Dependency) -> bool {
+        todo!()
+    }
+
+    /// 依赖的可读形式（带版本时输出 `name <op> version-release`）
+    fn format_dependency(dep: &Dependency) -> String {
+        todo!()
+    }
+
+    /// 按 NEVRA 找到对应的 Solvable（先找仓库，再找已安装）
+    fn find_solvable(&self, nevra: &Nevra) -> Option<&Solvable> {
+        todo!()
+    }
+
+    /// 查找满足依赖的包（已安装优先，对齐 dnf 行为：依赖已满足则不再安装）
+    fn find_satisfying_package(&self, name: &str) -> Result<Vec<&Solvable>> {
+        todo!()
+    }
+
+    /// 选择最佳候选
+    fn select_best_candidate<'a>(&self, candidates: &[&'a Solvable]) -> Result<&'a Solvable> {
+        todo!()
+    }
+
+    /// 是否是求解器按包名无法解析的伪依赖
+    ///
+    /// `rpmlib(...)` 由 rpm 自身提供，`config(<pkg>)` 是包对自己的依赖，
+    /// 布尔依赖（`(pkg-a or pkg-b)`）要先展开才能求解——都直接跳过。
+    fn is_synthetic_requirement(name: &str) -> bool {
+        todo!()
+    }
+
+    /// 查找降级候选：仓库中版本低于已安装版本的包
+    ///
+    /// 对齐 dnf 的 `available_pkgs.downgrades()`；`target` 为 `downgrade pkg-1.0`
+    /// 指定的版本时只保留 EVR 一致的候选。包未安装或没有更低的版本时返回空，
+    /// 由调用方报「无法降级」。
+    fn find_downgrade_candidates(&self, name: &str, target: Option<&str>) -> Vec<&Solvable> {
+        todo!()
+    }
+
+    /// 选择降级候选（在 `find_downgrade_candidates()` 给出的低于当前版本的候选中，
+    /// 选版本最高的一个，即 dnf 默认的「降一级」；指定目标版本时候选已唯一）
+    fn select_downgrade_candidate<'a>(&self, candidates: &[&'a Solvable]) -> Result<&'a Solvable> {
+        todo!()
+    }
+
+    /// 选择重装候选（优先同版本，否则选最佳可用）
+    fn select_reinstall_candidate<'a>(&self, candidates: &[&'a Solvable]) -> Result<&'a Solvable> {
+        todo!()
+    }
+
+    /// 选择发行版同步候选（选仓库中最佳版本 — 可能升级也可能降级）
+    fn select_distrosync_candidate<'a>(&self, candidates: &[&'a Solvable]) -> Result<&'a Solvable> {
+        todo!()
+    }
+
+    /// 查找已安装的包
+    fn find_installed(&self, name: &str) -> Option<&Solvable> {
+        todo!()
+    }
+
+    /// 求解更新
+    pub fn solve_update(&self, packages: Option<Vec<String>>) -> Result<SolverResult> {
+        todo!()
+    }
+
+    /// 求解升级整个系统
+    pub fn solve_upgrade(&self) -> Result<SolverResult> {
+        todo!()
+    }
+
+    /// 求解降级指定包
+    pub fn solve_downgrade(&self, packages: Vec<String>) -> Result<SolverResult> {
+        todo!()
+    }
+
+    /// 求解重装指定包
+    pub fn solve_reinstall(&self, packages: Vec<String>) -> Result<SolverResult> {
+        todo!()
+    }
+
+    /// 求解发行版同步指定包
+    pub fn solve_distrosync(&self, packages: Vec<String>) -> Result<SolverResult> {
+        todo!()
+    }
+}
+
+/// 问题图
+#[derive(Debug, Clone, Default)]
+struct ProblemGraph {
+    /// 必须安装
+    required: Vec<String>,
+    /// 可选安装
+    optional: Vec<String>,
+    /// 必须删除
+    remove: Vec<String>,
+    /// 需要更新
+    update: Vec<String>,
+    /// 需要降级
+    downgrade: Vec<String>,
+    /// 降级目标版本（`downgrade pkg-1.0`）：包名 -> `version[-release]`
+    downgrade_targets: HashMap<String, String>,
+    /// 需要重装
+    reinstall: Vec<String>,
+    /// 需要发行版同步
+    distrosync: Vec<String>,
+    /// 来自命令行 RPM 文件（`install ./x.rpm`）的安装请求
+    local: Vec<String>,
+}
+
+impl ProblemGraph {
+    fn new() -> Self {
+        todo!()
+    }
+
+    fn add_install(&mut self, name: String) {
+        todo!()
+    }
+
+    /// 本地 RPM 文件：既是用户显式请求，也要求求解时优先匹配命令行包
+    fn add_install_local(&mut self, name: String) {
+        todo!()
+    }
+
+    fn add_remove(&mut self, name: String) {
+        todo!()
+    }
+
+    fn add_update(&mut self, name: String) {
+        todo!()
+    }
+
+    fn add_downgrade(&mut self, name: String) {
+        todo!()
+    }
+
+    fn add_reinstall(&mut self, name: String) {
+        todo!()
+    }
+
+    fn add_distrosync(&mut self, name: String) {
+        todo!()
+    }
+}
+
+/// 依赖解析结果
+#[derive(Debug, Clone)]
+pub struct ResolveResult {
+    /// 成功解析的包列表
+    pub resolved: Vec<Solvable>,
+    /// 未能解析的依赖
+    pub unresolved: Vec<UnresolvedDep>,
+    /// 循环依赖检测
+    pub circular_deps: Vec<CircularDep>,
+}
+
+/// 未解析的依赖
+#[derive(Debug, Clone)]
+pub struct UnresolvedDep {
+    /// 依赖名称
+    pub name: String,
+    /// 来源包
+    pub from: String,
+    /// 原因
+    pub reason: String,
+}
+
+/// 循环依赖
+#[derive(Debug, Clone)]
+pub struct CircularDep {
+    /// 涉及的包
+    pub packages: Vec<String>,
+    /// 依赖链
+    pub chain: Vec<String>,
+}
+
+/// 依赖树节点
+#[derive(Debug, Clone)]
+pub struct DepNode {
+    /// 包名
+    pub name: String,
+    /// 版本
+    pub version: Option<String>,
+    /// 子依赖
+    pub children: Vec<DepNode>,
+}
+
+impl DependencySolver {
+    /// 解析依赖 - 核心求解方法
+    pub fn resolve(&self, job: &SolveJob) -> Result<ResolveResult> {
+        todo!()
+    }
+
+    /// 递归解析单个包的依赖
+    fn resolve_one(
+        &self,
+        name: &str,
+        visited: &mut std::collections::HashSet<String>,
+        in_progress: &mut std::collections::HashSet<String>,
+        resolved: &mut Vec<Solvable>,
+        unresolved: &mut Vec<UnresolvedDep>,
+        circular_deps: &mut Vec<CircularDep>,
+    ) -> Result<()> {
+        todo!()
+    }
+
+    /// 查找候选包
+    fn find_candidates(&self, name: &str) -> Result<Vec<&Solvable>> {
+        todo!()
+    }
+
+    /// 检查依赖是否可满足
+    pub fn check_satisfiable(&self, name: &str) -> bool {
+        todo!()
+    }
+
+    /// 获取依赖树
+    pub fn get_dependency_tree(&self, name: &str) -> Result<DepNode> {
+        todo!()
+    }
+
+    /// 递归构建依赖树
+    fn build_dep_tree(
+        &self,
+        name: &str,
+        visited: &mut std::collections::HashSet<String>,
+    ) -> Result<DepNode> {
+        todo!()
+    }
+
+    /// 对已解析的包进行拓扑排序
+    pub fn topological_sort<'a>(&'a self, packages: &'a [Solvable]) -> Vec<&'a Solvable> {
+        todo!()
+    }
+
+    fn topological_sort_visit<'a>(
+        &'a self,
+        pkg: &'a Solvable,
+        visited: &mut std::collections::HashSet<String>,
+        temp_mark: &mut std::collections::HashSet<String>,
+        result: &mut Vec<&'a Solvable>,
+    ) {
+        todo!()
+    }
+}
+
+/// 求解统计信息
+#[derive(Debug, Clone, Default)]
+#[allow(dead_code)]
+pub struct SolveStats {
+    /// 搜索的包数量
+    pub packages_visited: usize,
+    /// 解析的依赖数量
+    pub dependencies_resolved: usize,
+    /// 失败的依赖数量
+    pub dependencies_failed: usize,
+    /// 循环依赖数量
+    pub circular_deps: usize,
+    /// 求解步数
+    pub steps: usize,
+    /// 求解耗时 (毫秒)
+    pub duration_ms: u64,
+}
+
+/// 通过 rpm -q --whatprovides 查询哪个已安装包提供指定文件路径
+/// 用于解析文件路径依赖（如 /sbin/ldconfig），RPM 通过文件列表而非 provides 匹配
+fn query_rpm_file_provider(file_path: &str) -> Option<String> {
+    todo!()
+}
+
+
