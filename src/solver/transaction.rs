@@ -746,12 +746,20 @@ impl Transaction {
 
     /// 返回事务项的版本字符串
     fn item_version(item: &TransactionItem) -> String {
-        todo!()
+        if item.nevra.epoch > 0 {
+            format!("{}:{}-{}", item.nevra.epoch, item.nevra.version, item.nevra.release)
+        } else {
+            format!("{}-{}", item.nevra.version, item.nevra.release)
+        }
     }
 
     /// 返回事务项的大小字符串
     fn item_size(item: &TransactionItem) -> String {
-        todo!()
+        if item.action == TransactionAction::Remove {
+            format_size(item.size_change)
+        } else {
+            format_size(item.download_size as i64)
+        }
     }
 }
 
@@ -774,7 +782,14 @@ fn format_size(bytes: i64) -> String {
 
 /// 获取当前终端宽度
 fn terminal_width() -> Option<usize> {
-    todo!()
+    #[cfg(unix)]
+    unsafe {
+        let mut ws: libc::winsize = std::mem::zeroed();
+        if libc::ioctl(libc::STDOUT_FILENO, libc::TIOCGWINSZ, &mut ws) == 0 && ws.ws_col > 0 {
+            return Some(ws.ws_col as usize);
+        }
+    }
+    std::env::var("COLUMNS").ok().and_then(|s| s.parse().ok())
 }
 
 /// 检查 stdout 是否为终端（决定是否启用颜色）
