@@ -242,7 +242,22 @@ impl Transaction {
 
     /// 添加升级项
     pub fn add_upgrade(&mut self, old_solvable: super::Solvable, new_solvable: super::Solvable) {
-        todo!()
+        let old_nevra = old_solvable.nevra;
+        let requires = new_solvable.requires.iter().map(|d| d.name.clone()).collect();
+        self.items.push(TransactionItem {
+            action: TransactionAction::Upgrade,
+            nevra: new_solvable.nevra,
+            old_nevra: Some(old_nevra.clone()),
+            repo_id: new_solvable.repo_id,
+            reason: format!("Upgrades {}", old_nevra),
+            size_change: new_solvable.installed_size as i64,
+            download_size: new_solvable.download_size,
+            location: new_solvable.location,
+            checksum: new_solvable.checksum,
+            local_path: new_solvable.local_path.clone(),
+            requires,
+        });
+        self.upgrade_count += 1;
     }
 
     /// 添加降级项
@@ -251,7 +266,22 @@ impl Transaction {
         old_solvable: super::Solvable,
         new_solvable: super::Solvable,
     ) {
-        todo!()
+        let old_nevra = old_solvable.nevra;
+        let requires = new_solvable.requires.iter().map(|d| d.name.clone()).collect();
+        self.items.push(TransactionItem {
+            action: TransactionAction::Downgrade,
+            nevra: new_solvable.nevra,
+            old_nevra: Some(old_nevra.clone()),
+            repo_id: new_solvable.repo_id,
+            reason: format!("Downgrades {}", old_nevra),
+            size_change: new_solvable.installed_size as i64,
+            download_size: new_solvable.download_size,
+            location: new_solvable.location,
+            checksum: new_solvable.checksum,
+            local_path: new_solvable.local_path.clone(),
+            requires,
+        });
+        self.downgrade_count += 1;
     }
 
     /// 添加重装项
@@ -260,7 +290,22 @@ impl Transaction {
         old_solvable: super::Solvable,
         new_solvable: super::Solvable,
     ) {
-        todo!()
+        let old_nevra = old_solvable.nevra;
+        let requires = new_solvable.requires.iter().map(|d| d.name.clone()).collect();
+        self.items.push(TransactionItem {
+            action: TransactionAction::Reinstall,
+            nevra: new_solvable.nevra,
+            old_nevra: Some(old_nevra.clone()),
+            repo_id: new_solvable.repo_id,
+            reason: format!("Reinstalls {}", old_nevra),
+            size_change: new_solvable.installed_size as i64,
+            download_size: new_solvable.download_size,
+            location: new_solvable.location,
+            checksum: new_solvable.checksum,
+            local_path: new_solvable.local_path.clone(),
+            requires,
+        });
+        self.reinstall_count += 1;
     }
 
     /// 添加发行版同步项（根据版本比较决定升级或降级）
