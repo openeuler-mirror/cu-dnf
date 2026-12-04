@@ -457,17 +457,28 @@ impl Transaction {
 
     /// 获取降级列表
     pub fn downgrades(&self) -> Vec<&TransactionItem> {
-        todo!()
+        self.items
+            .iter()
+            .filter(|i| i.action == TransactionAction::Downgrade)
+            .collect()
     }
 
     /// 获取重装列表
     pub fn reinstalls(&self) -> Vec<&TransactionItem> {
-        todo!()
+        self.items
+            .iter()
+            .filter(|i| i.action == TransactionAction::Reinstall)
+            .collect()
     }
 
     /// 获取发行版同步列表（包含升级、降级、重装）
     pub fn distrosyncs(&self) -> Vec<&TransactionItem> {
-        todo!()
+        self.items
+            .iter()
+            .filter(|i| {
+                i.reason.starts_with("DistroSync")
+            })
+            .collect()
     }
 
     /// 摘要
