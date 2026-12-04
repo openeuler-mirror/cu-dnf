@@ -806,17 +806,21 @@ fn is_stdout_tty() -> bool {
 
 /// 绿色 ANSI 着色
 fn green(s: &str) -> String {
-    todo!()
+    format!("\x1b[32m{}\x1b[0m", s)
 }
 
 /// 仿 dnf 的 select_short_long：列宽足够时使用完整表头，否则使用缩写
 fn select_short_long(width: usize, short: &str, long: &str) -> String {
-    todo!()
+    if width >= long.len() {
+        long.to_string()
+    } else {
+        short.to_string()
+    }
 }
 
 /// 左对齐填充到指定宽度
 fn left_pad(s: &str, width: usize) -> String {
-    todo!()
+    format!("{:<w$}", s, w = width)
 }
 
 /// 右对齐填充到指定宽度
