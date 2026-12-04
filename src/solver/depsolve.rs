@@ -202,7 +202,30 @@ impl DependencySolver {
 
     /// 依赖的可读形式（带版本时输出 `name <op> version-release`）
     fn format_dependency(dep: &Dependency) -> String {
-        todo!()
+        let (Some(version), false) = (&dep.version, dep.flags.is_any()) else {
+            return dep.name.clone();
+        };
+
+        let op = if dep.flags.is_less() && dep.flags.is_equal() {
+            "<="
+        } else if dep.flags.is_greater() && dep.flags.is_equal() {
+            ">="
+        } else if dep.flags.is_less() {
+            "<"
+        } else if dep.flags.is_greater() {
+            ">"
+        } else if dep.flags.is_equal() {
+            "="
+        } else {
+            ""
+        };
+
+        match &dep.release {
+            Some(release) if !release.is_empty() => {
+                format!("{} {} {}-{}", dep.name, op, version, release)
+            }
+            _ => format!("{} {} {}", dep.name, op, version),
+        }
     }
 
     /// 按 NEVRA 找到对应的 Solvable（先找仓库，再找已安装）
