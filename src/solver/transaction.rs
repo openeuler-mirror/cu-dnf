@@ -195,7 +195,7 @@ pub struct Transaction {
 impl Transaction {
     /// 创建新事务
     pub fn new() -> Self {
-        todo!()
+        Self::default()
     }
 
     /// 添加安装项
@@ -459,7 +459,13 @@ impl RollbackItem {
 
     /// 创建删除新包回滚项
     pub fn remove_new(nevra: Nevra) -> Self {
-        todo!()
+        Self {
+            operation: RollbackOperation::RemoveNewPackage,
+            nevra: Some(nevra),
+            file_path: None,
+            backup_path: None,
+            description: "Remove newly installed package".to_string(),
+        }
     }
 
     /// 创建恢复文件回滚项
@@ -485,7 +491,11 @@ pub struct RollbackInfo {
 impl RollbackInfo {
     /// 创建新的回滚信息
     pub fn new() -> Self {
-        todo!()
+        Self {
+            items: Vec::new(),
+            success: true,
+            error_message: None,
+        }
     }
 
     /// 添加回滚项
