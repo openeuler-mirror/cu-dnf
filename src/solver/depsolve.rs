@@ -1228,7 +1228,33 @@ impl DependencySolver {
 
     /// 查找候选包
     fn find_candidates(&self, name: &str) -> Result<Vec<&Solvable>> {
-        todo!()
+        // 1. 首先在已安装包中查找
+        let installed = self.installed.find_by_name(name);
+        if !installed.is_empty() {
+            return Ok(installed);
+        }
+
+        // 2. 在可用包中按名称查找
+        let available = self.available.find_by_name(name);
+        if !available.is_empty() {
+            return Ok(available);
+        }
+
+        // 3. 检查 provides（提供的能力）
+        let dep = Dependency {
+            name: name.to_string(),
+            flags: DepFlags::default(),
+            epoch: None,
+            version: None,
+            release: None,
+            pre: false,
+        };
+        let provided = self.available.find_satisfying(&dep);
+        if !provided.is_empty() {
+            return Ok(provided);
+        }
+
+        Ok(Vec::new())
     }
 
     /// 检查依赖是否可满足
@@ -1240,7 +1266,8 @@ impl DependencySolver {
 
     /// 获取依赖树
     pub fn get_dependency_tree(&self, name: &str) -> Result<DepNode> {
-        todo!()
+        let mut visited = std::collections::HashSet::new();
+        self.build_dep_tree(name, &mut visited)
     }
 
     /// 递归构建依赖树
@@ -1283,7 +1310,15 @@ impl DependencySolver {
 
     /// 对已解析的包进行拓扑排序
     pub fn topological_sort<'a>(&'a self, packages: &'a [Solvable]) -> Vec<&'a Solvable> {
-        todo!()
+        let mut result: Vec<&'a Solvable> = Vec::new();
+        let mut visited = std::collections::HashSet::new();
+        let mut temp_mark = std::collections::HashSet::new();
+
+        for pkg in packages {
+            self.topological_sort_visit(pkg, &mut visited, &mut temp_mark, &mut result);
+        }
+
+        result
     }
 
     fn topological_sort_visit<'a>(
