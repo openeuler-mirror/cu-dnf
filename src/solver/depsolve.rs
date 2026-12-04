@@ -1507,19 +1507,58 @@ mod tests {
     }
 
     fn dependency(name: &str, version: Option<&str>, flags: DepFlags) -> Dependency {
-        todo!()
+        Dependency {
+            name: name.to_string(),
+            flags,
+            epoch: None,
+            version: version.map(|v| v.to_string()),
+            release: None,
+            pre: false,
+        }
     }
 
     /// `Conflicts:` 挡住安装：不带 `--allowerasing` 时报 problem（dnf 同口径）
     #[test]
     fn test_conflict_blocks_install_without_allowerasing() {
-        todo!()
+        let solver = conflicting_solver("1.0", dependency("bar", None, DepFlags::ANY));
+
+        let mut job = SolveJob::default();
+        job.install = vec!["foo".to_string()];
+        job.check_conflicts = true;
+
+        let result = solver.solve(&job).unwrap();
+        assert!(!result.success);
+        assert_eq!(result.problems.len(), 1);
+        assert!(result.problems[0].description.contains("foo"));
+        assert!(result.problems[0].description.contains("bar"));
+        // 不允许删除 → 事务里不该出现删除项
+        assert!(result.transaction.removes().is_empty());
     }
 
     /// `--allowerasing`：冲突的已安装包作为 Remove 项进入事务
     #[test]
     fn test_allowerasing_erases_conflicting_package() {
-        todo!()
+        let solver = conflicting_solver("1.0", dependency("bar", None, DepFlags::ANY));
+
+        let mut job = SolveJob::default();
+        job.install = vec!["foo".to_string()];
+        job.check_conflicts = true;
+        job.allow_erasing = true;
+
+        let result = solver.solve(&job).unwrap();
+        assert!(result.success);
+        assert!(result.problems.is_empty());
+
+        let removes = result.transaction.removes();
+        assert_eq!(removes.len(), 1);
+        assert_eq!(removes[0].nevra.name, "bar");
+        assert!(removes[0].reason.contains("conflict"));
+        // 用户要装的包还在
+        assert!(result
+            .transaction
+            .installs()
+            .iter()
+            .any(|i| i.nevra.name == "foo"));
     }
 
     /// 带版本约束的 Conflicts 不该误伤（`bar < 3` 对已装的 bar-3.16 不成立）
