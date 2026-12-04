@@ -1322,12 +1322,12 @@ impl TransactionExecutor {
 
     /// 获取执行状态
     pub fn state(&self) -> ExecutionState {
-        todo!()
+        self.state
     }
 
     /// 添加回调
     pub fn add_callback(&mut self, callback: TransactionCallback) {
-        todo!()
+        self.callbacks.push(callback);
     }
 
     /// 获取事务锁
@@ -1337,7 +1337,17 @@ impl TransactionExecutor {
     /// 锁需要在 `execute()` 全程持有，因此直接保存到执行器上，
     /// 由 `release_lock()` 或执行器析构时释放。
     fn acquire_lock(&mut self) -> Result<(), CuDnfError> {
-        todo!()
+        if !self.config.use_lock {
+            return Ok(());
+        }
+        if self.lock.is_some() {
+            return Ok(());
+        }
+
+        let lock = crate::utils::TransactionLock::acquire(self.config.lock_path.as_deref())?;
+        tracing::debug!("Acquired transaction lock {}", lock.path().display());
+        self.lock = Some(lock);
+        Ok(())
     }
 
     /// 释放事务锁
