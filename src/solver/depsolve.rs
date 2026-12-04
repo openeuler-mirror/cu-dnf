@@ -1060,16 +1060,17 @@ impl ProblemGraph {
     }
 
     fn add_install(&mut self, name: String) {
-        todo!()
+        self.required.push(name);
     }
 
     /// 本地 RPM 文件：既是用户显式请求，也要求求解时优先匹配命令行包
     fn add_install_local(&mut self, name: String) {
-        todo!()
+        self.required.push(name.clone());
+        self.local.push(name);
     }
 
     fn add_remove(&mut self, name: String) {
-        todo!()
+        self.remove.push(name);
     }
 
     fn add_update(&mut self, name: String) {
