@@ -283,16 +283,53 @@ mod tests {
 
     #[test]
     fn test_solvable_set_installed() {
-        todo!()
+        let mut set = SolvableSet::new();
+        set.add(create_test_solvable("pkg1", "1.0", true));
+        set.add(create_test_solvable("pkg2", "1.0", false));
+        set.add(create_test_solvable("pkg3", "1.0", true));
+
+        let installed = set.installed();
+        assert_eq!(installed.len(), 2);
     }
 
     #[test]
     fn test_solvable_set_available() {
-        todo!()
+        let mut set = SolvableSet::new();
+        set.add(create_test_solvable("pkg1", "1.0", true));
+        set.add(create_test_solvable("pkg2", "1.0", false));
+        set.add(create_test_solvable("pkg3", "1.0", false));
+
+        let available = set.available();
+        assert_eq!(available.len(), 2);
     }
 
     #[test]
     fn test_solvable_set_find_satisfying() {
-        todo!()
+        let mut set = SolvableSet::new();
+
+        // 添加一个提供 libfoo 的包
+        let mut provider = create_test_solvable("libfoo", "1.0", false);
+        provider.provides.push(Dependency {
+            name: "libfoo".to_string(),
+            flags: DepFlags::default(),
+            epoch: None,
+            version: None,
+            release: None,
+            pre: false,
+        });
+        set.add(provider);
+
+        let dep = Dependency {
+            name: "libfoo".to_string(),
+            flags: DepFlags::default(),
+            epoch: None,
+            version: None,
+            release: None,
+            pre: false,
+        };
+
+        let satisfying = set.find_satisfying(&dep);
+        assert_eq!(satisfying.len(), 1);
+        assert_eq!(satisfying[0].nevra.name, "libfoo");
     }
 }
