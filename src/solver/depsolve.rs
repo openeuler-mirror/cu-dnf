@@ -1086,7 +1086,7 @@ impl ProblemGraph {
     }
 
     fn add_distrosync(&mut self, name: String) {
-        todo!()
+        self.distrosync.push(name);
     }
 }
 
@@ -1135,7 +1135,29 @@ pub struct DepNode {
 impl DependencySolver {
     /// 解析依赖 - 核心求解方法
     pub fn resolve(&self, job: &SolveJob) -> Result<ResolveResult> {
-        todo!()
+        let mut resolved = Vec::new();
+        let mut unresolved = Vec::new();
+        let mut circular_deps = Vec::new();
+        let mut visited: std::collections::HashSet<String> = std::collections::HashSet::new();
+        let mut in_progress: std::collections::HashSet<String> = std::collections::HashSet::new();
+
+        // 处理安装请求
+        for pkg_name in &job.install {
+            self.resolve_one(
+                pkg_name,
+                &mut visited,
+                &mut in_progress,
+                &mut resolved,
+                &mut unresolved,
+                &mut circular_deps,
+            )?;
+        }
+
+        Ok(ResolveResult {
+            resolved,
+            unresolved,
+            circular_deps,
+        })
     }
 
     /// 递归解析单个包的依赖
@@ -1148,7 +1170,60 @@ impl DependencySolver {
         unresolved: &mut Vec<UnresolvedDep>,
         circular_deps: &mut Vec<CircularDep>,
     ) -> Result<()> {
-        todo!()
+        // 检查是否已在求解图中（检测循环）
+        if in_progress.contains(name) {
+            circular_deps.push(CircularDep {
+                packages: vec![name.to_string()],
+                chain: vec![name.to_string()],
+            });
+            return Ok(());
+        }
+
+        // 检查是否已完全解析
+        if visited.contains(name) {
+            return Ok(());
+        }
+
+        // 标记为正在求解
+        in_progress.insert(name.to_string());
+
+        // 查找满足的包
+        let candidates = self.find_candidates(name)?;
+
+        if candidates.is_empty() {
+            unresolved.push(UnresolvedDep {
+                name: name.to_string(),
+                from: String::new(),
+                reason: "No package provides this dependency".to_string(),
+            });
+            visited.insert(name.to_string());
+            in_progress.remove(name);
+            return Ok(());
+        }
+
+        // 选择最佳候选
+        let best = self.select_best_candidate(&candidates)?;
+
+        // 递归求解依赖
+        for dep in &best.requires {
+            self.resolve_one(
+                &dep.name,
+                visited,
+                in_progress,
+                resolved,
+                unresolved,
+                circular_deps,
+            )?;
+        }
+
+        // 标记为已完全解析
+        visited.insert(name.to_string());
+        in_progress.remove(name);
+
+        // 添加到已解析列表
+        resolved.push(best.clone());
+
+        Ok(())
     }
 
     /// 查找候选包
