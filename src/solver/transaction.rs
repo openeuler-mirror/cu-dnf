@@ -1127,7 +1127,8 @@ impl RollbackInfo {
 
     /// 添加恢复旧版本回滚
     pub fn add_restore_old(&mut self, nevra: Nevra, backup_path: std::path::PathBuf) {
-        todo!()
+        self.items
+            .push(RollbackItem::restore_old(nevra, backup_path));
     }
 
     /// 添加删除新包回滚
@@ -1137,12 +1138,14 @@ impl RollbackInfo {
 
     /// 添加恢复文件回滚
     pub fn add_restore_file(&mut self, original: std::path::PathBuf, backup: std::path::PathBuf) {
-        todo!()
+        self.items
+            .push(RollbackItem::restore_file(original, backup));
     }
 
     /// 设置错误
     pub fn set_error(&mut self, error: &str) {
-        todo!()
+        self.success = false;
+        self.error_message = Some(error.to_string());
     }
 
     /// 获取回滚项数量
