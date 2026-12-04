@@ -67,12 +67,36 @@ impl TransactionItem {
 impl TransactionItem {
     /// 创建安装项
     pub fn new_install(nevra: Nevra, repo_id: String, size: i64, download_size: u64, location: Option<String>, checksum: Option<String>, requires: Vec<String>) -> Self {
-        todo!()
+        Self {
+            action: TransactionAction::Install,
+            nevra,
+            old_nevra: None,
+            repo_id,
+            reason: "User requested".to_string(),
+            size_change: size,
+            download_size,
+            location,
+            checksum,
+            local_path: None,
+            requires,
+        }
     }
 
     /// 创建删除项
     pub fn new_remove(nevra: Nevra, reason: String) -> Self {
-        todo!()
+        Self {
+            action: TransactionAction::Remove,
+            nevra,
+            old_nevra: None,
+            repo_id: String::new(),
+            reason,
+            size_change: 0,
+            download_size: 0,
+            location: None,
+            checksum: None,
+            local_path: None,
+            requires: Vec::new(),
+        }
     }
 
     /// 返回动作标识符（用于去重比对）
@@ -115,7 +139,13 @@ pub struct TransactionProgress {
 impl TransactionProgress {
     /// 创建新进度
     pub fn new(total: usize) -> Self {
-        todo!()
+        Self {
+            total,
+            completed: 0,
+            current_action: String::new(),
+            percent: 0,
+            error_message: None,
+        }
     }
 
     /// 更新进度
