@@ -251,7 +251,8 @@ mod tests {
 
     #[test]
     fn test_solvable_set_new() {
-        todo!()
+        let set = SolvableSet::new();
+        assert_eq!(set.all().len(), 0);
     }
 
     #[test]
