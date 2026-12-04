@@ -314,7 +314,63 @@ impl Transaction {
         old_solvable: super::Solvable,
         new_solvable: super::Solvable,
     ) {
-        todo!()
+        let old_nevra = old_solvable.nevra.clone();
+        let requires: Vec<String> = new_solvable.requires.iter().map(|d| d.name.clone()).collect();
+        let cmp = new_solvable.nevra.compare(&old_solvable.nevra);
+        match cmp {
+            std::cmp::Ordering::Greater => {
+                // 仓库版本更高 → 升级
+                self.items.push(TransactionItem {
+                    action: TransactionAction::Upgrade,
+                    nevra: new_solvable.nevra.clone(),
+                    old_nevra: Some(old_nevra.clone()),
+                    repo_id: new_solvable.repo_id.clone(),
+                    reason: format!("DistroSync upgrades {}", old_nevra),
+                    size_change: new_solvable.installed_size as i64,
+                    download_size: new_solvable.download_size,
+                    location: new_solvable.location.clone(),
+                    checksum: new_solvable.checksum.clone(),
+                    local_path: new_solvable.local_path.clone(),
+                    requires: requires.clone(),
+                });
+                self.upgrade_count += 1;
+            }
+            std::cmp::Ordering::Less => {
+                // 仓库版本更低 → 降级
+                self.items.push(TransactionItem {
+                    action: TransactionAction::Downgrade,
+                    nevra: new_solvable.nevra.clone(),
+                    old_nevra: Some(old_nevra.clone()),
+                    repo_id: new_solvable.repo_id.clone(),
+                    reason: format!("DistroSync downgrades {}", old_nevra),
+                    size_change: new_solvable.installed_size as i64,
+                    download_size: new_solvable.download_size,
+                    location: new_solvable.location.clone(),
+                    checksum: new_solvable.checksum.clone(),
+                    local_path: new_solvable.local_path.clone(),
+                    requires: requires.clone(),
+                });
+                self.downgrade_count += 1;
+            }
+            std::cmp::Ordering::Equal => {
+                // 版本相同 → 重装（确保文件完整性）
+                self.items.push(TransactionItem {
+                    action: TransactionAction::Reinstall,
+                    nevra: new_solvable.nevra.clone(),
+                    old_nevra: Some(old_nevra.clone()),
+                    repo_id: new_solvable.repo_id.clone(),
+                    reason: format!("DistroSync reinstalls {}", old_nevra),
+                    size_change: new_solvable.installed_size as i64,
+                    download_size: new_solvable.download_size,
+                    location: new_solvable.location.clone(),
+                    checksum: new_solvable.checksum.clone(),
+                    local_path: new_solvable.local_path.clone(),
+                    requires,
+                });
+                self.reinstall_count += 1;
+            }
+        }
+        self.distrosync_count += 1;
     }
 
     /// 检查是否为空
@@ -324,12 +380,55 @@ impl Transaction {
 
     /// 获取项目数
     pub fn len(&self) -> usize {
-        todo!()
+        self.items.len()
     }
 
     /// 去重：合并 NEVRA 重复的事务项，重新计算计数
     pub fn deduplicate(&mut self) {
-        todo!()
+        use std::collections::HashMap;
+        let mut seen: HashMap<String, usize> = HashMap::new();
+        let mut deduped: Vec<TransactionItem> = Vec::new();
+        let mut drop_indices: std::collections::HashSet<usize> =
+            std::collections::HashSet::new();
+
+        for (i, item) in self.items.iter().enumerate() {
+            let key = format!("{}:{}", item.action_key(), item.nevra.to_string());
+            if let Some(&prev_idx) = seen.get(&key) {
+                // 重复项，只保留第一个（索引小的）
+                drop_indices.insert(i);
+            } else {
+                seen.insert(key, i);
+            }
+        }
+
+        if drop_indices.is_empty() {
+            return; // 无重复，无需处理
+        }
+
+        for (i, item) in self.items.drain(..).enumerate() {
+            if !drop_indices.contains(&i) {
+                deduped.push(item);
+            }
+        }
+
+        // 重建 counts
+        self.items = deduped;
+        self.install_count = 0;
+        self.remove_count = 0;
+        self.upgrade_count = 0;
+        self.downgrade_count = 0;
+        self.reinstall_count = 0;
+        self.distrosync_count = 0;
+        for item in &self.items {
+            match item.action {
+                TransactionAction::Install => self.install_count += 1,
+                TransactionAction::Remove => self.remove_count += 1,
+                TransactionAction::Upgrade => self.upgrade_count += 1,
+                TransactionAction::Downgrade => self.downgrade_count += 1,
+                TransactionAction::Reinstall => self.reinstall_count += 1,
+                TransactionAction::Keep => {},
+            }
+        }
     }
 
     /// 获取安装列表
