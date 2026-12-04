@@ -1485,7 +1485,60 @@ impl TransactionExecutor {
     /// 这样能保证 RPM 按依赖深度由底向上安装，与 dnf 使用 librpm 事务的
     /// 安装顺序保持一致。
     fn topological_sort_install_items<'a>(items: &[&'a TransactionItem]) -> Vec<&'a TransactionItem> {
-        todo!()
+        use std::collections::{HashMap, HashSet};
+
+        let names: HashSet<String> = items.iter().map(|i| i.nevra.name.clone()).collect();
+        let mut in_degree: HashMap<String, usize> =
+            items.iter().map(|i| (i.nevra.name.clone(), 0)).collect();
+        let mut graph: HashMap<String, Vec<String>> =
+            items.iter().map(|i| (i.nevra.name.clone(), Vec::new())).collect();
+        let name_to_item: HashMap<String, &TransactionItem> =
+            items.iter().map(|i| (i.nevra.name.clone(), *i)).collect();
+
+        for item in items {
+            for req in &item.requires {
+                if names.contains(req) {
+                    *in_degree.entry(item.nevra.name.clone()).or_insert(0) += 1;
+                    graph.entry(req.clone()).or_default().push(item.nevra.name.clone());
+                }
+            }
+        }
+
+        // 使用 Vec 作为栈，保持原始顺序稳定性
+        let mut queue: Vec<&TransactionItem> = items
+            .iter()
+            .filter(|i| *in_degree.get(&i.nevra.name).unwrap_or(&0) == 0)
+            .copied()
+            .collect();
+        // 反转使其按原始出现顺序处理
+        queue.reverse();
+
+        let mut result = Vec::new();
+        while let Some(item) = queue.pop() {
+            result.push(item);
+            if let Some(deps) = graph.get(&item.nevra.name) {
+                for dep_name in deps {
+                    if let Some(deg) = in_degree.get_mut(dep_name) {
+                        *deg = deg.saturating_sub(1);
+                        if *deg == 0 {
+                            if let Some(dep_item) = name_to_item.get(dep_name) {
+                                queue.push(*dep_item);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 循环依赖或孤立项：按原顺序追加，避免丢失
+        let sorted_names: HashSet<String> = result.iter().map(|i| i.nevra.name.clone()).collect();
+        for item in items {
+            if !sorted_names.contains(&item.nevra.name) {
+                result.push(*item);
+            }
+        }
+
+        result
     }
 
     /// 执行事务项 (RPM 操作阶段, 下载已在 download_all 中完成)
@@ -1495,7 +1548,132 @@ impl TransactionExecutor {
     /// 2. Erasing / Installing / Upgrading / ... + Running scriptlet
     /// 3. 最后统一 Verifying 所有包
     fn execute_items(&mut self, transaction: &Transaction) -> Result<(), CuDnfError> {
-        todo!()
+        let active_items: Vec<&TransactionItem> = transaction
+            .items
+            .iter()
+            .filter(|i| i.action != TransactionAction::Keep)
+            .collect();
+        let total = active_items.len();
+
+        let max_name_len = transaction
+            .items
+            .iter()
+            .map(|i| i.nevra.to_string().len())
+            .max()
+            .unwrap_or(30);
+
+        // Preparing：dnf 中为全局单步
+        print_rpm_action("Preparing", "", 1, 1, max_name_len as u64);
+
+        // 收集 rpm 脚本输出，按 dnf 风格在安装/删除阶段结束后统一打印
+        let mut collected_stderr = String::new();
+
+        // 第一阶段：删除操作
+        let remove_items: Vec<_> = active_items
+            .iter()
+            .filter(|i| i.action == TransactionAction::Remove)
+            .copied()
+            .collect();
+        let remove_total = remove_items.len();
+        let mut remove_completed = 0usize;
+        for item in &remove_items {
+            self.progress
+                .update(remove_completed, &format!("Removing {}", item.nevra.name));
+            self.trigger_install_start(&item.nevra);
+
+            let pkg_full = item.nevra.to_string();
+            remove_completed += 1;
+            print_rpm_action("Erasing", &pkg_full, remove_completed, remove_total, max_name_len as u64);
+
+            match self.execute_remove(item) {
+                Ok(stderr) => collected_stderr.push_str(&stderr),
+                Err(e) => {
+                    self.trigger_error(&e.to_string());
+                    return Err(e);
+                }
+            }
+
+            // 记录回滚信息：删除操作需要把包重新装回原版本，
+            // 因此把缓存中对应版本的 RPM 路径作为备份路径记下来
+            self.rollback_info
+                .add_uninstall_with_source(item.nevra.clone(), self.cached_rpm_path(&item.nevra));
+            self.trigger_install_complete(&item.nevra);
+        }
+
+        // 第二阶段：安装/升级/降级/重装操作 + scriptlet
+        // 按依赖关系拓扑排序，确保底层依赖先安装（与 dnf/rpm 事务顺序一致）
+        let install_items: Vec<_> = {
+            let raw: Vec<_> = active_items
+                .iter()
+                .filter(|i| i.action != TransactionAction::Remove)
+                .copied()
+                .collect();
+            Self::topological_sort_install_items(&raw)
+        };
+        let install_total = install_items.len();
+        let mut install_completed = 0usize;
+        for item in &install_items {
+            self.progress
+                .update(install_completed, &format!("{:?} {}", item.action, item.nevra.name));
+            self.trigger_install_start(&item.nevra);
+
+            let pkg_full = item.nevra.to_string();
+            let action = match item.action {
+                TransactionAction::Install => "Installing",
+                TransactionAction::Upgrade => "Upgrading",
+                TransactionAction::Downgrade => "Downgrading",
+                TransactionAction::Reinstall => "Reinstalling",
+                _ => "Processing",
+            };
+
+            install_completed += 1;
+            print_rpm_action(action, &pkg_full, install_completed, install_total, max_name_len as u64);
+            print_rpm_action("Running scriptlet", &pkg_full, install_completed, install_total, max_name_len as u64);
+
+            let stderr = match item.action {
+                TransactionAction::Install => self.execute_install(item),
+                TransactionAction::Upgrade => self.execute_upgrade(item),
+                TransactionAction::Downgrade => self.execute_downgrade(item),
+                TransactionAction::Reinstall => self.execute_reinstall(item),
+                TransactionAction::Keep => Ok(String::new()),
+                TransactionAction::Remove => unreachable!(),
+            };
+
+            match stderr {
+                Ok(stderr) => collected_stderr.push_str(&stderr),
+                Err(e) => {
+                    self.trigger_error(&e.to_string());
+                    return Err(e);
+                }
+            }
+
+            // 添加回滚信息
+            if item.action == TransactionAction::Install
+                || item.action == TransactionAction::Upgrade
+            {
+                self.rollback_info.add_remove_new(item.nevra.clone());
+            } else if item.action == TransactionAction::Downgrade {
+                self.rollback_info
+                    .add_restore_old(item.nevra.clone(), std::path::PathBuf::new());
+            }
+
+            self.trigger_install_complete(&item.nevra);
+        }
+
+        // 统一打印所有 rpm 脚本输出（与 dnf 一致：在安装阶段结束后、验证前）
+        if !collected_stderr.is_empty() {
+            eprint!("{}", collected_stderr);
+        }
+
+        // 第三阶段：统一验证所有非 keep 包（与 dnf 一致）
+        let mut verify_completed = 0usize;
+        for item in &active_items {
+            let pkg_full = item.nevra.to_string();
+            verify_completed += 1;
+            print_rpm_action("Verifying", &pkg_full, verify_completed, total, max_name_len as u64);
+        }
+
+        Ok(())
     }
 
     /// 执行安装
@@ -1503,7 +1681,30 @@ impl TransactionExecutor {
     /// 返回 rpm 命令的 stderr 内容（空字符串表示无输出），用于与 dnf 一致地
     /// 在所有包安装完成后统一打印脚本警告信息。
     fn execute_install(&self, item: &TransactionItem) -> Result<String, CuDnfError> {
-        todo!()
+        let rpm_path = self.rpm_file_path(item);
+        tracing::info!(
+            "Installing package: {} from {:?}",
+            item.nevra,
+            rpm_path
+        );
+
+        let output = crate::rpm::command()
+            .arg("--install")
+            .arg("--nodeps")
+            .arg(&rpm_path)
+            .output()
+            .map_err(|e| CuDnfError::TransactionError(format!("Failed to execute rpm: {}", e)))?;
+
+        let stderr = String::from_utf8_lossy(&output.stderr).to_string();
+
+        if !output.status.success() {
+            return Err(CuDnfError::TransactionError(format!(
+                "rpm install failed for {}: {}",
+                item.nevra.name, stderr
+            )));
+        }
+
+        Ok(stderr)
     }
 
     /// 执行升级
