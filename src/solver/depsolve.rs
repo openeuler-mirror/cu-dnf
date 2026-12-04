@@ -302,7 +302,7 @@ struct ProblemGraph {
 
 impl ProblemGraph {
     fn new() -> Self {
-        todo!()
+        Self::default()
     }
 
     fn add_install(&mut self, name: String) {
