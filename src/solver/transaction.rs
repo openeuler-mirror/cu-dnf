@@ -440,17 +440,35 @@ fn calc_columns(
 
 /// 格式化下载速度
 fn format_speed(bytes_per_sec: f64) -> String {
-    todo!()
+    if bytes_per_sec < 1024.0 {
+        format!("{:.0} B/s", bytes_per_sec)
+    } else if bytes_per_sec < 1024.0 * 1024.0 {
+        format!("{:.1} kB/s", bytes_per_sec / 1024.0)
+    } else {
+        format!("{:.1} MB/s", bytes_per_sec / (1024.0 * 1024.0))
+    }
 }
 
 /// 格式化下载大小（dnf 风格：B, kB, MB, GB）
 fn format_download_size(bytes: i64) -> String {
-    todo!()
+    let abs_bytes = bytes.unsigned_abs() as f64;
+    if abs_bytes == 0.0 {
+        return "0 B".to_string();
+    }
+    if abs_bytes < 1024.0 {
+        format!("{:.0} B", bytes)
+    } else if abs_bytes < 1024.0 * 1024.0 {
+        format!("{:.1} kB", abs_bytes / 1024.0)
+    } else if abs_bytes < 1024.0 * 1024.0 * 1024.0 {
+        format!("{:.1} MB", abs_bytes / (1024.0 * 1024.0))
+    } else {
+        format!("{:.1} GB", abs_bytes / (1024.0 * 1024.0 * 1024.0))
+    }
 }
 
 /// 格式化耗时 (秒 → mm:ss)
 fn format_duration(seconds: u64) -> String {
-    todo!()
+    format!("{:02}:{:02}", seconds / 60, seconds % 60)
 }
 
 /// 打印 RPM 事务操作步骤
