@@ -101,7 +101,14 @@ impl TransactionItem {
 
     /// 返回动作标识符（用于去重比对）
     pub fn action_key(&self) -> &str {
-        todo!()
+        match self.action {
+            TransactionAction::Install => "install",
+            TransactionAction::Upgrade => "upgrade",
+            TransactionAction::Downgrade => "downgrade",
+            TransactionAction::Reinstall => "reinstall",
+            TransactionAction::Remove => "remove",
+            TransactionAction::Keep => "keep",
+        }
     }
 }
 
@@ -150,12 +157,18 @@ impl TransactionProgress {
 
     /// 更新进度
     pub fn update(&mut self, completed: usize, action: &str) {
-        todo!()
+        self.completed = completed;
+        self.current_action = action.to_string();
+        self.percent = if self.total > 0 {
+            ((completed as f64 / self.total as f64) * 100.0) as u8
+        } else {
+            100
+        };
     }
 
     /// 设置错误
     pub fn set_error(&mut self, error: &str) {
-        todo!()
+        self.error_message = Some(error.to_string());
     }
 
     /// 检查是否完成
