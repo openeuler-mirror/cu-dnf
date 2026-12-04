@@ -1619,17 +1619,39 @@ mod tests {
 
     #[test]
     fn test_dependency_solver_from_config() {
-        todo!()
+        let solver_config = SolverConfig::default();
+        let solver = DependencySolver {
+            config: solver_config,
+            installed: SolvableSet::new(),
+            available: SolvableSet::new(),
+        };
+
+        assert_eq!(solver.config.policy, SolverPolicy::Best);
     }
 
     #[test]
     fn test_load_installed() {
-        todo!()
+        let mut solver = create_test_solver();
+
+        let solvable = create_test_solvable("test-pkg", "1.0", false);
+        solver.load_installed(vec![solvable]);
+
+        // 验证已安装包被正确加载
+        let installed = solver.installed.all();
+        assert_eq!(installed.len(), 1);
+        assert!(installed[0].installed);
     }
 
     #[test]
     fn test_load_available() {
-        todo!()
+        let mut solver = create_test_solver();
+
+        let solvable = create_test_solvable("test-pkg", "1.0", false);
+        solver.load_available(vec![solvable]);
+
+        // 验证可用包被正确加载
+        let available = solver.available.all();
+        assert_eq!(available.len(), 1);
     }
 
     #[test]
