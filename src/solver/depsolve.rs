@@ -1410,18 +1410,71 @@ mod tests {
 
     /// 创建测试用 Solvable
     fn create_test_solvable(name: &str, version: &str, installed: bool) -> super::Solvable {
-        todo!()
+        super::Solvable {
+            id: 0,
+            nevra: Nevra {
+                name: name.to_string(),
+                epoch: 0,
+                version: version.to_string(),
+                release: "1".to_string(),
+                arch: "x86_64".to_string(),
+            },
+            repo_id: "test".to_string(),
+            requires: vec![],
+            provides: vec![],
+            conflicts: vec![],
+            obsoletes: vec![],
+            recommends: vec![],
+            suggests: vec![],
+            supplements: vec![],
+            enhances: vec![],
+            installed,
+            local_path: None,
+            download_size: 0,
+            installed_size: 0,
+            location: None,
+            checksum: None,
+            update_type: crate::repo::UpdateType::default(),
+        }
     }
 
     #[test]
     fn test_solver_config_default() {
-        todo!()
+        let config = SolverConfig::default();
+        assert_eq!(config.policy, SolverPolicy::Best);
+        assert!(config.install_recommends);
+        assert!(!config.install_weak_deps);
+        assert_eq!(config.max_steps, 10000);
     }
 
     /// `--best` / `--nobest`：候选选择随策略变化（T-22）
     #[test]
     fn test_select_best_candidate_honors_policy() {
-        todo!()
+        let mut solver = create_test_solver();
+        let low = create_test_solvable("vim", "9.0", false);
+        let high = create_test_solvable("vim", "9.1", false);
+        let candidates = vec![&low, &high];
+
+        solver.set_policy(SolverPolicy::Best);
+        assert_eq!(
+            solver
+                .select_best_candidate(&candidates)
+                .unwrap()
+                .nevra
+                .version,
+            "9.1"
+        );
+
+        // `--nobest`：不再要求最高版本，取第一个满足的
+        solver.set_policy(SolverPolicy::FirstMatch);
+        assert_eq!(
+            solver
+                .select_best_candidate(&candidates)
+                .unwrap()
+                .nevra
+                .version,
+            "9.0"
+        );
     }
 
     #[test]
