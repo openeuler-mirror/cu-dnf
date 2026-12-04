@@ -1009,17 +1009,25 @@ impl DependencySolver {
 
     /// 求解降级指定包
     pub fn solve_downgrade(&self, packages: Vec<String>) -> Result<SolverResult> {
-        todo!()
+        let mut job = SolveJob::default();
+        job.downgrade = packages;
+        job.allow_downgrade = true;
+        self.solve(&job)
     }
 
     /// 求解重装指定包
     pub fn solve_reinstall(&self, packages: Vec<String>) -> Result<SolverResult> {
-        todo!()
+        let mut job = SolveJob::default();
+        job.reinstall = packages;
+        self.solve(&job)
     }
 
     /// 求解发行版同步指定包
     pub fn solve_distrosync(&self, packages: Vec<String>) -> Result<SolverResult> {
-        todo!()
+        let mut job = SolveJob::default();
+        job.distrosync = packages;
+        job.allow_downgrade = true;
+        self.solve(&job)
     }
 }
 
