@@ -140,7 +140,7 @@ impl DependencySolver {
     ///
     /// 与 dnf 一致：默认取最佳候选，`--nobest` 时不再要求「必须是最高版本」。
     pub fn set_policy(&mut self, policy: SolverPolicy) {
-        todo!()
+        self.config.policy = policy;
     }
 
     /// 加载已安装包
