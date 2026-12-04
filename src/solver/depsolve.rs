@@ -129,7 +129,11 @@ impl DependencySolver {
     /// 从配置创建求解器 (已废弃，请使用 new)
     #[deprecated(since = "0.1.0", note = "Use DependencySolver::new instead")]
     pub fn from_config(_config: &crate::config::Config, solver_config: SolverConfig) -> Self {
-        todo!()
+        Self {
+            config: solver_config,
+            installed: SolvableSet::new(),
+            available: SolvableSet::new(),
+        }
     }
 
     /// 设置求解策略（T-22：`--best` / `--nobest`）
