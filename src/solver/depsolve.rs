@@ -50,7 +50,21 @@ pub struct SolveJob {
 
 impl Default for SolveJob {
     fn default() -> Self {
-        todo!()
+        Self {
+            install: Vec::new(),
+            install_local: Vec::new(),
+            remove: Vec::new(),
+            update: Vec::new(),
+            downgrade: Vec::new(),
+            downgrade_targets: HashMap::new(),
+            reinstall: Vec::new(),
+            distrosync: Vec::new(),
+            allow_downgrade: false,
+            allow_protected: true,
+            skip_broken: false,
+            allow_erasing: false,
+            check_conflicts: false,
+        }
     }
 }
 
