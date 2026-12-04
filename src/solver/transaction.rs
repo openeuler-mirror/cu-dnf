@@ -1307,17 +1307,17 @@ impl TransactionExecutor {
 
     /// 获取配置
     pub fn config(&self) -> &TransactionExecutorConfig {
-        todo!()
+        &self.config
     }
 
     /// 获取进度
     pub fn progress(&self) -> &TransactionProgress {
-        todo!()
+        &self.progress
     }
 
     /// 获取回滚信息
     pub fn rollback_info(&self) -> &RollbackInfo {
-        todo!()
+        &self.rollback_info
     }
 
     /// 获取执行状态
