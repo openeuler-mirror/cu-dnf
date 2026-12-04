@@ -219,7 +219,28 @@ mod tests {
 
     #[test]
     fn test_solvable_satisfies() {
-        todo!()
+        // 创建需要 libfoo 的包
+        let dep = Dependency {
+            name: "libfoo".to_string(),
+            flags: DepFlags::default(),
+            epoch: None,
+            version: None,
+            release: None,
+            pre: false,
+        };
+
+        // 创建提供 libfoo 的包
+        let mut provider = create_test_solvable("libfoo-provider", "1.0", false);
+        provider.provides.push(Dependency {
+            name: "libfoo".to_string(),
+            flags: DepFlags::default(),
+            epoch: None,
+            version: None,
+            release: None,
+            pre: false,
+        });
+
+        assert!(provider.satisfies(&dep));
     }
 
     #[test]
