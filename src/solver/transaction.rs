@@ -762,12 +762,40 @@ impl TransactionExecutor {
 
     /// 检查磁盘空间
     fn check_disk_space(&self) -> Result<(), CuDnfError> {
-        todo!()
+        // 获取根分区可用空间
+        #[cfg(unix)]
+        {
+            use libc::{c_char, statvfs};
+            let path = CString::new("/").unwrap();
+            let mut stat: libc::statvfs = unsafe { std::mem::zeroed() };
+
+            let result = unsafe { statvfs(path.as_ptr() as *const c_char, &mut stat) };
+
+            if result != 0 {
+                return Err(CuDnfError::IoError(std::io::Error::last_os_error()));
+            }
+
+            let available = stat.f_bavail * stat.f_frsize;
+            if available < self.config.min_disk_space as libc::c_ulong {
+                return Err(CuDnfError::TransactionError(format!(
+                    "Insufficient disk space: {} bytes available, {} bytes required",
+                    available, self.config.min_disk_space
+                )));
+            }
+        }
+        Ok(())
     }
 
     /// 检查权限
     fn check_permissions(&self) -> Result<(), CuDnfError> {
-        todo!()
+        // 检查是否具有 root 权限
+        #[cfg(unix)]
+        {
+            if unsafe { libc::geteuid() } != 0 {
+                return Err(CuDnfError::PermissionDenied);
+            }
+        }
+        Ok(())
     }
 
     /// 执行事务
@@ -861,7 +889,38 @@ impl TransactionExecutor {
         path: &std::path::Path,
         item: &TransactionItem,
     ) -> Result<(), CuDnfError> {
-        todo!()
+        let policy = self.config.gpg_policy;
+        if !policy.is_enabled() {
+            return Ok(());
+        }
+
+        match crate::package::check_package_signature(path, policy) {
+            outcome if outcome.is_accepted() => {
+                if matches!(outcome, crate::package::GpgCheckOutcome::Unsigned) {
+                    tracing::warn!(
+                        "Package {} is not signed, skipping GPG verification",
+                        item.nevra
+                    );
+                } else {
+                    tracing::debug!("GPG signature verified for {}", item.nevra);
+                }
+                Ok(())
+            }
+            crate::package::GpgCheckOutcome::Failed(msg) => {
+                let _ = std::fs::remove_file(path);
+                Err(CuDnfError::GpgError(format!(
+                    "Public key for {} is not installed or its signature is invalid ({})",
+                    item.nevra, msg
+                )))
+            }
+            other => {
+                let _ = std::fs::remove_file(path);
+                Err(CuDnfError::GpgError(format!(
+                    "GPG verification failed for {}: {:?}",
+                    item.nevra, other
+                )))
+            }
+        }
     }
 
     /// 校验 RPM 文件的校验和（下载完成或缓存命中后调用）
