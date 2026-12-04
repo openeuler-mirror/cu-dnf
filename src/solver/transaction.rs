@@ -650,17 +650,36 @@ impl Default for TransactionCallback {
 impl TransactionExecutor {
     /// 创建新的事务执行器
     pub fn new() -> Self {
-        todo!()
+        Self {
+            config: TransactionExecutorConfig::default(),
+            progress: TransactionProgress::default(),
+            rollback_info: RollbackInfo::new(),
+            state: ExecutionState::Pending,
+            callbacks: Vec::new(),
+            download_dir: default_download_dir(),
+            repo_urls: HashMap::new(),
+            lock: None,
+        }
     }
 
     /// 使用配置创建事务执行器
     pub fn with_config(config: TransactionExecutorConfig) -> Self {
-        todo!()
+        Self {
+            config,
+            progress: TransactionProgress::default(),
+            rollback_info: RollbackInfo::new(),
+            state: ExecutionState::Pending,
+            callbacks: Vec::new(),
+            download_dir: default_download_dir(),
+            repo_urls: HashMap::new(),
+            lock: None,
+        }
     }
 
     /// 设置下载目录
     pub fn with_download_dir(mut self, dir: PathBuf) -> Self {
-        todo!()
+        self.download_dir = dir;
+        self
     }
 
     /// 设置仓库 URL 映射 (repo_id → baseurl)
