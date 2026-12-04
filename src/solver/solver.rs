@@ -181,4 +181,79 @@ impl SolvableSet {
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::package::{DepFlags, Dependency};
+    use crate::repo::UpdateType;
 
+    /// 创建测试用 Solvable
+    fn create_test_solvable(name: &str, version: &str, installed: bool) -> Solvable {
+        Solvable {
+            id: 0,
+            nevra: Nevra {
+                name: name.to_string(),
+                epoch: 0,
+                version: version.to_string(),
+                release: "1".to_string(),
+                arch: "x86_64".to_string(),
+            },
+            repo_id: "test".to_string(),
+            requires: vec![],
+            provides: vec![],
+            conflicts: vec![],
+            obsoletes: vec![],
+            recommends: vec![],
+            suggests: vec![],
+            supplements: vec![],
+            enhances: vec![],
+            installed,
+            local_path: None,
+            download_size: 0,
+            installed_size: 0,
+            location: None,
+            checksum: None,
+            update_type: UpdateType::default(),
+        }
+    }
+
+    #[test]
+    fn test_solvable_satisfies() {
+        todo!()
+    }
+
+    #[test]
+    fn test_solvable_full_name() {
+        todo!()
+    }
+
+    #[test]
+    fn test_solvable_set_new() {
+        todo!()
+    }
+
+    #[test]
+    fn test_solvable_set_add() {
+        todo!()
+    }
+
+    #[test]
+    fn test_solvable_set_find_by_name() {
+        todo!()
+    }
+
+    #[test]
+    fn test_solvable_set_installed() {
+        todo!()
+    }
+
+    #[test]
+    fn test_solvable_set_available() {
+        todo!()
+    }
+
+    #[test]
+    fn test_solvable_set_find_satisfying() {
+        todo!()
+    }
+}
