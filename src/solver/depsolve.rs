@@ -449,7 +449,36 @@ impl DependencySolver {
         name: &str,
         visited: &mut std::collections::HashSet<String>,
     ) -> Result<DepNode> {
-        todo!()
+        let node = DepNode {
+            name: name.to_string(),
+            version: None,
+            children: Vec::new(),
+        };
+
+        if visited.contains(name) {
+            return Ok(node);
+        }
+
+        visited.insert(name.to_string());
+
+        let candidates = self.find_candidates(name)?;
+        if let Some(best) = candidates.first() {
+            let mut node = DepNode {
+                name: name.to_string(),
+                version: Some(best.nevra.version.clone()),
+                children: Vec::new(),
+            };
+
+            for dep in &best.requires {
+                if let Ok(child) = self.build_dep_tree(&dep.name, visited) {
+                    node.children.push(child);
+                }
+            }
+
+            return Ok(node);
+        }
+
+        Ok(node)
     }
 
     /// 对已解析的包进行拓扑排序
