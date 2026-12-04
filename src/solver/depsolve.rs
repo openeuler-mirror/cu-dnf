@@ -410,7 +410,9 @@ impl DependencySolver {
 
     /// 检查依赖是否可满足
     pub fn check_satisfiable(&self, name: &str) -> bool {
-        todo!()
+        self.find_candidates(name)
+            .map(|c| !c.is_empty())
+            .unwrap_or(false)
     }
 
     /// 获取依赖树
