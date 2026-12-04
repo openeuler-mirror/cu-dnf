@@ -2363,17 +2363,29 @@ impl TransactionExecutor {
 
     /// 触发下载开始回调
     fn trigger_download_start(&self, name: &str) {
-        todo!()
+        for callback in &self.callbacks {
+            if let Some(ref cb) = callback.on_download_start {
+                cb(name);
+            }
+        }
     }
 
     /// 触发下载进度回调
     fn trigger_download_progress(&self, name: &str, downloaded: u64, total: u64) {
-        todo!()
+        for callback in &self.callbacks {
+            if let Some(ref cb) = callback.on_download_progress {
+                cb(name, downloaded, total);
+            }
+        }
     }
 
     /// 触发下载完成回调
     fn trigger_download_complete(&self, name: &str) {
-        todo!()
+        for callback in &self.callbacks {
+            if let Some(ref cb) = callback.on_download_complete {
+                cb(name);
+            }
+        }
     }
 
     /// 触发安装开始回调
