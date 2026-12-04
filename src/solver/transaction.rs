@@ -356,7 +356,14 @@ fn terminal_width() -> Option<usize> {
 
 /// 检查 stdout 是否为终端（决定是否启用颜色）
 fn is_stdout_tty() -> bool {
-    todo!()
+    #[cfg(unix)]
+    unsafe {
+        libc::isatty(libc::STDOUT_FILENO) != 0
+    }
+    #[cfg(not(unix))]
+    {
+        false
+    }
 }
 
 /// 绿色 ANSI 着色
@@ -543,7 +550,7 @@ impl RollbackInfo {
 
     /// 检查是否为空
     pub fn is_empty(&self) -> bool {
-        todo!()
+        self.items.is_empty()
     }
 }
 
@@ -740,7 +747,17 @@ impl TransactionExecutor {
 
     /// 执行预检查
     fn precheck(&self) -> Result<(), CuDnfError> {
-        todo!()
+        // 检查磁盘空间
+        if self.config.check_disk_space {
+            self.check_disk_space()?;
+        }
+
+        // 检查权限
+        if self.config.check_permissions {
+            self.check_permissions()?;
+        }
+
+        Ok(())
     }
 
     /// 检查磁盘空间
