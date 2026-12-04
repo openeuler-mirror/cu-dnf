@@ -523,7 +523,7 @@ impl RollbackInfo {
 
     /// 添加删除新包回滚
     pub fn add_remove_new(&mut self, nevra: Nevra) {
-        todo!()
+        self.items.push(RollbackItem::remove_new(nevra));
     }
 
     /// 添加恢复文件回滚
@@ -577,7 +577,18 @@ pub fn default_download_dir() -> PathBuf {
 
 impl Default for TransactionExecutorConfig {
     fn default() -> Self {
-        todo!()
+        Self {
+            check_disk_space: true,
+            check_permissions: true,
+            use_lock: true,
+            enable_rollback: true,
+            verify_checksum: true,
+            gpg_policy: crate::package::GpgPolicy::Disabled,
+            min_disk_space: 1024 * 1024 * 100, // 100 MB
+            // `--installroot`：锁保护的是该根下的 rpmdb，因此锁文件也放到根下
+            lock_path: Some(crate::rpm::under_root(crate::utils::DEFAULT_LOCK_PATH)),
+            download_only: false,
+        }
     }
 }
 
@@ -623,7 +634,16 @@ pub struct TransactionCallback {
 
 impl Default for TransactionCallback {
     fn default() -> Self {
-        todo!()
+        Self {
+            on_download_start: None,
+            on_download_progress: None,
+            on_download_complete: None,
+            on_install_start: None,
+            on_install_progress: None,
+            on_install_complete: None,
+            on_error: None,
+            on_rollback_complete: None,
+        }
     }
 }
 
