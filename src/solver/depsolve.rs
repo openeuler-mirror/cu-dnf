@@ -918,17 +918,47 @@ impl DependencySolver {
     /// 选择降级候选（在 `find_downgrade_candidates()` 给出的低于当前版本的候选中，
     /// 选版本最高的一个，即 dnf 默认的「降一级」；指定目标版本时候选已唯一）
     fn select_downgrade_candidate<'a>(&self, candidates: &[&'a Solvable]) -> Result<&'a Solvable> {
-        todo!()
+        if candidates.is_empty() {
+            return Err(CuDnfError::PackageNotFound("No candidates".to_string()));
+        }
+
+        let mut best = candidates[0];
+        for candidate in candidates {
+            if candidate.nevra.compare(&best.nevra) == std::cmp::Ordering::Greater {
+                best = candidate;
+            }
+        }
+        Ok(best)
     }
 
     /// 选择重装候选（优先同版本，否则选最佳可用）
     fn select_reinstall_candidate<'a>(&self, candidates: &[&'a Solvable]) -> Result<&'a Solvable> {
-        todo!()
+        if candidates.is_empty() {
+            return Err(CuDnfError::PackageNotFound("No candidates".to_string()));
+        }
+
+        // 优先选择与已安装版本相同的候选
+        for candidate in candidates {
+            // 查找已安装的版本
+            if let Some(installed) = self.find_installed(&candidate.nevra.name) {
+                if candidate.nevra.compare(&installed.nevra) == std::cmp::Ordering::Equal {
+                    return Ok(candidate);
+                }
+            }
+        }
+
+        // 回退：选择最佳候选
+        self.select_best_candidate(candidates)
     }
 
     /// 选择发行版同步候选（选仓库中最佳版本 — 可能升级也可能降级）
     fn select_distrosync_candidate<'a>(&self, candidates: &[&'a Solvable]) -> Result<&'a Solvable> {
-        todo!()
+        if candidates.is_empty() {
+            return Err(CuDnfError::PackageNotFound("No candidates".to_string()));
+        }
+
+        // 选仓库中最新的候选作为同步目标
+        self.select_best_candidate(candidates)
     }
 
     /// 查找已安装的包
