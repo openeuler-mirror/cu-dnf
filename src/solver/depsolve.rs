@@ -1695,16 +1695,44 @@ mod tests {
 
     #[test]
     fn test_circular_dep() {
-        todo!()
+        let circ = CircularDep {
+            packages: vec!["pkg-a".to_string(), "pkg-b".to_string()],
+            chain: vec![
+                "pkg-a".to_string(),
+                "pkg-b".to_string(),
+                "pkg-a".to_string(),
+            ],
+        };
+
+        assert_eq!(circ.packages.len(), 2);
+        assert_eq!(circ.chain.len(), 3);
     }
 
     #[test]
     fn test_dep_node() {
-        todo!()
+        let node = DepNode {
+            name: "test-pkg".to_string(),
+            version: Some("1.0".to_string()),
+            children: vec![DepNode {
+                name: "dep1".to_string(),
+                version: Some("2.0".to_string()),
+                children: vec![],
+            }],
+        };
+
+        assert_eq!(node.name, "test-pkg");
+        assert_eq!(node.version, Some("1.0".to_string()));
+        assert_eq!(node.children.len(), 1);
     }
 
     #[test]
     fn test_solve_stats_default() {
-        todo!()
+        let stats = SolveStats::default();
+        assert_eq!(stats.packages_visited, 0);
+        assert_eq!(stats.dependencies_resolved, 0);
+        assert_eq!(stats.dependencies_failed, 0);
+        assert_eq!(stats.circular_deps, 0);
+        assert_eq!(stats.steps, 0);
+        assert_eq!(stats.duration_ms, 0);
     }
 }
