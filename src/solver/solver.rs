@@ -245,7 +245,8 @@ mod tests {
 
     #[test]
     fn test_solvable_full_name() {
-        todo!()
+        let solvable = create_test_solvable("vim", "9.0", true);
+        assert_eq!(solvable.full_name(), "vim-9.0-1.x86_64");
     }
 
     #[test]
