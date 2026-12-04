@@ -1656,17 +1656,41 @@ mod tests {
 
     #[test]
     fn test_check_satisfiable() {
-        todo!()
+        let mut solver = create_test_solver();
+
+        // 添加一个包
+        let solvable = create_test_solvable("vim", "9.0", false);
+        solver.load_available(vec![solvable]);
+
+        // 测试可满足
+        assert!(solver.check_satisfiable("vim"));
+
+        // 测试不可满足
+        assert!(!solver.check_satisfiable("nonexistent"));
     }
 
     #[test]
     fn test_resolve_result_creation() {
-        todo!()
+        let result = ResolveResult {
+            resolved: vec![],
+            unresolved: vec![],
+            circular_deps: vec![],
+        };
+        assert!(result.resolved.is_empty());
+        assert!(result.unresolved.is_empty());
+        assert!(result.circular_deps.is_empty());
     }
 
     #[test]
     fn test_unresolved_dep() {
-        todo!()
+        let dep = UnresolvedDep {
+            name: "missing-dep".to_string(),
+            from: "test-pkg".to_string(),
+            reason: "No package provides this dependency".to_string(),
+        };
+
+        assert_eq!(dep.name, "missing-dep");
+        assert_eq!(dep.from, "test-pkg");
     }
 
     #[test]
