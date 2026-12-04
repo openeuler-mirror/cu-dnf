@@ -603,7 +603,123 @@ impl DependencySolver {
         transaction: &mut Transaction,
         allow_erasing: bool,
     ) -> Vec<Problem> {
-        todo!()
+        // 迭代上限：删掉一个冲突包可能暴露下一个冲突，但要防止死循环
+        const MAX_ROUNDS: usize = 8;
+
+        // 事务里被删除 / 被替换掉的已安装包名（升级、降级、重装都换掉旧包）
+        let mut outgoing: HashSet<String> = HashSet::new();
+        for item in &transaction.items {
+            match item.action {
+                TransactionAction::Remove
+                | TransactionAction::Upgrade
+                | TransactionAction::Downgrade
+                | TransactionAction::Reinstall => {
+                    outgoing.insert(item.nevra.name.clone());
+                    if let Some(old) = &item.old_nevra {
+                        outgoing.insert(old.name.clone());
+                    }
+                }
+                _ => {}
+            }
+        }
+
+        // 事务执行后会新出现在系统里的包
+        let incoming: Vec<&Solvable> = transaction
+            .items
+            .iter()
+            .filter(|i| {
+                matches!(
+                    i.action,
+                    TransactionAction::Install
+                        | TransactionAction::Upgrade
+                        | TransactionAction::Downgrade
+                        | TransactionAction::Reinstall
+                )
+            })
+            .filter_map(|i| self.find_solvable(&i.nevra))
+            .collect();
+
+        // 事务执行后仍然保留在系统里的已安装包
+        let mut kept: Vec<&Solvable> = self
+            .installed
+            .all()
+            .iter()
+            .filter(|s| !outgoing.contains(&s.nevra.name))
+            .collect();
+
+        let mut problems = Vec::new();
+
+        for _ in 0..MAX_ROUNDS {
+            // 参与冲突检查的候选：(是否为待安装包, 包)
+            let entries: Vec<(bool, &Solvable)> = incoming
+                .iter()
+                .map(|s| (true, *s))
+                .chain(kept.iter().map(|s| (false, *s)))
+                .collect();
+
+            let mut conflict: Option<(usize, usize, Dependency)> = None;
+            'search: for (ai, (_, a)) in entries.iter().enumerate() {
+                for dep in &a.conflicts {
+                    for (bi, (_, b)) in entries.iter().enumerate() {
+                        if ai == bi {
+                            continue;
+                        }
+                        if Self::matches_capability(b, dep) {
+                            conflict = Some((ai, bi, dep.clone()));
+                            break 'search;
+                        }
+                    }
+                }
+            }
+
+            let Some((ai, bi, dep)) = conflict else {
+                break;
+            };
+
+            let (a_incoming, a) = entries[ai];
+            let (b_incoming, b) = entries[bi];
+
+            // 只有已安装包才能被删除（待安装的包是用户请求的，不能反过来删）
+            let victim: Option<(bool, &Solvable)> = if !b_incoming {
+                Some((false, b))
+            } else if !a_incoming {
+                Some((true, a))
+            } else {
+                None
+            };
+
+            if let Some((victim_is_a, v)) = victim {
+                if allow_erasing {
+                    let already_removed = transaction
+                        .removes()
+                        .iter()
+                        .any(|i| i.nevra.name == v.nevra.name);
+                    if !already_removed {
+                        let other = if victim_is_a { b } else { a };
+                        transaction.add_remove_with_reason(
+                            v.clone(),
+                            format!("Removed to resolve conflict with {}", other.nevra),
+                        );
+                    }
+                    kept.retain(|s| s.nevra.name != v.nevra.name);
+                    continue;
+                }
+            }
+
+            problems.push(Problem {
+                description: format!(
+                    "package {} conflicts with {} provided by {}",
+                    a.nevra,
+                    Self::format_dependency(&dep),
+                    b.nevra
+                ),
+                rules: Vec::new(),
+                severity: ProblemSeverity::Error,
+            });
+            break;
+        }
+
+        problems
     }
 
     /// 包是否命中某个能力（包名或 provides 相同，且版本满足约束）
@@ -612,7 +728,34 @@ impl DependencySolver {
     /// 版本做「自证」，对带版本的 `Conflicts: filesystem < 3` 会一律判成命中。
     /// 这里改成用 dep 的版本约束去比对 provide（或包自身）的版本。
     fn matches_capability(pkg: &Solvable, dep: &Dependency) -> bool {
-        todo!()
+        // RPM 里包名隐含等同 provides 自身
+        if pkg.nevra.name == dep.name {
+            return dep.satisfies(&dep.name, Some(&pkg.nevra));
+        }
+
+        for provide in &pkg.provides {
+            if provide.name != dep.name {
+                continue;
+            }
+
+            // rpmdb 读出来的 provides 只带名字，此时退回包自身版本
+            let provide_nevra = match &provide.version {
+                Some(version) => Nevra {
+                    name: dep.name.clone(),
+                    epoch: provide.epoch.unwrap_or(pkg.nevra.epoch),
+                    version: version.clone(),
+                    release: provide.release.clone().unwrap_or_default(),
+                    arch: pkg.nevra.arch.clone(),
+                },
+                None => pkg.nevra.clone(),
+            };
+
+            if dep.satisfies(&dep.name, Some(&provide_nevra)) {
+                return true;
+            }
+        }
+
+        false
     }
 
     /// 依赖的可读形式（带版本时输出 `name <op> version-release`）
@@ -645,7 +788,15 @@ impl DependencySolver {
 
     /// 按 NEVRA 找到对应的 Solvable（先找仓库，再找已安装）
     fn find_solvable(&self, nevra: &Nevra) -> Option<&Solvable> {
-        todo!()
+        self.available
+            .find_by_name(&nevra.name)
+            .into_iter()
+            .chain(self.installed.find_by_name(&nevra.name))
+            .find(|s| {
+                s.nevra.epoch == nevra.epoch
+                    && s.nevra.version == nevra.version
+                    && s.nevra.release == nevra.release
+            })
     }
 
     /// 查找满足依赖的包（已安装优先，对齐 dnf 行为：依赖已满足则不再安装）
