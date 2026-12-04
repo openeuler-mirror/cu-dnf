@@ -1801,7 +1801,26 @@ impl TransactionExecutor {
 
     /// 执行删除
     fn execute_remove(&self, item: &TransactionItem) -> Result<String, CuDnfError> {
-        todo!()
+        let pkg_name = &item.nevra.name;
+        tracing::info!("Removing package: {}", pkg_name);
+
+        let output = crate::rpm::command()
+            .arg("--erase")
+            .arg("--nodeps")
+            .arg(pkg_name)
+            .output()
+            .map_err(|e| CuDnfError::TransactionError(format!("Failed to execute rpm: {}", e)))?;
+
+        let stderr = String::from_utf8_lossy(&output.stderr).to_string();
+
+        if !output.status.success() {
+            return Err(CuDnfError::TransactionError(format!(
+                "rpm remove failed for {}: {}",
+                pkg_name, stderr
+            )));
+        }
+
+        Ok(stderr)
     }
 
     /// 安装/升级/降级/重装时实际使用的 RPM 文件路径
@@ -1809,7 +1828,13 @@ impl TransactionExecutor {
     /// 命令行给出的本地 RPM 文件（`install ./x.rpm`）直接用原文件路径；
     /// 其余包使用下载目录里的缓存文件。
     fn rpm_file_path(&self, item: &TransactionItem) -> PathBuf {
-        todo!()
+        match item.local_path {
+            Some(ref path) => path.clone(),
+            None => self.download_dir.join(format!(
+                "{}-{}-{}.{}.rpm",
+                item.nevra.name, item.nevra.version, item.nevra.release, item.nevra.arch
+            )),
+        }
     }
 
     /// 从仓库下载 RPM 包到本地
@@ -1822,7 +1847,190 @@ impl TransactionExecutor {
         current: usize,
         total: usize,
     ) -> Result<(PathBuf, u64, f64), CuDnfError> {
-        todo!()
+        // 命令行 RPM 文件（`install ./x.rpm`）：dnf 由 `sack.add_cmdline_package()`
+        // 直接引用原文件，既不下载也不做校验和/GPG 校验
+        // （dnf 走 `localpkg_gpgcheck`，默认 0）
+        if let Some(ref local) = item.local_path {
+            if local.is_file() {
+                tracing::info!("Using local RPM file: {:?}", local);
+                return Ok((local.clone(), 0, 0.0));
+            }
+            return Err(CuDnfError::TransactionError(format!(
+                "Can not load RPM file: {}.",
+                local.display()
+            )));
+        }
+
+        let rpm_filename = format!(
+            "{}-{}-{}.{}.rpm",
+            item.nevra.name, item.nevra.version, item.nevra.release, item.nevra.arch
+        );
+        let dest_path = self.download_dir.join(&rpm_filename);
+
+        // 如果文件已存在且大小 > 0，视为缓存命中，但仍打印 dnf 风格的完成行
+        if dest_path.exists() {
+            if let Ok(meta) = std::fs::metadata(&dest_path) {
+                let cached_size = meta.len();
+                if cached_size > 0 {
+                    tracing::info!("Using cached RPM: {:?}", dest_path);
+                    // 缓存文件同样需要校验：缓存可能被人为篡改或写入不完整
+                    self.verify_rpm_checksum(&dest_path, item)?;
+                    self.verify_rpm_signature(&dest_path, item)?;
+                    println!(
+                        "({}/{}): {: <40} {: >10} | {: >8}  00:00",
+                        current, total, rpm_filename,
+                        format_speed(0.0),
+                        format_download_size(cached_size as i64)
+                    );
+                    return Ok((dest_path, 0, 0.0));
+                }
+            }
+        }
+
+        // 构造下载 URL: baseurl + "/" + location
+        let url = if let Some(ref location) = item.location {
+            if let Some(baseurl) = self.repo_urls.get(&item.repo_id) {
+                let base = baseurl.trim_end_matches('/');
+                let loc = location.trim_start_matches('/');
+                format!("{}/{}", base, loc)
+            } else {
+                return Err(CuDnfError::TransactionError(format!(
+                    "No baseurl configured for repository '{}'; cannot download {}",
+                    item.repo_id, item.nevra
+                )));
+            }
+        } else {
+            return Err(CuDnfError::TransactionError(format!(
+                "No location information for package {}; cannot construct download URL",
+                item.nevra
+            )));
+        };
+
+        tracing::info!("Downloading {} from {}", rpm_filename, url);
+
+        // 确保下载目录存在
+        std::fs::create_dir_all(&self.download_dir)?;
+
+        let mut downloaded_bytes: u64 = 0;
+        let mut elapsed_secs: f64 = 0.0;
+
+        #[cfg(feature = "reqwest")]
+        {
+            let response = reqwest::blocking::get(&url).map_err(|e| {
+                CuDnfError::NetworkError(format!("Failed to download {}: {}", url, e))
+            })?;
+
+            if !response.status().is_success() {
+                return Err(CuDnfError::NetworkError(format!(
+                    "HTTP {} when downloading {}",
+                    response.status(),
+                    url
+                )));
+            }
+
+            let total_size = response.content_length().unwrap_or(0);
+            let mut downloaded: u64 = 0;
+            let mut file = std::fs::File::create(&dest_path)?;
+
+            // 分块下载并显示进度
+            let mut reader = response;
+            let mut buf = [0u8; 8192];
+            let start_time = std::time::Instant::now();
+
+            loop {
+                let bytes_read = reader.read(&mut buf).map_err(|e| {
+                    CuDnfError::NetworkError(format!("Failed to read response: {}", e))
+                })?;
+                if bytes_read == 0 {
+                    break;
+                }
+                file.write_all(&buf[..bytes_read])?;
+                downloaded += bytes_read as u64;
+
+                let elapsed = start_time.elapsed().as_secs_f64();
+                if elapsed > 0.0 {
+                    let speed = downloaded as f64 / elapsed;
+                    let speed_str = format_speed(speed);
+                    if total_size > 0 {
+                        let pct = (downloaded as f64 / total_size as f64) * 100.0;
+                        let eta = if speed > 0.0 {
+                            ((total_size - downloaded) as f64 / speed) as u64
+                        } else {
+                            0
+                        };
+                        print!(
+                            "\r({}/{}): {: <40} {: >10} | {: >8}  {:02}:{:02} ETA",
+                            current, total, rpm_filename, speed_str,
+                            format_download_size(total_size as i64),
+                            eta / 60, eta % 60
+                        );
+                    } else {
+                        print!(
+                            "\r({}/{}): {: <40} {: >10} | {: >8}",
+                            current, total, rpm_filename, speed_str,
+                            format_download_size(downloaded as i64)
+                        );
+                    }
+                    use std::io::{self, Write};
+                    let _ = io::stdout().flush();
+                }
+            }
+            // 下载完成：打印 dnf 风格的最终行
+            let elapsed = start_time.elapsed().as_secs_f64();
+            let speed = if elapsed > 0.0 { downloaded as f64 / elapsed } else { 0.0 };
+            println!(
+                "({}/{}): {: <40} {: >10} | {: >8}  00:00",
+                current, total, rpm_filename,
+                format_speed(speed),
+                format_download_size(downloaded as i64)
+            );
+
+            downloaded_bytes = downloaded;
+            elapsed_secs = elapsed;
+
+            // 下载完成后立即校验校验和与 GPG 签名，失败即中止事务
+            self.verify_rpm_checksum(&dest_path, item)?;
+            self.verify_rpm_signature(&dest_path, item)?;
+        }
+
+        #[cfg(not(feature = "reqwest"))]
+        {
+            // 回退：使用 curl 下载（带进度条）
+            let curl_start = std::time::Instant::now();
+            let output = Command::new("curl")
+                .arg("-#")
+                .arg("-fL")
+                .arg("-o")
+                .arg(&dest_path)
+                .arg(&url)
+                .output()
+                .map_err(|e| CuDnfError::NetworkError(format!("Failed to run curl: {}", e)))?;
+
+            if !output.status.success() {
+                let stderr = String::from_utf8_lossy(&output.stderr);
+                return Err(CuDnfError::NetworkError(format!(
+                    "curl download failed for {}: {}",
+                    url, stderr
+                )));
+            }
+            let elapsed = curl_start.elapsed().as_secs_f64();
+            let downloaded = std::fs::metadata(&dest_path).map(|m| m.len()).unwrap_or(0);
+            println!(
+                "({}/{}): {: <40} {: >10} | {: >8}  00:00",
+                current, total, rpm_filename,
+                format_speed(if elapsed > 0.0 { downloaded as f64 / elapsed } else { 0.0 }),
+                format_download_size(downloaded as i64)
+            );
+
+            downloaded_bytes = downloaded;
+            elapsed_secs = elapsed;
+
+            // 下载完成后立即校验校验和与 GPG 签名，失败即中止事务
+            self.verify_rpm_checksum(&dest_path, item)?;
+            self.verify_rpm_signature(&dest_path, item)?;
+        }
+
+        Ok((dest_path, downloaded_bytes, elapsed_secs))
     }
 
     /// 安装前校验 RPM 的 GPG 签名（下载完成后调用）
