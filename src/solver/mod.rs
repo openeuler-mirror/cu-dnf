@@ -7,11 +7,12 @@
 //! - 事务构建
 //! - 事务执行与回滚
 
+mod depsolve;
 mod rules;
 #[allow(clippy::module_inception)]
 mod solver;
 
-
+pub use depsolve::{DependencySolver, SolveJob, SolverConfig, SolverResult};
 pub use rules::{ConflictDetector, Problem, ProblemSeverity, Rule, RuleType};
 pub use solver::{Solvable, SolvableSet, SolverPolicy};
 
