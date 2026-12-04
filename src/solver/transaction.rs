@@ -1352,12 +1352,16 @@ impl TransactionExecutor {
 
     /// 释放事务锁
     pub fn release_lock(&mut self) {
-        todo!()
+        if let Some(lock) = self.lock.take() {
+            let path = lock.path().display().to_string();
+            lock.release();
+            tracing::debug!("Released transaction lock {}", path);
+        }
     }
 
     /// 当前是否持有事务锁
     pub fn holds_lock(&self) -> bool {
-        todo!()
+        self.lock.as_ref().map(|l| l.is_held()).unwrap_or(false)
     }
 
     /// 执行预检查
@@ -1423,7 +1427,56 @@ impl TransactionExecutor {
 
     /// 批量下载所有需要安装/升级的 RPM 包
     fn download_all(&self, transaction: &Transaction) -> Result<(), CuDnfError> {
-        todo!()
+        let pkg_items: Vec<&TransactionItem> = transaction
+            .items
+            .iter()
+            .filter(|i| i.action != TransactionAction::Remove && i.action != TransactionAction::Keep)
+            .collect();
+
+        if pkg_items.is_empty() {
+            return Ok(());
+        }
+
+        // 命令行上直接给出的 RPM 文件不需要下载，安装阶段直接用原文件；
+        // 与 dnf 一致的是「Downloading Packages:」标题照打，只是下面没有条目
+        let items_to_download: Vec<&TransactionItem> = pkg_items
+            .iter()
+            .copied()
+            .filter(|i| !i.is_local())
+            .collect();
+
+        let total = items_to_download.len();
+        println!("Downloading Packages:");
+        let mut total_downloaded: u64 = 0;
+        let mut total_elapsed: f64 = 0.0;
+        for (idx, item) in items_to_download.iter().enumerate() {
+            let (_, downloaded, elapsed) = self.download_rpm(item, idx + 1, total)?;
+            total_downloaded += downloaded;
+            total_elapsed += elapsed;
+        }
+
+        // 总大小 + 速度 + 耗时（dnf 风格）
+        let total_bytes: u64 = items_to_download.iter().map(|i| i.download_size).sum();
+        if total_bytes > 0 {
+            let speed = if total_elapsed > 0.0 {
+                total_downloaded as f64 / total_elapsed
+            } else {
+                0.0
+            };
+            let sep = "-".repeat(80);
+            println!("{}", sep);
+            println!(
+                "Total{: >47} {: >10} | {: >8}  {}",
+                "",
+                format_speed(speed),
+                format_download_size(total_bytes as i64),
+                format_duration(total_elapsed as u64),
+            );
+            // dnf 在 Total 后输出一个空行
+            println!();
+        }
+
+        Ok(())
     }
 
     /// 按依赖关系对安装项进行拓扑排序
