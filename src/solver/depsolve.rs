@@ -238,7 +238,98 @@ impl DependencySolver {
 
     /// 输出求解器调试信息
     fn debug_dump(&self, job: &SolveJob, result: &SolverResult) {
-        todo!()
+        eprintln!("\n=== Debug Solver Output ===");
+
+        // 求解器配置
+        eprintln!("\nSolver Configuration:");
+        eprintln!("  policy: {:?}", self.config.policy);
+        eprintln!("  install_recommends: {}", self.config.install_recommends);
+        eprintln!("  install_weak_deps: {}", self.config.install_weak_deps);
+        eprintln!("  max_steps: {}", self.config.max_steps);
+        eprintln!("  allow_protected: {}", self.config.allow_protected);
+
+        // 已加载数据
+        eprintln!("\nLoaded Data:");
+        eprintln!("  installed packages: {}", self.installed.all().len());
+        eprintln!("  available packages: {}", self.available.all().len());
+
+        // Job 详情
+        eprintln!("\nJob:");
+        if !job.install.is_empty() {
+            eprintln!("  install: [{}]", job.install.join(", "));
+        }
+        if !job.remove.is_empty() {
+            eprintln!("  remove: [{}]", job.remove.join(", "));
+        }
+        if !job.update.is_empty() {
+            eprintln!("  update: [{}]", job.update.join(", "));
+        }
+        if !job.downgrade.is_empty() {
+            eprintln!("  downgrade: [{}]", job.downgrade.join(", "));
+        }
+        if !job.reinstall.is_empty() {
+            eprintln!("  reinstall: [{}]", job.reinstall.join(", "));
+        }
+        if !job.distrosync.is_empty() {
+            eprintln!("  distrosync: [{}]", job.distrosync.join(", "));
+        }
+        if job.allow_downgrade {
+            eprintln!("  allow_downgrade: true");
+        }
+        if job.allow_protected {
+            eprintln!("  allow_protected: true");
+        }
+        if job.skip_broken {
+            eprintln!("  skip_broken: true");
+        }
+
+        // 结果事务详情
+        eprintln!("\nResulting Transaction:");
+        let t = &result.transaction;
+        if t.install_count > 0 {
+            eprintln!("  Install:   {} package(s)", t.install_count);
+        }
+        if t.remove_count > 0 {
+            eprintln!("  Remove:    {} package(s)", t.remove_count);
+        }
+        if t.upgrade_count > 0 {
+            eprintln!("  Upgrade:   {} package(s)", t.upgrade_count);
+        }
+        if t.downgrade_count > 0 {
+            eprintln!("  Downgrade: {} package(s)", t.downgrade_count);
+        }
+        if t.reinstall_count > 0 {
+            eprintln!("  Reinstall: {} package(s)", t.reinstall_count);
+        }
+        if t.distrosync_count > 0 {
+            eprintln!("  DistroSync: {} package(s)", t.distrosync_count);
+        }
+
+        // 事务项详情
+        if !t.items.is_empty() {
+            eprintln!("\nTransaction Items:");
+            for item in &t.items {
+                eprintln!(
+                    "  {:12} {} (repo: {}) [{}]",
+                    format!("{:?}:", item.action).to_lowercase(),
+                    item.nevra,
+                    item.repo_id,
+                    item.reason,
+                );
+            }
+        }
+
+        // 问题列表
+        if !result.problems.is_empty() {
+            eprintln!("\nProblems:");
+            for p in &result.problems {
+                eprintln!("  - {}", p.description);
+            }
+        } else {
+            eprintln!("\nProblems: none");
+        }
+
+        eprintln!("=============================\n");
     }
 
     /// 解析依赖
