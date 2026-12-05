@@ -24,7 +24,7 @@ pub struct ActionExecutor {
 impl ActionExecutor {
     /// 默认 RPM 下载目录（`--installroot` 时放到根目录下，P6）
     pub fn default_download_dir() -> PathBuf {
-        todo!()
+        crate::rpm::under_root("/var/cache/cu-dnf/packages")
     }
 
     /// 创建新的执行器
