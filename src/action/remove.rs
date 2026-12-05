@@ -891,19 +891,56 @@ mod tests {
     /// `remove --autoremove` 把级联清理出来的包放进同一事务，并标记为 autoremoved
     #[test]
     fn test_remove_execute_with_autoremove() {
-        todo!()
+        let action = autoremove_action(
+            &[("app", &["libA"]), ("libA", &["libB"]), ("libB", &[])],
+            &[],
+            &["libA", "libB"],
+        );
+
+        let specs = RemoveAction::parse_specs(&["app".to_string()]);
+        let result = action.execute(&specs).unwrap();
+
+        let names: Vec<String> = result
+            .transaction
+            .items
+            .iter()
+            .map(|i| i.nevra.name.clone())
+            .collect();
+        assert_eq!(names.len(), 3);
+        assert_eq!(result.remove_count(), 3);
+        // 用户显式指定的包不在 autoremoved 集合里，级联清理的两个依赖在里面
+        assert_eq!(
+            result.transaction.autoremoved,
+            ["libA".to_string(), "libB".to_string()]
+                .into_iter()
+                .collect()
+        );
     }
 
     /// 不带 `--autoremove` 时只删除显式指定的包
     #[test]
     fn test_remove_execute_without_autoremove() {
-        todo!()
+        let options = RemoveOptions::default();
+        let mut action = RemoveAction::new(options);
+        action.load_installed(vec![
+            autoremove_solvable("app", &["libA"]),
+            autoremove_solvable("libA", &[]),
+        ]);
+
+        let specs = RemoveAction::parse_specs(&["app".to_string()]);
+        let result = action.execute(&specs).unwrap();
+
+        assert_eq!(result.remove_count(), 1);
+        assert!(result.transaction.autoremoved.is_empty());
     }
 
     /// 保守默认：叶子包但没有 reason=dependency 记录 → 不进入自动清理
     #[test]
     fn test_find_autoremovable_conservative_untracked() {
-        todo!()
+        let action = autoremove_action(&[("app", &[]), ("untracked", &[])], &[], &[]);
+
+        // 两个包都是叶子，但都无 dependency 记录 → 保守默认下一个都不清
+        assert!(action.find_autoremovable().is_empty());
     }
 
     /// 保守默认：记录为 dependency 的叶子包进入候选；user 记录的即使误在
