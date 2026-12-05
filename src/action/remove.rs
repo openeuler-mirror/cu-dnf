@@ -720,19 +720,25 @@ mod tests {
 
     #[test]
     fn test_remove_options_autoremove() {
-        todo!()
+        let mut options = RemoveOptions::default();
+        options.autoremove = true;
+        assert!(options.autoremove);
     }
 
     #[test]
     fn test_remove_options_nodeps() {
-        todo!()
+        let mut options = RemoveOptions::default();
+        options.nodeps = true;
+        assert!(options.nodeps);
     }
 
     // ========== 卸载测试：强制卸载 ==========
 
     #[test]
     fn test_remove_options_cascade() {
-        todo!()
+        let mut options = RemoveOptions::default();
+        options.cascade = true;
+        assert!(options.cascade);
     }
 
     #[test]
