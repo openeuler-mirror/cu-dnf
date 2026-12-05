@@ -188,7 +188,25 @@ impl InstallAction {
     /// URL 的参数都当作（本地或远程）RPM 文件路径；cu-dnf 额外把 `/`、`./`、`../`
     /// 开头的参数也当作路径。
     pub fn parse_spec(spec: &str) -> InstallSpec {
-        todo!()
+        // 检查是否为本地文件路径
+        if crate::package::LocalRpm::is_local_spec(spec) {
+            return InstallSpec::local(spec);
+        }
+
+        // 检查是否包含版本号
+        if spec.contains('-') && !spec.contains('=') {
+            // 可能是版本规范，如 "vim-9.0" 或 "bash-5.1.8-3.oe2203"
+            return InstallSpec {
+                spec: spec.to_string(),
+                source_type: InstallSourceType::Remote,
+                local_path: None,
+                version_spec: Some(spec.to_string()),
+                repo_id: None,
+            };
+        }
+
+        // 默认作为远程包处理
+        InstallSpec::remote(spec)
     }
 
     /// 批量解析包规格
