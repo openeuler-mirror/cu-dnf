@@ -104,7 +104,17 @@ pub fn autoremove_guardrail(
     remove_count: usize,
     installed_total: usize,
 ) -> std::result::Result<(), String> {
-    todo!()
+    if installed_total == 0 || remove_count == 0 {
+        return Ok(());
+    }
+    if remove_count * 2 > installed_total {
+        let pct = remove_count * 100 / installed_total;
+        return Err(format!(
+            "Refusing to autoremove {} packages ({}% of {} installed): the package reason database may be incomplete. Run 'autoremove' without --remove to review the list first.",
+            remove_count, pct, installed_total
+        ));
+    }
+    Ok(())
 }
 
 pub struct RemoveAction {
@@ -173,7 +183,18 @@ impl RemoveAction {
 
     /// 构建卸载结果
     fn build_remove_result(&self, solver_result: &SolverResult) -> Result<RemoveResult> {
-        todo!()
+        let problems: Vec<String> = solver_result
+            .problems
+            .iter()
+            .map(|p| p.description.clone())
+            .collect();
+
+        Ok(RemoveResult {
+            success: solver_result.success,
+            transaction: solver_result.transaction.clone(),
+            skipped: Vec::new(),
+            problems,
+        })
     }
 
     /// 执行级联卸载
