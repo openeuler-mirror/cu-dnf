@@ -242,6 +242,16 @@ mod tests {
 
     #[test]
     fn test_download_result_with_failures() {
-        todo!()
+        let result = DownloadResult {
+            success_count: 0,
+            failed_count: 1,
+            downloaded: vec![],
+            failed: vec![("bash".to_string(), "404 Not Found".to_string())],
+        };
+
+        let summary = result.summary();
+        assert!(summary.contains("bash"));
+        assert!(summary.contains("404"));
+        assert!(summary.contains("Failed:  1"));
     }
 }
