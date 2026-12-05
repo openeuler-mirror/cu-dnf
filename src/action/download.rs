@@ -1,0 +1,102 @@
+//! Download action implementation
+//!
+//! This module implements the `dnf download` command functionality.
+
+use crate::error::Result;
+use std::fs;
+use std::io::Write;
+use std::path::PathBuf;
+
+use reqwest::blocking::Client;
+
+/// 下载项
+#[derive(Debug, Clone)]
+pub struct DownloadItem {
+    /// 包名
+    pub package_name: String,
+    /// 完整下载 URL
+    pub url: String,
+    /// 目标文件路径
+    pub dest_path: PathBuf,
+    /// 包大小 (字节)
+    pub size: u64,
+    /// 校验和
+    pub checksum: Option<String>,
+}
+
+/// 下载选项
+#[derive(Debug, Clone)]
+pub struct DownloadOptions {
+    /// 是否解析依赖
+    pub resolve: bool,
+    /// 是否下载源码 RPM
+    pub source: bool,
+    /// 目标目录
+    pub destdir: PathBuf,
+}
+
+impl Default for DownloadOptions {
+    fn default() -> Self {
+        todo!()
+    }
+}
+
+/// 已下载的文件信息
+#[derive(Debug, Clone)]
+pub struct DownloadedFile {
+    /// 包名
+    pub package_name: String,
+    /// 文件路径
+    pub file_path: PathBuf,
+    /// 文件大小
+    pub size: u64,
+}
+
+/// 下载结果
+#[derive(Debug, Clone)]
+pub struct DownloadResult {
+    /// 成功数
+    pub success_count: usize,
+    /// 失败数
+    pub failed_count: usize,
+    /// 已下载文件列表
+    pub downloaded: Vec<DownloadedFile>,
+    /// 失败列表 (包名, 错误信息)
+    pub failed: Vec<(String, String)>,
+}
+
+impl DownloadResult {
+    /// 摘要
+    pub fn summary(&self) -> String {
+        todo!()
+    }
+}
+
+/// 下载动作
+pub struct DownloadAction {
+    options: DownloadOptions,
+}
+
+impl DownloadAction {
+    /// 创建新的下载动作
+    pub fn new(options: DownloadOptions) -> Self {
+        todo!()
+    }
+
+    /// 执行下载
+    pub fn execute(&self, items: &[DownloadItem]) -> Result<DownloadResult> {
+        todo!()
+    }
+
+    /// 下载单个包
+    fn download_one(&self, client: &Client, item: &DownloadItem) -> Result<PathBuf> {
+        todo!()
+    }
+}
+
+/// 格式化文件大小
+pub fn format_size(bytes: u64) -> String {
+    todo!()
+}
+
+
