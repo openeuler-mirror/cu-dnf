@@ -121,7 +121,30 @@ impl DownloadAction {
 
     /// 下载单个包
     fn download_one(&self, client: &Client, item: &DownloadItem) -> Result<PathBuf> {
-        todo!()
+        tracing::info!("Downloading {} from {}", item.package_name, item.url);
+
+        let response = client.get(&item.url).send()?.error_for_status()?;
+        let content = response.bytes()?;
+
+        let mut file = fs::File::create(&item.dest_path)?;
+        file.write_all(&content)?;
+        drop(file);
+
+        // 写盘完成后校验摘要，失败则删除文件并计入失败列表
+        if let Err(e) =
+            crate::package::verify_file_checksum(&item.dest_path, item.checksum.as_deref())
+        {
+            let _ = fs::remove_file(&item.dest_path);
+            return Err(e);
+        }
+
+        tracing::info!(
+            "Downloaded {} to {}",
+            item.package_name,
+            item.dest_path.display()
+        );
+
+        Ok(item.dest_path.clone())
     }
 }
 
