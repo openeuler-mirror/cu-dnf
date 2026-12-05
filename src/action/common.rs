@@ -325,17 +325,39 @@ mod tests {
 
     #[test]
     fn test_verify_package_checksum() {
-        todo!()
+        let dir = std::env::temp_dir().join(format!("cu-dnf-verify-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("pkg.rpm");
+        std::fs::write(&path, b"payload").unwrap();
+
+        let expected =
+            crate::package::file_checksum(&path, crate::package::ChecksumType::Sha256).unwrap();
+        let executor = ActionExecutor::new();
+
+        assert!(executor.verify_package(&path, Some(&expected)).unwrap());
+        // 元数据未提供校验和时跳过校验
+        assert!(executor.verify_package(&path, None).unwrap());
+        // 内容被篡改时校验失败
+        assert!(executor
+            .verify_package(&path, Some(&"0".repeat(64)))
+            .is_err());
+
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
     fn test_transaction_result_success() {
-        todo!()
+        let result = TransactionResult::success();
+        assert!(result.success);
+        assert!(result.installed.is_empty());
+        assert!(result.failed.is_empty());
     }
 
     #[test]
     fn test_transaction_result_failure() {
-        todo!()
+        let result = TransactionResult::failure("Test error");
+        assert!(!result.success);
+        assert_eq!(result.errors.len(), 1);
     }
 
     #[test]
