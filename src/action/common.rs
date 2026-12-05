@@ -65,7 +65,8 @@ impl ActionExecutor {
 
     /// 设置仅下载模式
     pub fn with_download_only(mut self, enabled: bool) -> Self {
-        todo!()
+        self.download_only = enabled;
+        self
     }
 
     /// 设置跳过 GPG 验证
