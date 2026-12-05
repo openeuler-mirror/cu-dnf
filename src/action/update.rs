@@ -157,7 +157,22 @@ impl UpdateAction {
 
     /// 创建新的更新动作
     pub fn new(options: UpdateOptions) -> Self {
-        todo!()
+        let solver_config = SolverConfig {
+            policy: crate::solver::SolverPolicy::Best,
+            install_recommends: options.install_recommends,
+            install_weak_deps: options.install_weak_deps,
+            max_steps: 10000,
+            allow_protected: true,
+            debug_solver: options.debug_solver,
+        };
+
+        let solver = DependencySolver::new(solver_config);
+
+        Self {
+            options,
+            solver,
+            repo_manager: None,
+        }
     }
 
     /// 创建带有仓库管理器的更新动作
