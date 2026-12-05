@@ -44,7 +44,8 @@ impl RemoveSpec {
 
     /// 设置不自动删除依赖
     pub fn with_noautoremove(mut self, noauto: bool) -> Self {
-        todo!()
+        self.noautoremove = noauto;
+        self
     }
 
     /// 设置不检查依赖
