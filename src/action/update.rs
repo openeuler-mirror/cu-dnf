@@ -105,12 +105,14 @@ impl UpdateSpec {
 
     /// 设置为最小更新
     pub fn minimal(mut self) -> Self {
-        todo!()
+        self.update_type = UpdateMode::Minimal;
+        self
     }
 
     /// 设置为 bugfix 更新
     pub fn bugfix(mut self) -> Self {
-        todo!()
+        self.update_type = UpdateMode::Bugfix;
+        self
     }
 }
 
@@ -217,7 +219,19 @@ impl UpdateAction {
 
     /// 获取所有可更新的包
     pub fn get_updatable_packages(&self) -> Result<Vec<String>> {
-        todo!()
+        let mut updatable = Vec::new();
+
+        for installed in self.solver.installed.all() {
+            let updates = self.solver.available.find_by_name(&installed.nevra.name);
+            for update in updates {
+                if update.nevra.compare(&installed.nevra) == std::cmp::Ordering::Greater {
+                    updatable.push(installed.nevra.name.clone());
+                    break;
+                }
+            }
+        }
+
+        Ok(updatable)
     }
 
     /// 检查可用的安全更新
