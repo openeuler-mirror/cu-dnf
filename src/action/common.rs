@@ -29,7 +29,13 @@ impl ActionExecutor {
 
     /// 创建新的执行器
     pub fn new() -> Self {
-        todo!()
+        Self {
+            download_dir: None,
+            download_only: false,
+            skip_gpgcheck: false,
+            repo_urls: HashMap::new(),
+            repos: Vec::new(),
+        }
     }
 
     /// 从配置创建执行器
