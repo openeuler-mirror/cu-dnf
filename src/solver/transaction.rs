@@ -2812,22 +2812,39 @@ mod tests {
 
     #[test]
     fn test_rollback_item_uninstall() {
-        todo!()
+        let nevra = create_test_nevra("vim", "9.0");
+        let item = RollbackItem::uninstall(nevra.clone());
+        assert_eq!(item.operation, RollbackOperation::Uninstall);
+        assert_eq!(item.nevra, Some(nevra));
+        assert!(item.file_path.is_none());
     }
 
     #[test]
     fn test_rollback_item_restore_old() {
-        todo!()
+        let nevra = create_test_nevra("vim", "8.0");
+        let backup = std::path::PathBuf::from("/tmp/vim-8.0.rpm");
+        let item = RollbackItem::restore_old(nevra.clone(), backup.clone());
+        assert_eq!(item.operation, RollbackOperation::RestoreOldVersion);
+        assert_eq!(item.nevra, Some(nevra));
+        assert_eq!(item.backup_path, Some(backup));
     }
 
     #[test]
     fn test_rollback_item_remove_new() {
-        todo!()
+        let nevra = create_test_nevra("vim", "9.0");
+        let item = RollbackItem::remove_new(nevra.clone());
+        assert_eq!(item.operation, RollbackOperation::RemoveNewPackage);
+        assert_eq!(item.nevra, Some(nevra));
     }
 
     #[test]
     fn test_rollback_item_restore_file() {
-        todo!()
+        let original = std::path::PathBuf::from("/etc/myapp.conf");
+        let backup = std::path::PathBuf::from("/tmp/myapp.conf.backup");
+        let item = RollbackItem::restore_file(original.clone(), backup.clone());
+        assert_eq!(item.operation, RollbackOperation::RestoreFile);
+        assert_eq!(item.file_path, Some(original));
+        assert_eq!(item.backup_path, Some(backup));
     }
 
     // ========== RollbackInfo 测试 ==========
