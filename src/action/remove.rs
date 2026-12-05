@@ -127,7 +127,23 @@ impl RemoveAction {
 
     /// 创建新的卸载动作
     pub fn new(options: RemoveOptions) -> Self {
-        todo!()
+        let solver_config = SolverConfig {
+            policy: crate::solver::SolverPolicy::Best,
+            install_recommends: true,
+            install_weak_deps: false,
+            max_steps: 10000,
+            allow_protected: options.allow_protected,
+            debug_solver: options.debug_solver,
+        };
+
+        let solver = DependencySolver::new(solver_config);
+
+        Self {
+            options,
+            solver,
+            user_installed_packages: std::collections::HashSet::new(),
+            dependency_packages: std::collections::HashSet::new(),
+        }
     }
 
     /// 加载已安装包
