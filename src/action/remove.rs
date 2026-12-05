@@ -50,7 +50,8 @@ impl RemoveSpec {
 
     /// 设置不检查依赖
     pub fn with_nodeps(mut self, nodeps: bool) -> Self {
-        todo!()
+        self.nodeps = nodeps;
+        self
     }
 
     /// 设置不检查 epoch
