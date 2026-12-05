@@ -116,7 +116,8 @@ impl ActionExecutor {
 
     /// 检查磁盘空间
     pub fn check_disk_space(&self, _required: u64) -> Result<bool> {
-        todo!()
+        // TODO: 实现磁盘空间检查
+        Ok(true)
     }
 
     /// 准备安装目录
