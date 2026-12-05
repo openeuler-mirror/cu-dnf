@@ -86,17 +86,21 @@ impl Default for UpdateSpec {
 impl UpdateSpec {
     /// 创建更新所有包的规格
     pub fn update_all() -> Self {
-        todo!()
+        Self::default()
     }
 
     /// 创建更新指定包的规格
     pub fn update_packages(packages: Vec<String>) -> Self {
-        todo!()
+        Self {
+            packages,
+            ..Default::default()
+        }
     }
 
     /// 设置为安全更新
     pub fn security(mut self) -> Self {
-        todo!()
+        self.update_type = UpdateMode::Security;
+        self
     }
 
     /// 设置为最小更新
