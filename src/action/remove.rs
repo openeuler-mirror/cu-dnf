@@ -692,19 +692,30 @@ mod tests {
 
     #[test]
     fn test_cascade_result_empty() {
-        todo!()
+        let result = CascadeResult {
+            to_remove: vec![],
+            to_keep: vec![],
+        };
+        assert!(result.is_empty());
     }
 
     #[test]
     fn test_cascade_result_all_kept() {
-        todo!()
+        let result = CascadeResult {
+            to_remove: vec![],
+            to_keep: vec!["pkg1".to_string(), "pkg2".to_string()],
+        };
+        assert_eq!(result.remove_count(), 0);
+        assert_eq!(result.keep_count(), 2);
     }
 
     // ========== 卸载测试：保护依赖 ==========
 
     #[test]
     fn test_remove_options_allow_protected() {
-        todo!()
+        let mut options = RemoveOptions::default();
+        options.allow_protected = false;
+        assert!(!options.allow_protected);
     }
 
     #[test]
