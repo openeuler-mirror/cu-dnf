@@ -148,7 +148,7 @@ impl RemoveAction {
 
     /// 加载已安装包
     pub fn load_installed(&mut self, solvables: Vec<Solvable>) {
-        todo!()
+        self.solver.load_installed(solvables);
     }
 
     /// 设置被标记为用户安装的包名列表（不应被自动移除）
