@@ -204,7 +204,73 @@ impl InstallAction {
 
     /// 执行安装
     pub fn execute(&self, specs: &[InstallSpec]) -> Result<InstallResult> {
-        todo!()
+        // 1. 解析包规格
+        let packages: Vec<String> = specs
+            .iter()
+            .map(|spec| spec.package_name().to_string())
+            .collect();
+
+        if packages.is_empty() {
+            return Err(CuDnfError::PackageError(
+                "No packages specified for installation".to_string(),
+            ));
+        }
+
+        // 2. 处理本地包（`install ./x.rpm` / `install --local`）
+        //
+        // 包名由 `rpm -qp` 解析后填在 `spec` 里；求解时把它们放进
+        // `job.install_local`，求解器会优先选用带本地文件路径的候选
+        // （即 dnf 的 `@commandline` 包），依赖仍按常规方式求解。
+        for local in specs.iter().filter(|s| s.is_local()) {
+            let Some(path) = local.local_path.as_ref() else {
+                continue;
+            };
+
+            if !path.is_file() {
+                return Err(CuDnfError::PackageError(format!(
+                    "Can not load RPM file: {}.",
+                    path.display()
+                )));
+            }
+
+            tracing::debug!("Processing local package: {:?} ({})", path, local.spec);
+        }
+
+        let local_packages: Vec<String> = specs
+            .iter()
+            .filter(|s| s.is_local())
+            .map(|s| s.spec.clone())
+            .filter(|name| !name.is_empty())
+            .collect();
+
+        // 3. 处理远程包
+        let remote_packages: Vec<String> = specs
+            .iter()
+            .filter(|s| s.is_remote())
+            .map(|s| s.spec.clone())
+            .collect();
+
+        // 4. 构建求解任务
+        let mut job = SolveJob::default();
+        job.install = remote_packages;
+        job.install_local = local_packages;
+        job.allow_downgrade = self.options.allow_downgrade;
+        job.skip_broken = self.options.skip_broken;
+        // `--allowerasing`：允许删掉冲突的已安装包（T-22）
+        job.allow_erasing = self.options.allow_erasing;
+        // install 的已安装包来自 rpmdb，可以做 Conflicts 检查
+        job.check_conflicts = true;
+
+        // 5. 执行依赖求解
+        let solver_result = self.solver.solve(&job)?;
+
+        // 6. 如果仅下载模式，构建下载任务
+        if self.options.download_only {
+            return self.build_download_result(&solver_result, specs);
+        }
+
+        // 7. 构建安装结果
+        self.build_install_result(&solver_result)
     }
 
     /// 构建下载结果
@@ -416,8 +482,139 @@ impl InstallResult {
 #[cfg(test)]
 impl InstallResult {
     pub fn test_success() -> Self {
-        todo!()
+        Self {
+            success: true,
+            transaction: Transaction::new(),
+            downloaded: Vec::new(),
+            skipped: Vec::new(),
+            problems: Vec::new(),
+        }
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
 
+    #[test]
+    fn test_install_spec_remote() {
+        let spec = InstallSpec::remote("vim");
+        assert_eq!(spec.spec, "vim");
+        assert!(spec.is_remote());
+        assert!(!spec.is_local());
+        assert!(!spec.is_installed());
+    }
+
+    #[test]
+    fn test_install_spec_local() {
+        todo!()
+    }
+
+    #[test]
+    fn test_install_spec_installed() {
+        todo!()
+    }
+
+    #[test]
+    fn test_install_spec_package_name() {
+        todo!()
+    }
+
+    #[test]
+    fn test_install_options_default() {
+        todo!()
+    }
+
+    #[test]
+    fn test_install_action_new() {
+        todo!()
+    }
+
+    #[test]
+    fn test_install_action_parse_spec() {
+        todo!()
+    }
+
+    #[test]
+    fn test_install_action_parse_specs() {
+        todo!()
+    }
+
+    #[test]
+    fn test_download_task_destination_path() {
+        todo!()
+    }
+
+    #[test]
+    fn test_download_task_size_human() {
+        todo!()
+    }
+
+    #[test]
+    fn test_download_task_format_size() {
+        todo!()
+    }
+
+    #[test]
+    fn test_install_result_success() {
+        todo!()
+    }
+
+    #[test]
+    fn test_install_result_summary() {
+        todo!()
+    }
+
+    // ========== 安装测试：版本安装 ==========
+
+    #[test]
+    fn test_install_spec_with_version() {
+        todo!()
+    }
+
+    #[test]
+    fn test_install_spec_with_repo() {
+        todo!()
+    }
+
+    #[test]
+    fn test_install_spec_version_with_release() {
+        todo!()
+    }
+
+    // ========== 安装测试：本地包安装 ==========
+
+    #[test]
+    fn test_install_local_with_version_from_filename() {
+        todo!()
+    }
+
+    #[test]
+    fn test_install_local_path_validation() {
+        todo!()
+    }
+
+    /// `local_named` 携带 `rpm -qp` 解析出的包名，
+    /// `package_name()` 直接返回该名（而不是从文件名提取）
+    #[test]
+    fn test_install_local_named_uses_parsed_name() {
+        todo!()
+    }
+
+    // ========== 安装测试：依赖安装 (通过 InstallOptions) ==========
+
+    #[test]
+    fn test_install_options_allow_erasing() {
+        todo!()
+    }
+
+    #[test]
+    fn test_install_options_force() {
+        todo!()
+    }
+
+    #[test]
+    fn test_install_options_skip_broken() {
+        todo!()
+    }
+}
