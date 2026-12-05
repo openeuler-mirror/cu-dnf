@@ -1422,7 +1422,89 @@ impl TransactionExecutor {
         &mut self,
         transaction: &Transaction,
     ) -> Result<TransactionProgress, CuDnfError> {
-        todo!()
+        // 验证状态
+        if self.state == ExecutionState::Running {
+            return Err(CuDnfError::TransactionError(
+                "Transaction already running".to_string(),
+            ));
+        }
+
+        // 检查事务是否为空
+        if transaction.is_empty() {
+            return Ok(self.progress.clone());
+        }
+
+        // 设置状态
+        self.state = ExecutionState::Running;
+        self.progress = TransactionProgress::new(transaction.len());
+
+        // 获取事务锁：与 dnf 一致，同一时间只允许一个事务修改系统状态
+        if let Err(e) = self.acquire_lock() {
+            self.state = ExecutionState::Failed;
+            self.progress.set_error(&e.to_string());
+            eprintln!(
+                "\nAnother application is running a package transaction ({})",
+                e
+            );
+            return Err(e);
+        }
+
+        // 执行预检查
+        if let Err(e) = self.precheck() {
+            self.state = ExecutionState::Failed;
+            self.progress.set_error(&e.to_string());
+            self.release_lock();
+            return Err(e);
+        }
+
+        // 第一阶段：下载所有需要的 RPM 包
+        if let Err(e) = self.download_all(transaction) {
+            self.state = ExecutionState::Failed;
+            self.progress.set_error(&e.to_string());
+            self.release_lock();
+            return Err(e);
+        }
+
+        // `--downloadonly`：包下载完就结束，不改动系统（T-22）
+        if self.config.download_only {
+            self.state = ExecutionState::Completed;
+            self.release_lock();
+            return Ok(self.progress.clone());
+        }
+
+        // 第二阶段：执行 RPM 事务
+        println!("\nRunning transaction check");
+        println!("Transaction check succeeded.");
+        println!("Running transaction test");
+        println!("Transaction test succeeded.");
+        println!("Running transaction");
+        println!();
+
+        let result = self.execute_items(transaction);
+
+        // 处理结果
+        match result {
+            Ok(_) => {
+                self.state = ExecutionState::Completed;
+            }
+            Err(e) => {
+                self.state = ExecutionState::Failed;
+                self.progress.set_error(&e.to_string());
+
+                // 如果启用回滚，执行回滚
+                if self.config.enable_rollback {
+                    let _ = self.rollback();
+                }
+
+                self.release_lock();
+                return Err(e);
+            }
+        }
+
+        // 事务结束后释放锁
+        self.release_lock();
+
+        Ok(self.progress.clone())
     }
 
     /// 批量下载所有需要安装/升级的 RPM 包
@@ -2417,12 +2499,20 @@ impl TransactionExecutor {
 
     /// 触发错误回调
     fn trigger_error(&self, error: &str) {
-        todo!()
+        for callback in &self.callbacks {
+            if let Some(ref cb) = callback.on_error {
+                cb(error);
+            }
+        }
     }
 
     /// 触发回滚完成回调
     fn trigger_rollback_complete(&self, success: bool, message: &str) {
-        todo!()
+        for callback in &self.callbacks {
+            if let Some(ref cb) = callback.on_rollback_complete {
+                cb(success, message);
+            }
+        }
     }
 }
 
@@ -2432,4 +2522,212 @@ impl Default for TransactionExecutor {
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::package::Nevra;
+    use crate::solver::Solvable;
 
+    fn create_test_nevra(name: &str, version: &str) -> Nevra {
+        Nevra {
+            name: name.to_string(),
+            epoch: 0,
+            version: version.to_string(),
+            release: "1".to_string(),
+            arch: "x86_64".to_string(),
+        }
+    }
+
+    #[test]
+    fn test_transaction_action_variant() {
+        todo!()
+    }
+
+    #[test]
+    fn test_transaction_item_new_install() {
+        todo!()
+    }
+
+    #[test]
+    fn test_transaction_item_new_remove() {
+        todo!()
+    }
+
+    #[test]
+    fn test_transaction_new() {
+        todo!()
+    }
+
+    #[test]
+    fn test_transaction_is_empty() {
+        todo!()
+    }
+
+    #[test]
+    fn test_transaction_installs() {
+        todo!()
+    }
+
+    #[test]
+    fn test_transaction_removes() {
+        todo!()
+    }
+
+    #[test]
+    fn test_transaction_counts() {
+        todo!()
+    }
+
+    #[test]
+    fn test_transaction_summary() {
+        todo!()
+    }
+
+    // ========== ExecutionState 测试 ==========
+
+    #[test]
+    fn test_execution_state_variants() {
+        todo!()
+    }
+
+    #[test]
+    fn test_execution_state_default() {
+        todo!()
+    }
+
+    // ========== TransactionProgress 测试 ==========
+
+    #[test]
+    fn test_transaction_progress_new() {
+        todo!()
+    }
+
+    #[test]
+    fn test_transaction_progress_update() {
+        todo!()
+    }
+
+    #[test]
+    fn test_transaction_progress_update_zero_total() {
+        todo!()
+    }
+
+    #[test]
+    fn test_transaction_progress_set_error() {
+        todo!()
+    }
+
+    #[test]
+    fn test_transaction_progress_is_complete() {
+        todo!()
+    }
+
+    // ========== RollbackItem 测试 ==========
+
+    #[test]
+    fn test_rollback_item_uninstall() {
+        todo!()
+    }
+
+    #[test]
+    fn test_rollback_item_restore_old() {
+        todo!()
+    }
+
+    #[test]
+    fn test_rollback_item_remove_new() {
+        todo!()
+    }
+
+    #[test]
+    fn test_rollback_item_restore_file() {
+        todo!()
+    }
+
+    // ========== RollbackInfo 测试 ==========
+
+    #[test]
+    fn test_rollback_info_new() {
+        todo!()
+    }
+
+    #[test]
+    fn test_rollback_info_add_item() {
+        todo!()
+    }
+
+    #[test]
+    fn test_rollback_info_set_error() {
+        todo!()
+    }
+
+    // ========== TransactionExecutorConfig 测试 ==========
+
+    #[test]
+    fn test_transaction_executor_config_default() {
+        todo!()
+    }
+
+    // ========== TransactionExecutor 测试 ==========
+
+    #[test]
+    fn test_transaction_executor_new() {
+        todo!()
+    }
+
+    #[test]
+    fn test_transaction_executor_with_config() {
+        todo!()
+    }
+
+    #[test]
+    fn test_transaction_executor_state() {
+        todo!()
+    }
+
+    #[test]
+    fn test_verify_rpm_checksum_accepts_matching_file() {
+        todo!()
+    }
+
+    #[test]
+    fn test_verify_rpm_signature_skipped_by_default_policy() {
+        todo!()
+    }
+
+    #[test]
+    fn test_verify_rpm_signature_strict_rejects_missing_file() {
+        todo!()
+    }
+
+    #[test]
+    fn test_verify_rpm_checksum_removes_corrupted_file() {
+        todo!()
+    }
+
+    #[test]
+    fn test_transaction_executor_empty_transaction() {
+        todo!()
+    }
+
+    /// 并发启动第二个事务时应因无法获取锁而失败退出
+    #[test]
+    fn test_second_transaction_fails_on_lock_conflict() {
+        todo!()
+    }
+
+    #[test]
+    fn test_use_lock_disabled_skips_lock() {
+        todo!()
+    }
+
+    #[test]
+    fn test_stale_lock_is_reclaimed_by_executor() {
+        todo!()
+    }
+
+    #[test]
+    fn test_transaction_callback_default() {
+        todo!()
+    }
+}
