@@ -40,7 +40,21 @@ impl ActionExecutor {
 
     /// 从配置创建执行器
     pub fn from_repos(repos: &[RepoConfig]) -> Self {
-        todo!()
+        let mut repo_urls = HashMap::new();
+        for repo in repos {
+            if repo.enabled {
+                if let Some(baseurl) = repo.baseurl.first() {
+                    repo_urls.insert(repo.id.clone(), baseurl.clone());
+                }
+            }
+        }
+        Self {
+            download_dir: None,
+            download_only: false,
+            skip_gpgcheck: false,
+            repo_urls,
+            repos: repos.to_vec(),
+        }
     }
 
     /// 设置下载目录
