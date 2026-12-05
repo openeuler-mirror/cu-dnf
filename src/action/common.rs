@@ -77,7 +77,8 @@ impl ActionExecutor {
 
     /// 设置仓库 URL 映射
     pub fn with_repo_urls(mut self, urls: HashMap<String, String>) -> Self {
-        todo!()
+        self.repo_urls = urls;
+        self
     }
 
     /// 获取仓库 URL 映射
