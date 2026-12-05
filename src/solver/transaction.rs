@@ -3026,21 +3026,81 @@ mod tests {
     /// 并发启动第二个事务时应因无法获取锁而失败退出
     #[test]
     fn test_second_transaction_fails_on_lock_conflict() {
-        todo!()
+        let dir = std::env::temp_dir().join(format!("cu-dnf-tx-lock-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let lock_path = dir.join("cu-dnf.lock");
+        let _ = std::fs::remove_file(&lock_path);
+
+        let mut config = TransactionExecutorConfig::default();
+        config.check_disk_space = false;
+        config.check_permissions = false;
+        config.lock_path = Some(lock_path.clone());
+
+        let mut first = TransactionExecutor::with_config(config.clone());
+        assert!(first.acquire_lock().is_ok());
+        assert!(first.holds_lock());
+        assert!(lock_path.exists());
+
+        let mut second = TransactionExecutor::with_config(config);
+        let err = second.acquire_lock().unwrap_err();
+        let msg = err.to_string();
+        assert!(msg.contains("Lock error"), "{}", msg);
+        assert!(
+            msg.contains(&std::process::id().to_string()),
+            "should report the blocking pid: {}",
+            msg
+        );
+
+        first.release_lock();
+        assert!(!lock_path.exists());
+        // 锁释放后第二个执行器可以获取
+        assert!(second.acquire_lock().is_ok());
+        second.release_lock();
+
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
     fn test_use_lock_disabled_skips_lock() {
-        todo!()
+        let mut config = TransactionExecutorConfig::default();
+        config.use_lock = false;
+        config.lock_path = Some(std::path::PathBuf::from("/definitely/not/writable/x.lock"));
+
+        let mut executor = TransactionExecutor::with_config(config);
+        assert!(executor.acquire_lock().is_ok());
+        assert!(!executor.holds_lock());
     }
 
     #[test]
     fn test_stale_lock_is_reclaimed_by_executor() {
-        todo!()
+        let dir = std::env::temp_dir().join(format!("cu-dnf-tx-stale-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let lock_path = dir.join("cu-dnf.lock");
+        // 持有者 PID 0 不存在 → 陈旧锁
+        std::fs::write(&lock_path, "pid=0\nprogram=cu-dnf\n").unwrap();
+
+        let mut config = TransactionExecutorConfig::default();
+        config.lock_path = Some(lock_path.clone());
+        let mut executor = TransactionExecutor::with_config(config);
+
+        assert!(executor.acquire_lock().is_ok());
+        assert!(executor.holds_lock());
+        executor.release_lock();
+        assert!(!lock_path.exists());
+
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
     fn test_transaction_callback_default() {
-        todo!()
+        let callback = TransactionCallback::default();
+        assert!(callback.on_download_start.is_none());
+        assert!(callback.on_download_progress.is_none());
+        assert!(callback.on_download_complete.is_none());
+        assert!(callback.on_install_start.is_none());
+        assert!(callback.on_install_progress.is_none());
+        assert!(callback.on_install_complete.is_none());
+        assert!(callback.on_error.is_none());
+        assert!(callback.on_rollback_complete.is_none());
     }
 }
