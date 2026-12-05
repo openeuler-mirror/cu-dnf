@@ -163,12 +163,12 @@ impl RemoveAction {
 
     /// 设置被标记为用户安装的包名列表（不应被自动移除）
     pub fn set_user_installed_packages(&mut self, packages: Vec<String>) {
-        todo!()
+        self.user_installed_packages = packages.into_iter().collect();
     }
 
     /// 设置 reason 记录为 dependency 的包集合（保守默认的可清理白名单）
     pub fn set_dependency_packages(&mut self, packages: Vec<String>) {
-        todo!()
+        self.dependency_packages = packages.into_iter().collect();
     }
 
     /// 加载可用包
@@ -200,7 +200,67 @@ impl RemoveAction {
     /// 执行级联卸载
     /// 分析依赖图，找出不再被任何包依赖的包
     pub fn execute_cascade(&self, specs: &[RemoveSpec]) -> Result<CascadeResult> {
-        todo!()
+        // 收集所有需要删除的包及其依赖
+        let mut to_remove: HashSet<String> = HashSet::new();
+        let mut to_keep: HashSet<String> = HashSet::new();
+        let mut processed: HashSet<String> = HashSet::new();
+
+        // 1. 首先添加用户明确要求删除的包
+        let user_packages: Vec<String> = specs.iter().map(|s| s.package.clone()).collect();
+        for pkg in &user_packages {
+            to_remove.insert(pkg.clone());
+        }
+
+        // 2. 递归收集所有依赖
+        for pkg in &user_packages {
+            self.collect_dependencies(pkg, &mut to_remove, &processed)?;
+        }
+
+        // 3. 检查每个要删除的包，找出哪些依赖也需要删除
+        //    以及哪些是被其他包依赖的
+        let mut final_remove: Vec<String> = Vec::new();
+        let mut final_keep: Vec<String> = Vec::new();
+
+        // 构建依赖图：包名 -> 依赖它的包列表
+        let mut reverse_deps: HashMap<String, Vec<String>> = HashMap::new();
+
+        // 收集所有已安装包的反向依赖
+        for solvable in self.solver.installed.all() {
+            for req in &solvable.requires {
+                reverse_deps
+                    .entry(req.name.clone())
+                    .or_default()
+                    .push(solvable.nevra.name.clone());
+            }
+        }
+
+        // 4. 对每个要删除的包，分析是否应该删除
+        for pkg_name in &to_remove {
+            if let Some(deps) = reverse_deps.get(pkg_name) {
+                // 检查依赖这个包的包是否也要被删除
+                let kept_by: Vec<String> = deps
+                    .iter()
+                    .filter(|d| !to_remove.contains(*d))
+                    .cloned()
+                    .collect();
+
+                if kept_by.is_empty() {
+                    // 没有被保留的包，可以安全删除
+                    final_remove.push(pkg_name.clone());
+                } else {
+                    // 有其他包依赖它，保留它
+                    final_keep.push(pkg_name.clone());
+                }
+            } else {
+                // 没有反向依赖，可以删除
+                final_remove.push(pkg_name.clone());
+            }
+        }
+
+        Ok(CascadeResult {
+            to_remove: final_remove,
+            to_keep: final_keep,
+        })
     }
 
     /// 递归收集包的依赖
