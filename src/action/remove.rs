@@ -163,7 +163,7 @@ impl RemoveAction {
 
     /// 加载可用包
     pub fn load_available(&mut self, solvables: Vec<Solvable>) {
-        todo!()
+        self.solver.load_available(solvables);
     }
 
     /// 执行卸载
