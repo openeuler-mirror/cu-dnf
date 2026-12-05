@@ -101,7 +101,8 @@ impl ActionExecutor {
     /// 使用的逻辑一致；`expected` 为仓库元数据给出的校验和，缺失时跳过校验。
     /// GPG 签名校验见 T-04。
     pub fn verify_package(&self, path: &PathBuf, expected: Option<&str>) -> Result<bool> {
-        todo!()
+        crate::package::verify_file_checksum(path, expected)?;
+        Ok(true)
     }
 
     /// 下载包
