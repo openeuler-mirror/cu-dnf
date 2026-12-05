@@ -62,12 +62,24 @@ impl InstallSpec {
 
     /// 从本地文件创建安装规格，并带上已解析出的包名
     pub fn local_named(name: impl Into<String>, path: impl Into<PathBuf>) -> Self {
-        todo!()
+        Self {
+            spec: name.into(),
+            source_type: InstallSourceType::Local,
+            local_path: Some(path.into()),
+            version_spec: None,
+            repo_id: None,
+        }
     }
 
     /// 从已安装包创建安装规格
     pub fn installed(package: impl Into<String>) -> Self {
-        todo!()
+        Self {
+            spec: package.into(),
+            source_type: InstallSourceType::Installed,
+            local_path: None,
+            version_spec: None,
+            repo_id: None,
+        }
     }
 
     /// 检查是否来自本地文件
