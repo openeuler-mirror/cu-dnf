@@ -743,17 +743,33 @@ mod tests {
 
     #[test]
     fn test_remove_options_noeps() {
-        todo!()
+        let mut options = RemoveOptions::default();
+        options.noeps = true;
+        assert!(options.noeps);
     }
 
     #[test]
     fn test_remove_result_with_problems() {
-        todo!()
+        let result = RemoveResult {
+            success: false,
+            transaction: Transaction::new(),
+            skipped: vec!["pkg1".to_string()],
+            problems: vec!["Cannot remove protected package".to_string()],
+        };
+        assert!(!result.success);
+        assert_eq!(result.problems.len(), 1);
     }
 
     #[test]
     fn test_remove_result_summary_failure() {
-        todo!()
+        let result = RemoveResult {
+            success: false,
+            transaction: Transaction::new(),
+            skipped: vec![],
+            problems: vec!["Error: package not found".to_string()],
+        };
+        let summary = result.summary();
+        assert!(summary.contains("failed"));
     }
 
     // ========== 卸载测试：`--autoremove` 级联清理 ==========
