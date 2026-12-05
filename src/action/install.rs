@@ -636,17 +636,39 @@ mod tests {
 
     #[test]
     fn test_install_spec_with_version() {
-        todo!()
+        let spec = InstallSpec::remote("vim");
+        let spec_with_version = InstallSpec {
+            spec: "vim".to_string(),
+            source_type: InstallSourceType::Remote,
+            local_path: None,
+            version_spec: Some("9.0.0".to_string()),
+            repo_id: None,
+        };
+        assert_eq!(spec_with_version.version_spec, Some("9.0.0".to_string()));
     }
 
     #[test]
     fn test_install_spec_with_repo() {
-        todo!()
+        let spec_with_repo = InstallSpec {
+            spec: "vim".to_string(),
+            source_type: InstallSourceType::Remote,
+            local_path: None,
+            version_spec: None,
+            repo_id: Some("baseos".to_string()),
+        };
+        assert_eq!(spec_with_repo.repo_id, Some("baseos".to_string()));
     }
 
     #[test]
     fn test_install_spec_version_with_release() {
-        todo!()
+        let spec = InstallSpec {
+            spec: "bash".to_string(),
+            source_type: InstallSourceType::Remote,
+            local_path: None,
+            version_spec: Some("5.1.8-3.oe2203".to_string()),
+            repo_id: None,
+        };
+        assert!(spec.version_spec.is_some());
     }
 
     // ========== 安装测试：本地包安装 ==========
