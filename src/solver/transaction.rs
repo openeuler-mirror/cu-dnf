@@ -2390,17 +2390,29 @@ impl TransactionExecutor {
 
     /// 触发安装开始回调
     fn trigger_install_start(&self, nevra: &Nevra) {
-        todo!()
+        for callback in &self.callbacks {
+            if let Some(ref cb) = callback.on_install_start {
+                cb(nevra);
+            }
+        }
     }
 
     /// 触发安装进度回调
     fn trigger_install_progress(&self, nevra: &Nevra, installed: u64, total: u64) {
-        todo!()
+        for callback in &self.callbacks {
+            if let Some(ref cb) = callback.on_install_progress {
+                cb(nevra, installed, total);
+            }
+        }
     }
 
     /// 触发安装完成回调
     fn trigger_install_complete(&self, nevra: &Nevra) {
-        todo!()
+        for callback in &self.callbacks {
+            if let Some(ref cb) = callback.on_install_complete {
+                cb(nevra);
+            }
+        }
     }
 
     /// 触发错误回调
