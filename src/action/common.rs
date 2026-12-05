@@ -391,16 +391,33 @@ mod tests {
 
     #[test]
     fn test_transaction_result_summary_success() {
-        todo!()
+        let mut result = TransactionResult::success();
+        result.add_installed("pkg1".to_string());
+        result.add_installed("pkg2".to_string());
+        result.add_removed("old-pkg".to_string());
+
+        let summary = result.summary();
+        assert!(summary.contains("successfully"));
+        assert!(summary.contains("Installed:  2"));
+        assert!(summary.contains("Removed:    1"));
     }
 
     #[test]
     fn test_transaction_result_summary_failure() {
-        todo!()
+        let mut result = TransactionResult::failure("Test error");
+        result.add_failed("pkg1".to_string(), "Error 1");
+
+        let summary = result.summary();
+        assert!(summary.contains("failed"));
     }
 
     #[test]
     fn test_transaction_result_total_changes() {
-        todo!()
+        let mut result = TransactionResult::success();
+        result.add_installed("pkg1".to_string());
+        result.add_installed("pkg2".to_string());
+        result.add_removed("old-pkg".to_string());
+
+        assert_eq!(result.total_changes(), 3);
     }
 }
