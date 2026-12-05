@@ -199,7 +199,7 @@ impl RemoveAction {
 
     /// 解析卸载规格
     pub fn parse_spec(spec: &str) -> RemoveSpec {
-        todo!()
+        RemoveSpec::new(spec)
     }
 
     /// 批量解析卸载规格
