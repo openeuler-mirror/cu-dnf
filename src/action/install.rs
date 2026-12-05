@@ -211,7 +211,7 @@ impl InstallAction {
 
     /// 批量解析包规格
     pub fn parse_specs(specs: &[String]) -> Vec<InstallSpec> {
-        todo!()
+        specs.iter().map(|s| Self::parse_spec(s)).collect()
     }
 }
 
