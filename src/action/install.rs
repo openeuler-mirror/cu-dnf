@@ -38,7 +38,13 @@ pub struct InstallSpec {
 impl InstallSpec {
     /// 从包名创建远程安装规格
     pub fn remote(package: impl Into<String>) -> Self {
-        todo!()
+        Self {
+            spec: package.into(),
+            source_type: InstallSourceType::Remote,
+            local_path: None,
+            version_spec: None,
+            repo_id: None,
+        }
     }
 
     /// 从本地文件创建安装规格
