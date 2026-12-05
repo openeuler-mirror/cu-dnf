@@ -207,17 +207,64 @@ impl UpdateAction {
 
     /// 检查可用的安全更新
     pub fn check_security_updates(&self) -> Result<Vec<String>> {
-        todo!()
+        let mut updatable = Vec::new();
+
+        // 从已安装的包中查找有安全更新的
+        for installed in self.solver.installed.all() {
+            // 查找可用的安全更新版本
+            let updates = self.solver.available.find_by_name_and_update_type(
+                &installed.nevra.name,
+                crate::repo::UpdateType::Security,
+            );
+            for update in updates {
+                if update.nevra.compare(&installed.nevra) == std::cmp::Ordering::Greater {
+                    updatable.push(installed.nevra.name.clone());
+                    break;
+                }
+            }
+        }
+
+        Ok(updatable)
     }
 
     /// 检查可用的 Bugfix 更新
     pub fn check_bugfix_updates(&self) -> Result<Vec<String>> {
-        todo!()
+        let mut updatable = Vec::new();
+
+        for installed in self.solver.installed.all() {
+            let updates = self.solver.available.find_by_name_and_update_type(
+                &installed.nevra.name,
+                crate::repo::UpdateType::Bugfix,
+            );
+            for update in updates {
+                if update.nevra.compare(&installed.nevra) == std::cmp::Ordering::Greater {
+                    updatable.push(installed.nevra.name.clone());
+                    break;
+                }
+            }
+        }
+
+        Ok(updatable)
     }
 
     /// 检查可用的 Enhancement 更新
     pub fn check_enhancement_updates(&self) -> Result<Vec<String>> {
-        todo!()
+        let mut updatable = Vec::new();
+
+        for installed in self.solver.installed.all() {
+            let updates = self.solver.available.find_by_name_and_update_type(
+                &installed.nevra.name,
+                crate::repo::UpdateType::Enhancement,
+            );
+            for update in updates {
+                if update.nevra.compare(&installed.nevra) == std::cmp::Ordering::Greater {
+                    updatable.push(installed.nevra.name.clone());
+                    break;
+                }
+            }
+        }
+
+        Ok(updatable)
     }
 
     /// 获取所有可更新包的详细信息（包含版本号和仓库来源）
