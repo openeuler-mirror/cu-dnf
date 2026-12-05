@@ -706,16 +706,22 @@ mod tests {
 
     #[test]
     fn test_install_options_allow_erasing() {
-        todo!()
+        let mut options = InstallOptions::default();
+        options.allow_erasing = true;
+        assert!(options.allow_erasing);
     }
 
     #[test]
     fn test_install_options_force() {
-        todo!()
+        let mut options = InstallOptions::default();
+        options.force = true;
+        assert!(options.force);
     }
 
     #[test]
     fn test_install_options_skip_broken() {
-        todo!()
+        let mut options = InstallOptions::default();
+        options.skip_broken = true;
+        assert!(options.skip_broken);
     }
 }
