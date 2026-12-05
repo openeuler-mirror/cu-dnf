@@ -116,7 +116,41 @@ impl DownloadAction {
 
     /// 执行下载
     pub fn execute(&self, items: &[DownloadItem]) -> Result<DownloadResult> {
-        todo!()
+        // 确保目标目录存在
+        fs::create_dir_all(&self.options.destdir)?;
+
+        let client = Client::builder()
+            .timeout(std::time::Duration::from_secs(300))
+            .build()?;
+
+        let mut downloaded = Vec::new();
+        let mut failed = Vec::new();
+
+        for item in items {
+            match self.download_one(&client, item) {
+                Ok(file_path) => {
+                    let file_size = fs::metadata(&file_path)
+                        .map(|m| m.len())
+                        .unwrap_or(0);
+                    downloaded.push(DownloadedFile {
+                        package_name: item.package_name.clone(),
+                        file_path,
+                        size: file_size,
+                    });
+                }
+                Err(e) => {
+                    tracing::warn!("Failed to download {}: {}", item.package_name, e);
+                    failed.push((item.package_name.clone(), e.to_string()));
+                }
+            }
+        }
+
+        Ok(DownloadResult {
+            success_count: downloaded.len(),
+            failed_count: failed.len(),
+            downloaded,
+            failed,
+        })
     }
 
     /// 下载单个包
