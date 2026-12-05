@@ -612,17 +612,24 @@ mod tests {
 
     #[test]
     fn test_download_task_format_size() {
-        todo!()
+        assert_eq!(DownloadTask::format_size(500), "500 B");
+        assert_eq!(DownloadTask::format_size(1024), "1.00 KB");
+        assert_eq!(DownloadTask::format_size(1024 * 1024), "1.00 MB");
+        assert_eq!(DownloadTask::format_size(1024 * 1024 * 1024), "1.00 GB");
     }
 
     #[test]
     fn test_install_result_success() {
-        todo!()
+        let result = InstallResult::test_success();
+        assert!(result.success);
+        assert_eq!(result.install_count(), 0);
     }
 
     #[test]
     fn test_install_result_summary() {
-        todo!()
+        let result = InstallResult::test_success();
+        let summary = result.summary();
+        assert!(summary.contains("complete"));
     }
 
     // ========== 安装测试：版本安装 ==========
