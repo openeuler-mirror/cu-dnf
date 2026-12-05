@@ -83,7 +83,7 @@ impl ActionExecutor {
 
     /// 获取仓库 URL 映射
     pub fn repo_urls(&self) -> &HashMap<String, String> {
-        todo!()
+        &self.repo_urls
     }
 
     /// 执行安装事务
