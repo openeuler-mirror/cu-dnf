@@ -178,7 +178,38 @@ impl RemoveAction {
 
     /// 执行卸载
     pub fn execute(&self, specs: &[RemoveSpec]) -> Result<RemoveResult> {
-        todo!()
+        // 1. 检查包是否已安装
+        let packages: Vec<String> = specs.iter().map(|s| s.package.clone()).collect();
+
+        if packages.is_empty() {
+            return Err(CuDnfError::PackageError(
+                "No packages specified for removal".to_string(),
+            ));
+        }
+
+        // 2. 构建求解任务
+        let mut job = SolveJob::default();
+        job.remove = packages.clone();
+        // `--allowerasing`：允许求解器删掉挡路的已安装包
+        job.allow_erasing = self.options.allow_erasing;
+
+        // 3. `--autoremove`：删除之后级联清理不再被任何包需要的依赖
+        let autoremoved = if self.options.autoremove {
+            let requested: HashSet<String> = packages.iter().cloned().collect();
+            let unneeded = self.find_unneeded_after(&requested);
+            job.remove.extend(unneeded.iter().cloned());
+            unneeded
+        } else {
+            Vec::new()
+        };
+
+        // 4. 执行依赖求解
+        let solver_result = self.solver.solve(&job)?;
+
+        // 5. 构建卸载结果
+        let mut result = self.build_remove_result(&solver_result)?;
+        result.transaction.autoremoved = autoremoved.into_iter().collect();
+        Ok(result)
     }
 
     /// 构建卸载结果
@@ -537,8 +568,217 @@ impl RemoveResult {
 #[cfg(test)]
 impl RemoveResult {
     pub fn test_success() -> Self {
-        todo!()
+        Self {
+            success: true,
+            transaction: Transaction::new(),
+            skipped: Vec::new(),
+            problems: Vec::new(),
+        }
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::package::{DepFlags, Dependency, Nevra};
 
+    #[test]
+    fn test_remove_spec_new() {
+        let spec = RemoveSpec::new("vim");
+        assert_eq!(spec.package, "vim");
+        assert!(!spec.cascade);
+        assert!(!spec.noautoremove);
+        assert!(!spec.nodeps);
+        assert!(!spec.noeps);
+    }
+
+    #[test]
+    fn test_remove_spec_with_options() {
+        todo!()
+    }
+
+    #[test]
+    fn test_remove_options_default() {
+        todo!()
+    }
+
+    #[test]
+    fn test_remove_action_new() {
+        todo!()
+    }
+
+    #[test]
+    fn test_remove_action_parse_spec() {
+        todo!()
+    }
+
+    #[test]
+    fn test_remove_action_parse_specs() {
+        todo!()
+    }
+
+    #[test]
+    fn test_cascade_result() {
+        todo!()
+    }
+
+    #[test]
+    fn test_remove_result() {
+        todo!()
+    }
+
+    // ========== 卸载测试：正常卸载 ==========
+
+    #[test]
+    fn test_remove_spec_with_nodeps() {
+        todo!()
+    }
+
+    #[test]
+    fn test_remove_spec_with_noeps() {
+        todo!()
+    }
+
+    #[test]
+    fn test_remove_spec_multiple_packages() {
+        todo!()
+    }
+
+    // ========== 卸载测试：级联卸载 ==========
+
+    #[test]
+    fn test_remove_spec_cascade() {
+        todo!()
+    }
+
+    #[test]
+    fn test_remove_spec_no_autoremove() {
+        todo!()
+    }
+
+    #[test]
+    fn test_cascade_result_empty() {
+        todo!()
+    }
+
+    #[test]
+    fn test_cascade_result_all_kept() {
+        todo!()
+    }
+
+    // ========== 卸载测试：保护依赖 ==========
+
+    #[test]
+    fn test_remove_options_allow_protected() {
+        todo!()
+    }
+
+    #[test]
+    fn test_remove_options_autoremove() {
+        todo!()
+    }
+
+    #[test]
+    fn test_remove_options_nodeps() {
+        todo!()
+    }
+
+    // ========== 卸载测试：强制卸载 ==========
+
+    #[test]
+    fn test_remove_options_cascade() {
+        todo!()
+    }
+
+    #[test]
+    fn test_remove_options_noeps() {
+        todo!()
+    }
+
+    #[test]
+    fn test_remove_result_with_problems() {
+        todo!()
+    }
+
+    #[test]
+    fn test_remove_result_summary_failure() {
+        todo!()
+    }
+
+    // ========== 卸载测试：`--autoremove` 级联清理 ==========
+
+    fn autoremove_solvable(name: &str, requires: &[&str]) -> Solvable {
+        todo!()
+    }
+
+    /// `packages`: `(包名, 依赖列表)`；`user_installed`: 被标记为用户安装的包；
+    /// `dependency`: reason 记录为 dependency 的包（保守默认的可清理白名单）
+    fn autoremove_action(
+        packages: &[(&str, &[&str])],
+        user_installed: &[&str],
+        dependency: &[&str],
+    ) -> RemoveAction {
+        todo!()
+    }
+
+    /// 删除顶层包后，它独占的整条依赖链都会被级联清理
+    #[test]
+    fn test_find_unneeded_after_cascades() {
+        todo!()
+    }
+
+    /// 其它包还在用的依赖不能被清理
+    #[test]
+    fn test_find_unneeded_after_keeps_shared_dependency() {
+        todo!()
+    }
+
+    /// 被标记为用户安装的包不会被级联清理（对应 dnf `reason=user`）
+    #[test]
+    fn test_find_unneeded_after_protects_user_installed() {
+        todo!()
+    }
+
+    /// 不在被删除包依赖闭包里的孤立包不会被顺手清理
+    #[test]
+    fn test_find_unneeded_after_limited_to_closure() {
+        todo!()
+    }
+
+    /// `remove --autoremove` 把级联清理出来的包放进同一事务，并标记为 autoremoved
+    #[test]
+    fn test_remove_execute_with_autoremove() {
+        todo!()
+    }
+
+    /// 不带 `--autoremove` 时只删除显式指定的包
+    #[test]
+    fn test_remove_execute_without_autoremove() {
+        todo!()
+    }
+
+    /// 保守默认：叶子包但没有 reason=dependency 记录 → 不进入自动清理
+    #[test]
+    fn test_find_autoremovable_conservative_untracked() {
+        todo!()
+    }
+
+    /// 保守默认：记录为 dependency 的叶子包进入候选；user 记录的即使误在
+    /// dependency 集合里也被 user 双保险挡住
+    #[test]
+    fn test_find_autoremovable_conservative_dependency() {
+        todo!()
+    }
+
+    /// 兜底护栏：计划删除数超过已安装总数一半时拒绝
+    #[test]
+    fn test_autoremove_guardrail_refuses_mass_removal() {
+        todo!()
+    }
+
+    /// 兜底护栏：正常规模（少量无用依赖）放行
+    #[test]
+    fn test_autoremove_guardrail_allows_normal() {
+        todo!()
+    }
+}
