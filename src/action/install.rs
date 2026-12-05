@@ -364,17 +364,17 @@ pub struct InstallResult {
 impl InstallResult {
     /// 获取安装计数
     pub fn install_count(&self) -> usize {
-        todo!()
+        self.transaction.install_count
     }
 
     /// 获取删除计数
     pub fn remove_count(&self) -> usize {
-        todo!()
+        self.transaction.remove_count
     }
 
     /// 获取升级计数
     pub fn upgrade_count(&self) -> usize {
-        todo!()
+        self.transaction.upgrade_count
     }
 
     /// 获取总下载大小
