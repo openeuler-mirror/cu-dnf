@@ -60,7 +60,7 @@ impl InstallSpec {
 
     /// 检查是否来自本地文件
     pub fn is_local(&self) -> bool {
-        todo!()
+        self.source_type == InstallSourceType::Local
     }
 
     /// 检查是否来自远程仓库
