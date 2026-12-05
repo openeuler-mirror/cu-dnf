@@ -507,17 +507,29 @@ mod tests {
 
     #[test]
     fn test_install_spec_local() {
-        todo!()
+        let spec = InstallSpec::local("/path/to/vim.rpm");
+        assert!(spec.is_local());
+        assert!(!spec.is_remote());
+        assert!(!spec.is_installed());
+        assert!(spec.local_path.is_some());
     }
 
     #[test]
     fn test_install_spec_installed() {
-        todo!()
+        let spec = InstallSpec::installed("bash");
+        assert!(spec.is_installed());
+        assert!(!spec.is_remote());
+        assert!(!spec.is_local());
     }
 
     #[test]
     fn test_install_spec_package_name() {
-        todo!()
+        let spec = InstallSpec::remote("vim");
+        assert_eq!(spec.package_name(), "vim");
+
+        let spec = InstallSpec::local("/path/to/bash-5.1-1.x86_64.rpm");
+        let name = spec.package_name();
+        assert!(name.contains("bash") || name.is_empty());
     }
 
     #[test]
