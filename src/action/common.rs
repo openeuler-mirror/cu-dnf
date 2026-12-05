@@ -126,7 +126,7 @@ impl ActionExecutor {
 
 impl Default for ActionExecutor {
     fn default() -> Self {
-        todo!()
+        Self::new()
     }
 }
 
