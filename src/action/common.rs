@@ -175,7 +175,8 @@ impl ActionExecutor {
         _packages: &[String],
         _dest_dir: &PathBuf,
     ) -> Result<Vec<PathBuf>> {
-        todo!()
+        // TODO: 实现包下载逻辑
+        Ok(Vec::new())
     }
 
     /// 检查磁盘空间
