@@ -84,7 +84,7 @@ pub struct DownloadAction {
 impl DownloadAction {
     /// 创建新的下载动作
     pub fn new(options: DownloadOptions) -> Self {
-        todo!()
+        Self { options }
     }
 
     /// 执行下载
