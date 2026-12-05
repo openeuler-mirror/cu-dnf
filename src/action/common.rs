@@ -259,17 +259,17 @@ impl TransactionResult {
 
     /// 获取删除计数
     pub fn remove_count(&self) -> usize {
-        todo!()
+        self.removed.len()
     }
 
     /// 获取失败计数
     pub fn failure_count(&self) -> usize {
-        todo!()
+        self.failed.len()
     }
 
     /// 获取总变更计数
     pub fn total_changes(&self) -> usize {
-        todo!()
+        self.installed.len() + self.removed.len()
     }
 
     /// 摘要
