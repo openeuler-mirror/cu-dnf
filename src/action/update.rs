@@ -187,7 +187,7 @@ impl UpdateAction {
 
     /// 加载已安装包
     pub fn load_installed(&mut self, solvables: Vec<Solvable>) {
-        todo!()
+        self.solver.load_installed(solvables);
     }
 
     /// 加载可用包
@@ -351,12 +351,24 @@ pub struct UpgradeAction {
 impl UpgradeAction {
     /// 设置求解策略（T-22：`--best` / `--nobest`）
     pub fn with_policy(mut self, policy: crate::solver::SolverPolicy) -> Self {
-        todo!()
+        self.solver.set_policy(policy);
+        self
     }
 
     /// 创建新的升级动作
     pub fn new(options: UpgradeOptions) -> Self {
-        todo!()
+        let solver_config = SolverConfig {
+            policy: crate::solver::SolverPolicy::Best,
+            install_recommends: options.install_recommends,
+            install_weak_deps: options.install_weak_deps,
+            max_steps: 10000,
+            allow_protected: true,
+            debug_solver: options.debug_solver,
+        };
+
+        let solver = DependencySolver::new(solver_config);
+
+        Self { options, solver }
     }
 
     /// 加载已安装包
