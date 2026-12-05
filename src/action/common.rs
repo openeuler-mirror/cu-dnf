@@ -216,7 +216,13 @@ pub struct TransactionResult {
 impl TransactionResult {
     /// 创建成功结果
     pub fn success() -> Self {
-        todo!()
+        Self {
+            success: true,
+            installed: Vec::new(),
+            removed: Vec::new(),
+            failed: Vec::new(),
+            errors: Vec::new(),
+        }
     }
 
     /// 创建失败结果
