@@ -38,7 +38,8 @@ impl RemoveSpec {
 
     /// 设置级联删除
     pub fn with_cascade(mut self, cascade: bool) -> Self {
-        todo!()
+        self.cascade = cascade;
+        self
     }
 
     /// 设置不自动删除依赖
