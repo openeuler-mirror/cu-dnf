@@ -570,17 +570,44 @@ mod tests {
 
     #[test]
     fn test_install_action_parse_specs() {
-        todo!()
+        let specs = vec![
+            "vim".to_string(),
+            "bash-5.1".to_string(),
+            "/tmp/test.rpm".to_string(),
+        ];
+        let parsed = InstallAction::parse_specs(&specs);
+        assert_eq!(parsed.len(), 3);
     }
 
     #[test]
     fn test_download_task_destination_path() {
-        todo!()
+        let task = DownloadTask {
+            package_name: "vim".to_string(),
+            version: "9.0".to_string(),
+            repo_id: "baseos".to_string(),
+            url: "http://example.com/vim.rpm".to_string(),
+            destination: PathBuf::from("/tmp/downloads"),
+            size: 1024,
+            checksum: None,
+        };
+
+        let path = task.destination_path();
+        assert!(path.to_string_lossy().contains("vim"));
     }
 
     #[test]
     fn test_download_task_size_human() {
-        todo!()
+        let task = DownloadTask {
+            package_name: "test".to_string(),
+            version: "1.0".to_string(),
+            repo_id: "test".to_string(),
+            url: "".to_string(),
+            destination: PathBuf::from("."),
+            size: 1024,
+            checksum: None,
+        };
+
+        assert!(task.size_human().contains("KB"));
     }
 
     #[test]
