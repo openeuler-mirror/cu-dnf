@@ -261,7 +261,12 @@ pub struct UpgradeSpec {
 
 impl Default for UpgradeSpec {
     fn default() -> Self {
-        todo!()
+        Self {
+            packages: Vec::new(),
+            obsoletes: true,
+            minimal: false,
+            refresh: false,
+        }
     }
 }
 
