@@ -2851,24 +2851,38 @@ mod tests {
 
     #[test]
     fn test_rollback_info_new() {
-        todo!()
+        let info = RollbackInfo::new();
+        assert!(info.is_empty());
+        assert!(info.success);
+        assert!(info.error_message.is_none());
     }
 
     #[test]
     fn test_rollback_info_add_item() {
-        todo!()
+        let mut info = RollbackInfo::new();
+        let nevra = create_test_nevra("vim", "9.0");
+        info.add_uninstall(nevra);
+        assert_eq!(info.len(), 1);
     }
 
     #[test]
     fn test_rollback_info_set_error() {
-        todo!()
+        let mut info = RollbackInfo::new();
+        info.set_error("Rollback failed");
+        assert!(!info.success);
+        assert_eq!(info.error_message, Some("Rollback failed".to_string()));
     }
 
     // ========== TransactionExecutorConfig 测试 ==========
 
     #[test]
     fn test_transaction_executor_config_default() {
-        todo!()
+        let config = TransactionExecutorConfig::default();
+        assert!(config.check_disk_space);
+        assert!(config.check_permissions);
+        assert!(config.use_lock);
+        assert!(config.enable_rollback);
+        assert_eq!(config.min_disk_space, 1024 * 1024 * 100);
     }
 
     // ========== TransactionExecutor 测试 ==========
