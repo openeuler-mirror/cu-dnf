@@ -65,7 +65,7 @@ impl InstallSpec {
 
     /// 检查是否来自远程仓库
     pub fn is_remote(&self) -> bool {
-        todo!()
+        self.source_type == InstallSourceType::Remote
     }
 
     /// 检查是否已安装
