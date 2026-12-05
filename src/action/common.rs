@@ -227,7 +227,13 @@ impl TransactionResult {
 
     /// 创建失败结果
     pub fn failure(message: &str) -> Self {
-        todo!()
+        Self {
+            success: false,
+            installed: Vec::new(),
+            removed: Vec::new(),
+            failed: Vec::new(),
+            errors: vec![message.to_string()],
+        }
     }
 
     /// 添加已安装包
