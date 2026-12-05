@@ -1,0 +1,176 @@
+//! Common action functions and executor
+
+use crate::config::RepoConfig;
+use crate::error::{CuDnfError, Result};
+use crate::solver::{SolverResult, Transaction, TransactionExecutor, TransactionExecutorConfig};
+use std::collections::HashMap;
+use std::path::PathBuf;
+
+/// 动作执行器
+/// 负责协调包管理操作的执行，包括下载、验证、安装等
+pub struct ActionExecutor {
+    /// 下载目录
+    download_dir: Option<PathBuf>,
+    /// 是否仅下载不安装
+    download_only: bool,
+    /// 是否跳过 GPG 验证 (--nogpgcheck)
+    skip_gpgcheck: bool,
+    /// 仓库 ID → baseurl 映射
+    repo_urls: HashMap<String, String>,
+    /// 生效的仓库配置（用于判断 gpgcheck 是否需要签名校验）
+    repos: Vec<RepoConfig>,
+}
+
+impl ActionExecutor {
+    /// 默认 RPM 下载目录（`--installroot` 时放到根目录下，P6）
+    pub fn default_download_dir() -> PathBuf {
+        todo!()
+    }
+
+    /// 创建新的执行器
+    pub fn new() -> Self {
+        todo!()
+    }
+
+    /// 从配置创建执行器
+    pub fn from_repos(repos: &[RepoConfig]) -> Self {
+        todo!()
+    }
+
+    /// 设置下载目录
+    pub fn with_download_dir(mut self, dir: PathBuf) -> Self {
+        todo!()
+    }
+
+    /// 设置仅下载模式
+    pub fn with_download_only(mut self, enabled: bool) -> Self {
+        todo!()
+    }
+
+    /// 设置跳过 GPG 验证
+    pub fn with_skip_gpgcheck(mut self, skip: bool) -> Self {
+        todo!()
+    }
+
+    /// 设置仓库 URL 映射
+    pub fn with_repo_urls(mut self, urls: HashMap<String, String>) -> Self {
+        todo!()
+    }
+
+    /// 获取仓库 URL 映射
+    pub fn repo_urls(&self) -> &HashMap<String, String> {
+        todo!()
+    }
+
+    /// 执行安装事务
+    pub fn execute_transaction(
+        &self,
+        transaction: &Transaction,
+        _solver_result: &SolverResult,
+    ) -> Result<TransactionResult> {
+        todo!()
+    }
+
+    /// 验证已下载的包文件
+    ///
+    /// 目前校验 RPM 文件的摘要（checksum），与下载阶段 `TransactionExecutor`
+    /// 使用的逻辑一致；`expected` 为仓库元数据给出的校验和，缺失时跳过校验。
+    /// GPG 签名校验见 T-04。
+    pub fn verify_package(&self, path: &PathBuf, expected: Option<&str>) -> Result<bool> {
+        todo!()
+    }
+
+    /// 下载包
+    pub fn download_packages(
+        &self,
+        _packages: &[String],
+        _dest_dir: &PathBuf,
+    ) -> Result<Vec<PathBuf>> {
+        todo!()
+    }
+
+    /// 检查磁盘空间
+    pub fn check_disk_space(&self, _required: u64) -> Result<bool> {
+        todo!()
+    }
+
+    /// 准备安装目录
+    pub fn prepare_install_dirs(&self) -> Result<()> {
+        todo!()
+    }
+}
+
+impl Default for ActionExecutor {
+    fn default() -> Self {
+        todo!()
+    }
+}
+
+/// 事务执行结果
+#[derive(Debug, Clone)]
+pub struct TransactionResult {
+    /// 是否成功
+    pub success: bool,
+    /// 已安装的包列表
+    pub installed: Vec<String>,
+    /// 已删除的包列表
+    pub removed: Vec<String>,
+    /// 失败的包列表
+    pub failed: Vec<String>,
+    /// 错误信息列表
+    pub errors: Vec<String>,
+}
+
+impl TransactionResult {
+    /// 创建成功结果
+    pub fn success() -> Self {
+        todo!()
+    }
+
+    /// 创建失败结果
+    pub fn failure(message: &str) -> Self {
+        todo!()
+    }
+
+    /// 添加已安装包
+    pub fn add_installed(&mut self, package: String) {
+        todo!()
+    }
+
+    /// 添加已删除包
+    pub fn add_removed(&mut self, package: String) {
+        todo!()
+    }
+
+    /// 添加失败包
+    pub fn add_failed(&mut self, package: String, error: &str) {
+        todo!()
+    }
+
+    /// 获取安装计数
+    pub fn install_count(&self) -> usize {
+        todo!()
+    }
+
+    /// 获取删除计数
+    pub fn remove_count(&self) -> usize {
+        todo!()
+    }
+
+    /// 获取失败计数
+    pub fn failure_count(&self) -> usize {
+        todo!()
+    }
+
+    /// 获取总变更计数
+    pub fn total_changes(&self) -> usize {
+        todo!()
+    }
+
+    /// 摘要
+    pub fn summary(&self) -> String {
+        todo!()
+    }
+}
+
+
