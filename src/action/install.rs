@@ -51,7 +51,13 @@ impl InstallSpec {
     ///
     /// `spec` 里放的是包名（由 `rpm -qp` 解析得到），`local_path` 是 RPM 文件路径。
     pub fn local(path: impl Into<PathBuf>) -> Self {
-        todo!()
+        Self {
+            spec: String::new(),
+            source_type: InstallSourceType::Local,
+            local_path: Some(path.into()),
+            version_spec: None,
+            repo_id: None,
+        }
     }
 
     /// 从本地文件创建安装规格，并带上已解析出的包名
