@@ -23,7 +23,7 @@ pub enum UpdateMode {
 
 impl Default for UpdateMode {
     fn default() -> Self {
-        todo!()
+        UpdateMode::Update
     }
 }
 
