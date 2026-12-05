@@ -775,7 +775,42 @@ mod tests {
     // ========== 卸载测试：`--autoremove` 级联清理 ==========
 
     fn autoremove_solvable(name: &str, requires: &[&str]) -> Solvable {
-        todo!()
+        Solvable {
+            id: 0,
+            nevra: Nevra {
+                name: name.to_string(),
+                epoch: 0,
+                version: "1".to_string(),
+                release: "1".to_string(),
+                arch: "x86_64".to_string(),
+            },
+            repo_id: "@System".to_string(),
+            requires: requires
+                .iter()
+                .map(|r| Dependency {
+                    name: r.to_string(),
+                    flags: DepFlags::default(),
+                    epoch: None,
+                    version: None,
+                    release: None,
+                    pre: false,
+                })
+                .collect(),
+            provides: Vec::new(),
+            conflicts: Vec::new(),
+            obsoletes: Vec::new(),
+            recommends: Vec::new(),
+            suggests: Vec::new(),
+            supplements: Vec::new(),
+            enhances: Vec::new(),
+            installed: false,
+            local_path: None,
+            download_size: 0,
+            installed_size: 0,
+            location: None,
+            checksum: None,
+            update_type: crate::repo::UpdateType::default(),
+        }
     }
 
     /// `packages`: `(包名, 依赖列表)`；`user_installed`: 被标记为用户安装的包；
@@ -785,13 +820,35 @@ mod tests {
         user_installed: &[&str],
         dependency: &[&str],
     ) -> RemoveAction {
-        todo!()
+        let options = RemoveOptions {
+            autoremove: true,
+            ..Default::default()
+        };
+        let mut action = RemoveAction::new(options);
+        action.load_installed(
+            packages
+                .iter()
+                .map(|(name, requires)| autoremove_solvable(name, requires))
+                .collect(),
+        );
+        action.set_user_installed_packages(user_installed.iter().map(|s| s.to_string()).collect());
+        action.set_dependency_packages(dependency.iter().map(|s| s.to_string()).collect());
+        action
     }
 
     /// 删除顶层包后，它独占的整条依赖链都会被级联清理
     #[test]
     fn test_find_unneeded_after_cascades() {
-        todo!()
+        let action = autoremove_action(
+            &[("app", &["libA"]), ("libA", &["libB"]), ("libB", &[])],
+            &[],
+            &["libA", "libB"],
+        );
+
+        let removed: HashSet<String> = ["app".to_string()].into_iter().collect();
+        let unneeded = action.find_unneeded_after(&removed);
+
+        assert_eq!(unneeded, vec!["libA".to_string(), "libB".to_string()]);
     }
 
     /// 其它包还在用的依赖不能被清理
