@@ -121,7 +121,8 @@ pub struct RemoveAction {
 impl RemoveAction {
     /// 设置求解策略（T-22：`--best` / `--nobest`）
     pub fn with_policy(mut self, policy: crate::solver::SolverPolicy) -> Self {
-        todo!()
+        self.solver.set_policy(policy);
+        self
     }
 
     /// 创建新的卸载动作
