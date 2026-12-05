@@ -213,7 +213,10 @@ mod tests {
 
     #[test]
     fn test_format_size() {
-        todo!()
+        assert_eq!(format_size(500), "500 B");
+        assert_eq!(format_size(1024), "1.00 KB");
+        assert_eq!(format_size(1024 * 1024), "1.00 MB");
+        assert_eq!(format_size(1024 * 1024 * 1024), "1.00 GB");
     }
 
     #[test]
