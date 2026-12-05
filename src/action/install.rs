@@ -207,7 +207,19 @@ impl InstallAction {
 
     /// 构建安装结果
     fn build_install_result(&self, solver_result: &SolverResult) -> Result<InstallResult> {
-        todo!()
+        let problems: Vec<String> = solver_result
+            .problems
+            .iter()
+            .map(|p| p.description.clone())
+            .collect();
+
+        Ok(InstallResult {
+            success: solver_result.success,
+            transaction: solver_result.transaction.clone(),
+            downloaded: Vec::new(),
+            skipped: Vec::new(),
+            problems,
+        })
     }
 
     /// 解析包规格字符串
