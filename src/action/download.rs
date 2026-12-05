@@ -199,4 +199,30 @@ pub fn format_size(bytes: u64) -> String {
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
 
+    #[test]
+    fn test_download_options_default() {
+        let options = DownloadOptions::default();
+        assert!(!options.resolve);
+        assert!(!options.source);
+        assert_eq!(options.destdir, PathBuf::from("."));
+    }
+
+    #[test]
+    fn test_format_size() {
+        todo!()
+    }
+
+    #[test]
+    fn test_download_result_summary() {
+        todo!()
+    }
+
+    #[test]
+    fn test_download_result_with_failures() {
+        todo!()
+    }
+}
