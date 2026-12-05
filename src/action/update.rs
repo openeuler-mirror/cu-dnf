@@ -293,7 +293,8 @@ impl UpgradeSpec {
 
     /// 设置为刷新元数据
     pub fn with_refresh(mut self) -> Self {
-        todo!()
+        self.refresh = true;
+        self
     }
 }
 
