@@ -106,7 +106,18 @@ pub struct InstallOptions {
 
 impl Default for InstallOptions {
     fn default() -> Self {
-        todo!()
+        Self {
+            allow_erasing: false,
+            allow_downgrade: false,
+            skip_broken: false,
+            download_only: false,
+            destdir: None,
+            install_recommends: true,
+            install_weak_deps: false,
+            skip_gpgcheck: false,
+            force: false,
+            debug_solver: false,
+        }
     }
 }
 
