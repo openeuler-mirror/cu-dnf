@@ -947,18 +947,31 @@ mod tests {
     /// dependency 集合里也被 user 双保险挡住
     #[test]
     fn test_find_autoremovable_conservative_dependency() {
-        todo!()
+        let action = autoremove_action(
+            &[("tracked-dep", &[]), ("marked-user", &[])],
+            &["marked-user"],
+            &["tracked-dep", "marked-user"],
+        );
+
+        assert_eq!(action.find_autoremovable(), vec!["tracked-dep".to_string()]);
     }
 
     /// 兜底护栏：计划删除数超过已安装总数一半时拒绝
     #[test]
     fn test_autoremove_guardrail_refuses_mass_removal() {
-        todo!()
+        let err = autoremove_guardrail(18224, 20000).unwrap_err();
+        assert!(err.contains("Refusing to autoremove 18224 packages"));
+        assert!(err.contains("91%"));
     }
 
     /// 兜底护栏：正常规模（少量无用依赖）放行
     #[test]
     fn test_autoremove_guardrail_allows_normal() {
-        todo!()
+        assert!(autoremove_guardrail(10, 900).is_ok());
+        assert!(autoremove_guardrail(0, 900).is_ok());
+        assert!(autoremove_guardrail(4, 10).is_ok()); // 40% 未过半
+        // 60% 超过一半 → 拒绝
+        assert!(autoremove_guardrail(6, 10).is_err());
+        assert!(autoremove_guardrail(3, 5).is_err());
     }
 }
