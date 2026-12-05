@@ -70,7 +70,7 @@ impl InstallSpec {
 
     /// 检查是否已安装
     pub fn is_installed(&self) -> bool {
-        todo!()
+        self.source_type == InstallSourceType::Installed
     }
 
     /// 获取包名
