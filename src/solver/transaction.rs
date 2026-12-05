@@ -2889,22 +2889,63 @@ mod tests {
 
     #[test]
     fn test_transaction_executor_new() {
-        todo!()
+        let executor = TransactionExecutor::new();
+        assert_eq!(executor.state(), ExecutionState::Pending);
+        assert_eq!(executor.progress().total, 0);
     }
 
     #[test]
     fn test_transaction_executor_with_config() {
-        todo!()
+        let config = TransactionExecutorConfig {
+            check_disk_space: false,
+            check_permissions: false,
+            use_lock: false,
+            enable_rollback: false,
+            verify_checksum: true,
+            gpg_policy: crate::package::GpgPolicy::Disabled,
+            min_disk_space: 1000,
+            lock_path: None,
+            download_only: false,
+        };
+        let executor = TransactionExecutor::with_config(config.clone());
+        assert_eq!(executor.config().check_disk_space, config.check_disk_space);
     }
 
     #[test]
     fn test_transaction_executor_state() {
-        todo!()
+        let executor = TransactionExecutor::new();
+        assert_eq!(executor.state(), ExecutionState::Pending);
     }
 
     #[test]
     fn test_verify_rpm_checksum_accepts_matching_file() {
-        todo!()
+        let dir =
+            std::env::temp_dir().join(format!("cu-dnf-tx-checksum-ok-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("vim-9.0-1.x86_64.rpm");
+        std::fs::write(&path, b"payload").unwrap();
+
+        let expected =
+            crate::package::file_checksum(&path, crate::package::ChecksumType::Sha256).unwrap();
+        let executor = TransactionExecutor::new().with_download_dir(dir.clone());
+
+        let mut item = TransactionItem::new_install(
+            create_test_nevra("vim", "9.0"),
+            "base".to_string(),
+            0,
+            0,
+            None,
+            Some(expected),
+            vec![],
+        );
+        assert!(executor.verify_rpm_checksum(&path, &item).is_ok());
+        assert!(path.exists());
+
+        // 元数据未提供校验和时跳过校验
+        item.checksum = None;
+        assert!(executor.verify_rpm_checksum(&path, &item).is_ok());
+
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
