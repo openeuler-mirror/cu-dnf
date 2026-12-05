@@ -647,19 +647,23 @@ mod tests {
 
     #[test]
     fn test_remove_result() {
-        todo!()
+        let result = RemoveResult::test_success();
+        assert!(result.success);
+        assert_eq!(result.remove_count(), 0);
     }
 
     // ========== 卸载测试：正常卸载 ==========
 
     #[test]
     fn test_remove_spec_with_nodeps() {
-        todo!()
+        let spec = RemoveSpec::new("vim").with_nodeps(true);
+        assert!(spec.nodeps);
     }
 
     #[test]
     fn test_remove_spec_with_noeps() {
-        todo!()
+        let spec = RemoveSpec::new("vim").with_noeps(true);
+        assert!(spec.noeps);
     }
 
     #[test]
