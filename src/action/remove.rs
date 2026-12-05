@@ -486,7 +486,7 @@ impl CascadeResult {
 
     /// 获取要保留的包数量
     pub fn keep_count(&self) -> usize {
-        todo!()
+        self.to_keep.len()
     }
 
     /// 是否为空
@@ -511,12 +511,25 @@ pub struct RemoveResult {
 impl RemoveResult {
     /// 获取删除计数
     pub fn remove_count(&self) -> usize {
-        todo!()
+        self.transaction.remove_count
     }
 
     /// 摘要
     pub fn summary(&self) -> String {
-        todo!()
+        if self.success {
+            format!(
+                "Remove complete!\n\
+                 Transaction Summary:\n\
+                 Remove:   {}",
+                self.remove_count()
+            )
+        } else {
+            format!(
+                "Remove failed!\n\
+                 Problems: {}",
+                self.problems.len()
+            )
+        }
     }
 }
 
