@@ -252,7 +252,7 @@ impl CascadeResult {
 
     /// 是否为空
     pub fn is_empty(&self) -> bool {
-        todo!()
+        self.to_remove.is_empty()
     }
 }
 
