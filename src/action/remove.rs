@@ -370,12 +370,102 @@ impl RemoveAction {
     /// 2. 在「剩余已安装包」上反复挑出没有任何包依赖它、且未被标记为用户安装的
     ///    候选，挑出的包继续参与下一轮，直到不再产生新的候选（级联）。
     pub fn find_unneeded_after(&self, removed: &HashSet<String>) -> Vec<String> {
-        todo!()
+        let mut gone: HashSet<String> = removed.iter().cloned().collect();
+
+        // 1. 依赖闭包：从被删除的包出发按 requires 逐层展开
+        let mut candidates: Vec<String> = Vec::new();
+        let mut queue: VecDeque<String> = removed.iter().cloned().collect();
+        let mut seen: HashSet<String> = removed.iter().cloned().collect();
+
+        while let Some(name) = queue.pop_front() {
+            let Some(solvable) = self.find_installed(&name) else {
+                continue;
+            };
+            for req in &solvable.requires {
+                if gone.contains(&req.name) || !seen.insert(req.name.clone()) {
+                    continue;
+                }
+                // 只在确实被安装（而非仅被 provides 匹配）时才纳入候选
+                if self.solver.installed.find_by_name(&req.name).is_empty() {
+                    continue;
+                }
+                candidates.push(req.name.clone());
+                queue.push_back(req.name.clone());
+            }
+        }
+
+        if candidates.is_empty() {
+            return Vec::new();
+        }
+
+        // 2. 级联清理：反复挑出不再被任何剩余包依赖的候选
+        let mut unneeded: Vec<String> = Vec::new();
+        loop {
+            // 反向依赖图（只在「仍然保留」的包之间构建）
+            let mut reverse_deps: HashMap<String, Vec<String>> = HashMap::new();
+            for solvable in self.solver.installed.all() {
+                if gone.contains(&solvable.nevra.name) {
+                    continue;
+                }
+                for req in &solvable.requires {
+                    if gone.contains(&req.name) {
+                        continue;
+                    }
+                    reverse_deps
+                        .entry(req.name.clone())
+                        .or_default()
+                        .push(solvable.nevra.name.clone());
+                }
+            }
+
+            let mut newly: Vec<String> = Vec::new();
+            for name in &candidates {
+                // 保守默认：级联清理同样只动 reason 记录为 dependency 的包
+                if gone.contains(name)
+                    || self.user_installed_packages.contains(name)
+                    || !self.dependency_packages.contains(name)
+                {
+                    continue;
+                }
+                let deps = reverse_deps.get(name);
+                if deps.map_or(true, |d| d.is_empty()) {
+                    newly.push(name.clone());
+                }
+            }
+
+            if newly.is_empty() {
+                break;
+            }
+
+            newly.sort();
+            for name in &newly {
+                gone.insert(name.clone());
+            }
+            unneeded.extend(newly);
+        }
+
+        unneeded
     }
 
     /// 执行自动移除操作
     pub fn autoremove(&self) -> Result<RemoveResult> {
-        todo!()
+        let packages = self.find_autoremovable();
+
+        if packages.is_empty() {
+            return Ok(RemoveResult {
+                success: true,
+                transaction: Transaction::new(),
+                skipped: Vec::new(),
+                problems: Vec::new(),
+            });
+        }
+
+        let specs: Vec<RemoveSpec> = packages
+            .iter()
+            .map(|p| RemoveSpec::new(p))
+            .collect();
+
+        self.execute(&specs)
     }
 }
 
@@ -391,7 +481,7 @@ pub struct CascadeResult {
 impl CascadeResult {
     /// 获取要删除的包数量
     pub fn remove_count(&self) -> usize {
-        todo!()
+        self.to_remove.len()
     }
 
     /// 获取要保留的包数量
