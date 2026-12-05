@@ -274,8 +274,97 @@ impl TransactionResult {
 
     /// 摘要
     pub fn summary(&self) -> String {
-        todo!()
+        if self.success {
+            format!(
+                "Transaction completed successfully.\n\
+                 Installed:  {}\n\
+                 Removed:    {}\n\
+                 Failed:     {}",
+                self.install_count(),
+                self.remove_count(),
+                self.failure_count()
+            )
+        } else {
+            format!(
+                "Transaction failed with {} error(s).\n\
+                 Installed:  {}\n\
+                 Removed:    {}\n\
+                 Failed:     {}",
+                self.errors.len(),
+                self.install_count(),
+                self.remove_count(),
+                self.failure_count()
+            )
+        }
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
 
+    #[test]
+    fn test_action_executor_new() {
+        let executor = ActionExecutor::new();
+        assert!(executor.download_dir.is_none());
+        assert!(!executor.download_only);
+        assert!(!executor.skip_gpgcheck);
+    }
+
+    #[test]
+    fn test_action_executor_with_options() {
+        let executor = ActionExecutor::new()
+            .with_download_dir(PathBuf::from("/tmp/downloads"))
+            .with_download_only(true)
+            .with_skip_gpgcheck(true);
+
+        assert!(executor.download_dir.is_some());
+        assert!(executor.download_only);
+        assert!(executor.skip_gpgcheck);
+    }
+
+    #[test]
+    fn test_verify_package_checksum() {
+        todo!()
+    }
+
+    #[test]
+    fn test_transaction_result_success() {
+        todo!()
+    }
+
+    #[test]
+    fn test_transaction_result_failure() {
+        todo!()
+    }
+
+    #[test]
+    fn test_transaction_result_add_installed() {
+        todo!()
+    }
+
+    #[test]
+    fn test_transaction_result_add_removed() {
+        todo!()
+    }
+
+    #[test]
+    fn test_transaction_result_add_failed() {
+        todo!()
+    }
+
+    #[test]
+    fn test_transaction_result_summary_success() {
+        todo!()
+    }
+
+    #[test]
+    fn test_transaction_result_summary_failure() {
+        todo!()
+    }
+
+    #[test]
+    fn test_transaction_result_total_changes() {
+        todo!()
+    }
+}
