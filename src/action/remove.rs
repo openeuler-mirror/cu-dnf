@@ -56,7 +56,8 @@ impl RemoveSpec {
 
     /// 设置不检查 epoch
     pub fn with_noeps(mut self, noeps: bool) -> Self {
-        todo!()
+        self.noeps = noeps;
+        self
     }
 }
 
