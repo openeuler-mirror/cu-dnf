@@ -37,7 +37,11 @@ pub struct DownloadOptions {
 
 impl Default for DownloadOptions {
     fn default() -> Self {
-        todo!()
+        Self {
+            resolve: false,
+            source: false,
+            destdir: PathBuf::from("."),
+        }
     }
 }
 
