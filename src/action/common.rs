@@ -243,17 +243,18 @@ impl TransactionResult {
 
     /// 添加已删除包
     pub fn add_removed(&mut self, package: String) {
-        todo!()
+        self.removed.push(package);
     }
 
     /// 添加失败包
     pub fn add_failed(&mut self, package: String, error: &str) {
-        todo!()
+        self.failed.push(package);
+        self.errors.push(error.to_string());
     }
 
     /// 获取安装计数
     pub fn install_count(&self) -> usize {
-        todo!()
+        self.installed.len()
     }
 
     /// 获取删除计数
