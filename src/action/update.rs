@@ -1,0 +1,437 @@
+//! Update action implementation
+//!
+//! This module implements the `dnf update` and `dnf upgrade` command functionality.
+
+use crate::error::Result;
+use crate::repo::UpdateType as RepoUpdateType;
+use crate::solver::{DependencySolver, Solvable, SolveJob, SolverConfig, Transaction};
+
+/// 更新模式 (CLI 选项)
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum UpdateMode {
+    /// 普通更新
+    Update,
+    /// 最小更新 (仅安全更新)
+    Minimal,
+    /// 安全更新
+    Security,
+    /// Bug 修复更新
+    Bugfix,
+    /// 增强功能更新
+    Enhancement,
+}
+
+impl Default for UpdateMode {
+    fn default() -> Self {
+        todo!()
+    }
+}
+
+impl UpdateMode {
+    /// 从字符串解析更新模式
+    pub fn from_str(s: &str) -> Option<Self> {
+        todo!()
+    }
+
+    /// 获取更新模式的描述
+    pub fn description(&self) -> &'static str {
+        todo!()
+    }
+
+    /// 转换为对应的 repo UpdateType 用于过滤
+    pub fn to_repo_update_type(&self) -> Option<RepoUpdateType> {
+        todo!()
+    }
+}
+
+/// 更新规格
+#[derive(Debug, Clone)]
+pub struct UpdateSpec {
+    /// 包名 (为空表示更新所有)
+    pub packages: Vec<String>,
+    /// 更新类型
+    pub update_type: UpdateMode,
+    /// 是否跳过损坏的包
+    pub skip_broken: bool,
+}
+
+impl Default for UpdateSpec {
+    fn default() -> Self {
+        todo!()
+    }
+}
+
+impl UpdateSpec {
+    /// 创建更新所有包的规格
+    pub fn update_all() -> Self {
+        todo!()
+    }
+
+    /// 创建更新指定包的规格
+    pub fn update_packages(packages: Vec<String>) -> Self {
+        todo!()
+    }
+
+    /// 设置为安全更新
+    pub fn security(mut self) -> Self {
+        todo!()
+    }
+
+    /// 设置为最小更新
+    pub fn minimal(mut self) -> Self {
+        todo!()
+    }
+
+    /// 设置为 bugfix 更新
+    pub fn bugfix(mut self) -> Self {
+        todo!()
+    }
+}
+
+/// 更新动作选项
+#[derive(Debug, Clone)]
+pub struct UpdateOptions {
+    /// 是否允许删除其他包来解决依赖
+    pub allow_erasing: bool,
+    /// 是否允许降级
+    pub allow_downgrade: bool,
+    /// 是否跳过损坏的包
+    pub skip_broken: bool,
+    /// 是否仅下载不安装
+    pub download_only: bool,
+    /// 下载目录
+    pub destdir: Option<std::path::PathBuf>,
+    /// 是否安装建议的依赖
+    pub install_recommends: bool,
+    /// 是否安装弱依赖
+    pub install_weak_deps: bool,
+    /// 是否跳过 GPG 检查
+    pub skip_gpgcheck: bool,
+    /// 是否输出求解器调试信息
+    pub debug_solver: bool,
+}
+
+impl Default for UpdateOptions {
+    fn default() -> Self {
+        todo!()
+    }
+}
+
+/// 更新动作
+pub struct UpdateAction {
+    /// 更新选项
+    options: UpdateOptions,
+    /// 依赖求解器
+    solver: DependencySolver,
+    /// 仓库管理器（用于刷新元数据）
+    repo_manager: Option<std::sync::Arc<std::sync::Mutex<crate::repo::RepoManager>>>,
+}
+
+impl UpdateAction {
+    /// 设置求解策略（T-22：`--best` / `--nobest`）
+    pub fn with_policy(mut self, policy: crate::solver::SolverPolicy) -> Self {
+        todo!()
+    }
+
+    /// 创建新的更新动作
+    pub fn new(options: UpdateOptions) -> Self {
+        todo!()
+    }
+
+    /// 创建带有仓库管理器的更新动作
+    pub fn with_repo_manager(
+        options: UpdateOptions,
+        repo_manager: std::sync::Arc<std::sync::Mutex<crate::repo::RepoManager>>,
+    ) -> Self {
+        todo!()
+    }
+
+    /// 加载已安装包
+    pub fn load_installed(&mut self, solvables: Vec<Solvable>) {
+        todo!()
+    }
+
+    /// 加载可用包
+    pub fn load_available(&mut self, solvables: Vec<Solvable>) {
+        todo!()
+    }
+
+    /// 执行更新
+    pub fn execute(&self, spec: &UpdateSpec) -> Result<UpdateResult> {
+        todo!()
+    }
+
+    /// 获取所有可更新的包
+    pub fn get_updatable_packages(&self) -> Result<Vec<String>> {
+        todo!()
+    }
+
+    /// 检查可用的安全更新
+    pub fn check_security_updates(&self) -> Result<Vec<String>> {
+        todo!()
+    }
+
+    /// 检查可用的 Bugfix 更新
+    pub fn check_bugfix_updates(&self) -> Result<Vec<String>> {
+        todo!()
+    }
+
+    /// 检查可用的 Enhancement 更新
+    pub fn check_enhancement_updates(&self) -> Result<Vec<String>> {
+        todo!()
+    }
+
+    /// 获取所有可更新包的详细信息（包含版本号和仓库来源）
+    pub fn get_update_details(&self) -> Result<Vec<UpdateDetail>> {
+        todo!()
+    }
+
+    /// 获取指定类型的可更新包
+    fn get_updates_by_type(&self, update_type: UpdateMode) -> Result<Vec<String>> {
+        todo!()
+    }
+
+    /// 刷新仓库元数据
+    pub fn refresh_metadata(&self) -> Result<()> {
+        todo!()
+    }
+
+    /// 刷新仓库元数据并返回刷新结果
+    pub fn refresh_metadata_with_result(&self) -> Result<Vec<String>> {
+        todo!()
+    }
+
+    /// 执行带降级的更新
+    fn execute_with_downgrade(&self, spec: &UpdateSpec) -> Result<UpdateResult> {
+        todo!()
+    }
+}
+
+/// 升级规格
+#[derive(Debug, Clone)]
+pub struct UpgradeSpec {
+    /// 包名列表 (为空表示升级所有)
+    pub packages: Vec<String>,
+    /// 是否处理废弃规则
+    pub obsoletes: bool,
+    /// 是否为最小升级
+    pub minimal: bool,
+    /// 是否刷新元数据
+    pub refresh: bool,
+}
+
+impl Default for UpgradeSpec {
+    fn default() -> Self {
+        todo!()
+    }
+}
+
+impl UpgradeSpec {
+    /// 创建升级所有包的规格
+    pub fn upgrade_all() -> Self {
+        todo!()
+    }
+
+    /// 创建升级指定包的规格
+    pub fn upgrade_packages(packages: Vec<String>) -> Self {
+        todo!()
+    }
+
+    /// 禁用废弃处理
+    pub fn no_obsoletes(mut self) -> Self {
+        todo!()
+    }
+
+    /// 设置为最小升级
+    pub fn minimal(mut self) -> Self {
+        todo!()
+    }
+
+    /// 设置为刷新元数据
+    pub fn with_refresh(mut self) -> Self {
+        todo!()
+    }
+}
+
+/// 升级动作选项
+#[derive(Debug, Clone)]
+pub struct UpgradeOptions {
+    /// 是否处理废弃规则
+    pub obsoletes: bool,
+    /// 是否允许删除其他包来解决依赖
+    pub allow_erasing: bool,
+    /// 是否允许降级
+    pub allow_downgrade: bool,
+    /// 是否跳过损坏的包
+    pub skip_broken: bool,
+    /// 是否仅下载不安装
+    pub download_only: bool,
+    /// 下载目录
+    pub destdir: Option<std::path::PathBuf>,
+    /// 是否安装建议的依赖
+    pub install_recommends: bool,
+    /// 是否安装弱依赖
+    pub install_weak_deps: bool,
+    /// 是否跳过 GPG 检查
+    pub skip_gpgcheck: bool,
+    /// 是否输出求解器调试信息
+    pub debug_solver: bool,
+}
+
+impl Default for UpgradeOptions {
+    fn default() -> Self {
+        todo!()
+    }
+}
+
+/// 升级动作
+pub struct UpgradeAction {
+    /// 升级选项
+    options: UpgradeOptions,
+    /// 依赖求解器
+    solver: DependencySolver,
+}
+
+impl UpgradeAction {
+    /// 设置求解策略（T-22：`--best` / `--nobest`）
+    pub fn with_policy(mut self, policy: crate::solver::SolverPolicy) -> Self {
+        todo!()
+    }
+
+    /// 创建新的升级动作
+    pub fn new(options: UpgradeOptions) -> Self {
+        todo!()
+    }
+
+    /// 加载已安装包
+    pub fn load_installed(&mut self, solvables: Vec<Solvable>) {
+        todo!()
+    }
+
+    /// 加载可用包
+    pub fn load_available(&mut self, solvables: Vec<Solvable>) {
+        todo!()
+    }
+
+    /// 执行升级
+    pub fn execute(&self, spec: &UpgradeSpec) -> Result<UpgradeResult> {
+        todo!()
+    }
+
+    /// 获取所有可升级的包
+    fn get_upgradable_packages(&self) -> Result<Vec<String>> {
+        todo!()
+    }
+
+    /// 处理废弃规则
+    ///
+    /// 只有**本次事务中升级/安装的新版本包**所声明的 Obsoletes 才触发废弃
+    /// 移除（dnf `upgrade <pkg>` 的废弃范围就是本次升级涉及的包）。
+    /// 复测修复的两个问题：
+    /// - 升级包普遍自我废弃旧版本（`Obsoletes: 自身 < 旧版本`）——这是升级
+    ///   语义，upgrade 事务里已有对应 Upgrade 项，不再额外 add_remove；
+    /// - 旧实现无差别遍历全系统 installed × available，`upgrade <pkg>` 会把
+    ///   与该包无关的发行版迁移废弃（如 cuos-rpm-config 废弃
+    ///   openEuler-rpm-config）也卷进事务。
+    ///   已知缺口：被废弃包的替代者（obsoleting 包）不会自动安装，输出告警。
+    fn apply_obsoletes(&self, transaction: &mut Transaction) -> Result<Vec<String>> {
+        todo!()
+    }
+
+    /// 检查可用的安全升级
+    pub fn check_security_upgrades(&self) -> Result<Vec<String>> {
+        todo!()
+    }
+}
+
+/// 可更新包的详细信息
+#[derive(Debug, Clone)]
+pub struct UpdateDetail {
+    /// 包名
+    pub name: String,
+    /// 已安装版本 (version-release)
+    pub installed_version: String,
+    /// 已安装架构
+    pub installed_arch: String,
+    /// 可用版本 (version-release)
+    pub available_version: String,
+    /// 可用架构
+    pub available_arch: String,
+    /// 来源仓库
+    pub repo: String,
+}
+
+/// 更新结果
+#[derive(Debug, Clone)]
+pub struct UpdateResult {
+    /// 是否成功
+    pub success: bool,
+    /// 事务
+    pub transaction: Transaction,
+    /// 问题列表
+    pub problems: Vec<String>,
+}
+
+impl UpdateResult {
+    /// 创建一个"没有需要更新的"结果
+    pub fn nothing_to_do() -> Self {
+        todo!()
+    }
+
+    /// 获取安装/升级计数
+    pub fn update_count(&self) -> usize {
+        todo!()
+    }
+
+    /// 获取删除计数
+    pub fn remove_count(&self) -> usize {
+        todo!()
+    }
+
+    /// 摘要
+    pub fn summary(&self) -> String {
+        todo!()
+    }
+}
+
+/// 升级结果
+#[derive(Debug, Clone)]
+pub struct UpgradeResult {
+    /// 是否成功
+    pub success: bool,
+    /// 事务
+    pub transaction: Transaction,
+    /// 被废弃的包列表
+    pub obsoleted: Vec<String>,
+    /// 问题列表
+    pub problems: Vec<String>,
+}
+
+impl UpgradeResult {
+    /// 创建一个"没有需要升级的"结果
+    pub fn nothing_to_do() -> Self {
+        todo!()
+    }
+
+    /// 获取安装/升级计数
+    pub fn upgrade_count(&self) -> usize {
+        todo!()
+    }
+
+    /// 获取删除计数
+    pub fn remove_count(&self) -> usize {
+        todo!()
+    }
+
+    /// 获取废弃计数
+    pub fn obsoleted_count(&self) -> usize {
+        todo!()
+    }
+
+    /// 摘要
+    pub fn summary(&self) -> String {
+        todo!()
+    }
+}
+
+

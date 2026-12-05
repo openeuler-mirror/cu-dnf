@@ -6,6 +6,7 @@ mod common;
 mod download;
 mod install;
 mod remove;
+mod update;
 
 pub use common::ActionExecutor;
 
@@ -14,4 +15,4 @@ pub use download::{format_size, DownloadAction, DownloadItem, DownloadOptions, D
 pub use install::{DownloadTask, InstallAction, InstallOptions, InstallSpec};
 
 pub use remove::{autoremove_guardrail, CascadeResult, RemoveAction, RemoveOptions, RemoveSpec};
-
+pub use update::{UpdateAction, UpdateDetail, UpdateMode, UpdateOptions, UpdateSpec, UpgradeAction, UpgradeOptions, UpgradeSpec};
