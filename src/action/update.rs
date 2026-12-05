@@ -64,7 +64,11 @@ pub struct UpdateSpec {
 
 impl Default for UpdateSpec {
     fn default() -> Self {
-        todo!()
+        Self {
+            packages: Vec::new(),
+            update_type: UpdateMode::Update,
+            skip_broken: false,
+        }
     }
 }
 
