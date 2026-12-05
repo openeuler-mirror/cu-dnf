@@ -1,0 +1,268 @@
+//! Install action implementation
+//!
+//! This module implements the `dnf install` command functionality.
+
+use crate::error::{CuDnfError, Result};
+use crate::solver::{
+    DependencySolver, Solvable, SolveJob, SolverConfig, SolverResult, Transaction,
+};
+use std::path::PathBuf;
+
+/// 安装规格类型
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum InstallSourceType {
+    /// 远程仓库包
+    Remote,
+    /// 本地 RPM 文件
+    Local,
+    /// 已安装的包
+    Installed,
+}
+
+/// 安装规格
+/// 描述要安装的包及其来源
+#[derive(Debug, Clone)]
+pub struct InstallSpec {
+    /// 包名或规格
+    pub spec: String,
+    /// 来源类型
+    pub source_type: InstallSourceType,
+    /// 本地文件路径 (仅 Local 类型有效)
+    pub local_path: Option<PathBuf>,
+    /// 版本要求 (可选)
+    pub version_spec: Option<String>,
+    /// 仓库 ID (可选)
+    pub repo_id: Option<String>,
+}
+
+impl InstallSpec {
+    /// 从包名创建远程安装规格
+    pub fn remote(package: impl Into<String>) -> Self {
+        todo!()
+    }
+
+    /// 从本地文件创建安装规格
+    ///
+    /// `spec` 里放的是包名（由 `rpm -qp` 解析得到），`local_path` 是 RPM 文件路径。
+    pub fn local(path: impl Into<PathBuf>) -> Self {
+        todo!()
+    }
+
+    /// 从本地文件创建安装规格，并带上已解析出的包名
+    pub fn local_named(name: impl Into<String>, path: impl Into<PathBuf>) -> Self {
+        todo!()
+    }
+
+    /// 从已安装包创建安装规格
+    pub fn installed(package: impl Into<String>) -> Self {
+        todo!()
+    }
+
+    /// 检查是否来自本地文件
+    pub fn is_local(&self) -> bool {
+        todo!()
+    }
+
+    /// 检查是否来自远程仓库
+    pub fn is_remote(&self) -> bool {
+        todo!()
+    }
+
+    /// 检查是否已安装
+    pub fn is_installed(&self) -> bool {
+        todo!()
+    }
+
+    /// 获取包名
+    pub fn package_name(&self) -> &str {
+        todo!()
+    }
+}
+
+/// 安装动作选项
+#[derive(Debug, Clone)]
+pub struct InstallOptions {
+    /// 是否允许删除其他包来解决依赖
+    pub allow_erasing: bool,
+    /// 是否允许降级
+    pub allow_downgrade: bool,
+    /// 是否跳过损坏的包
+    pub skip_broken: bool,
+    /// 是否仅下载不安装
+    pub download_only: bool,
+    /// 下载目录
+    pub destdir: Option<PathBuf>,
+    /// 是否安装建议的依赖
+    pub install_recommends: bool,
+    /// 是否安装弱依赖
+    pub install_weak_deps: bool,
+    /// 是否跳过 GPG 检查
+    pub skip_gpgcheck: bool,
+    /// 是否强制安装 (覆盖现有文件)
+    pub force: bool,
+    /// 是否输出求解器调试信息
+    pub debug_solver: bool,
+}
+
+impl Default for InstallOptions {
+    fn default() -> Self {
+        todo!()
+    }
+}
+
+/// 安装动作
+/// 负责处理包安装的完整流程
+pub struct InstallAction {
+    /// 安装选项
+    options: InstallOptions,
+    /// 依赖求解器
+    solver: DependencySolver,
+}
+
+impl InstallAction {
+    /// 设置求解策略（T-22：`--best` / `--nobest`）
+    pub fn with_policy(mut self, policy: crate::solver::SolverPolicy) -> Self {
+        todo!()
+    }
+
+    /// 创建新的安装动作
+    pub fn new(options: InstallOptions) -> Self {
+        todo!()
+    }
+
+    /// 加载已安装包
+    pub fn load_installed(&mut self, solvables: Vec<Solvable>) {
+        todo!()
+    }
+
+    /// 加载可用包
+    pub fn load_available(&mut self, solvables: Vec<Solvable>) {
+        todo!()
+    }
+
+    /// 执行安装
+    pub fn execute(&self, specs: &[InstallSpec]) -> Result<InstallResult> {
+        todo!()
+    }
+
+    /// 构建下载结果
+    fn build_download_result(
+        &self,
+        solver_result: &SolverResult,
+        _specs: &[InstallSpec],
+    ) -> Result<InstallResult> {
+        todo!()
+    }
+
+    /// 构建安装结果
+    fn build_install_result(&self, solver_result: &SolverResult) -> Result<InstallResult> {
+        todo!()
+    }
+
+    /// 解析包规格字符串
+    ///
+    /// 与 dnf `util._parse_specs()` 对齐：以 `.rpm` 结尾或是 `http(s)/ftp/file`
+    /// URL 的参数都当作（本地或远程）RPM 文件路径；cu-dnf 额外把 `/`、`./`、`../`
+    /// 开头的参数也当作路径。
+    pub fn parse_spec(spec: &str) -> InstallSpec {
+        todo!()
+    }
+
+    /// 批量解析包规格
+    pub fn parse_specs(specs: &[String]) -> Vec<InstallSpec> {
+        todo!()
+    }
+}
+
+/// 下载任务
+#[derive(Debug, Clone)]
+pub struct DownloadTask {
+    /// 包名
+    pub package_name: String,
+    /// 版本
+    pub version: String,
+    /// 仓库 ID
+    pub repo_id: String,
+    /// 下载 URL
+    pub url: String,
+    /// 下载目标目录
+    pub destination: PathBuf,
+    /// 文件大小 (字节)
+    pub size: u64,
+    /// 校验和
+    pub checksum: Option<String>,
+}
+
+impl DownloadTask {
+    /// 获取目标文件路径
+    pub fn destination_path(&self) -> PathBuf {
+        todo!()
+    }
+
+    /// 获取文件大小 (人类可读)
+    pub fn size_human(&self) -> String {
+        todo!()
+    }
+
+    /// 格式化大小
+    pub fn format_size(bytes: u64) -> String {
+        todo!()
+    }
+}
+
+/// 安装结果
+#[derive(Debug, Clone)]
+pub struct InstallResult {
+    /// 是否成功
+    pub success: bool,
+    /// 事务
+    pub transaction: Transaction,
+    /// 下载任务列表 (仅 download_only 模式有效)
+    pub downloaded: Vec<DownloadTask>,
+    /// 跳过的包列表
+    pub skipped: Vec<String>,
+    /// 问题列表
+    pub problems: Vec<String>,
+}
+
+impl InstallResult {
+    /// 获取安装计数
+    pub fn install_count(&self) -> usize {
+        todo!()
+    }
+
+    /// 获取删除计数
+    pub fn remove_count(&self) -> usize {
+        todo!()
+    }
+
+    /// 获取升级计数
+    pub fn upgrade_count(&self) -> usize {
+        todo!()
+    }
+
+    /// 获取总下载大小
+    pub fn total_download_size(&self) -> u64 {
+        todo!()
+    }
+
+    /// 获取总下载大小 (人类可读)
+    pub fn total_download_size_human(&self) -> String {
+        todo!()
+    }
+
+    /// 摘要
+    pub fn summary(&self) -> String {
+        todo!()
+    }
+}
+
+/// 创建简单的安装结果用于测试
+#[cfg(test)]
+impl InstallResult {
+    pub fn test_success() -> Self {
+        todo!()
+    }
+}
+
+
