@@ -622,17 +622,27 @@ mod tests {
 
     #[test]
     fn test_remove_action_parse_spec() {
-        todo!()
+        let spec = RemoveAction::parse_spec("vim");
+        assert_eq!(spec.package, "vim");
     }
 
     #[test]
     fn test_remove_action_parse_specs() {
-        todo!()
+        let specs = vec!["vim".to_string(), "bash".to_string()];
+        let parsed = RemoveAction::parse_specs(&specs);
+        assert_eq!(parsed.len(), 2);
     }
 
     #[test]
     fn test_cascade_result() {
-        todo!()
+        let result = CascadeResult {
+            to_remove: vec!["pkg1".to_string(), "pkg2".to_string()],
+            to_keep: vec!["pkg3".to_string()],
+        };
+
+        assert_eq!(result.remove_count(), 2);
+        assert_eq!(result.keep_count(), 1);
+        assert!(!result.is_empty());
     }
 
     #[test]
