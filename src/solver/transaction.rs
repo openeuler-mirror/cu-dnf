@@ -2540,22 +2540,52 @@ mod tests {
 
     #[test]
     fn test_transaction_action_variant() {
-        todo!()
+        // 测试各种变体存在
+        let _ = TransactionAction::Install;
+        let _ = TransactionAction::Remove;
+        let _ = TransactionAction::Upgrade;
+        let _ = TransactionAction::Downgrade;
+        let _ = TransactionAction::Keep;
     }
 
     #[test]
     fn test_transaction_item_new_install() {
-        todo!()
+        let nevra = create_test_nevra("vim", "9.0");
+        let item = TransactionItem::new_install(
+            nevra.clone(),
+            "base".to_string(),
+            1024,
+            0,
+            None,
+            None,
+            vec![],
+        );
+
+        assert_eq!(item.action, TransactionAction::Install);
+        assert_eq!(item.nevra.name, "vim");
+        assert_eq!(item.repo_id, "base");
+        assert_eq!(item.size_change, 1024);
     }
 
     #[test]
     fn test_transaction_item_new_remove() {
-        todo!()
+        let nevra = create_test_nevra("vim", "9.0");
+        let item = TransactionItem::new_remove(nevra.clone(), "User requested".to_string());
+
+        assert_eq!(item.action, TransactionAction::Remove);
+        assert_eq!(item.nevra.name, "vim");
+        assert_eq!(item.repo_id, "");
+        assert_eq!(item.reason, "User requested");
     }
 
     #[test]
     fn test_transaction_new() {
-        todo!()
+        let tx = Transaction::new();
+        assert!(tx.is_empty());
+        assert_eq!(tx.len(), 0);
+        assert_eq!(tx.install_count, 0);
+        assert_eq!(tx.remove_count, 0);
+        assert_eq!(tx.upgrade_count, 0);
     }
 
     #[test]
