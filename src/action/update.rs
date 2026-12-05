@@ -30,7 +30,14 @@ impl Default for UpdateMode {
 impl UpdateMode {
     /// 从字符串解析更新模式
     pub fn from_str(s: &str) -> Option<Self> {
-        todo!()
+        match s.to_lowercase().as_str() {
+            "update" | "all" => Some(UpdateMode::Update),
+            "minimal" => Some(UpdateMode::Minimal),
+            "security" => Some(UpdateMode::Security),
+            "bugfix" => Some(UpdateMode::Bugfix),
+            "enhancement" => Some(UpdateMode::Enhancement),
+            _ => None,
+        }
     }
 
     /// 获取更新模式的描述
