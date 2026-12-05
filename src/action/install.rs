@@ -379,17 +379,36 @@ impl InstallResult {
 
     /// 获取总下载大小
     pub fn total_download_size(&self) -> u64 {
-        todo!()
+        self.downloaded.iter().map(|t| t.size).sum()
     }
 
     /// 获取总下载大小 (人类可读)
     pub fn total_download_size_human(&self) -> String {
-        todo!()
+        DownloadTask::format_size(self.total_download_size())
     }
 
     /// 摘要
     pub fn summary(&self) -> String {
-        todo!()
+        if self.success {
+            format!(
+                "Install complete!\n\
+                 Installing:\n\
+                 \n\
+                 Transaction Summary:\n\
+                 Install:  {}\n\
+                 Remove:   {}\n\
+                 Upgrade:  {}",
+                self.install_count(),
+                self.remove_count(),
+                self.upgrade_count()
+            )
+        } else {
+            format!(
+                "Install failed!\n\
+                 Problems: {}",
+                self.problems.len()
+            )
+        }
     }
 }
 
