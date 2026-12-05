@@ -2590,22 +2590,149 @@ mod tests {
 
     #[test]
     fn test_transaction_is_empty() {
-        todo!()
+        let mut tx = Transaction::new();
+        assert!(tx.is_empty());
+
+        let nevra = create_test_nevra("vim", "9.0");
+        tx.add_install(Solvable {
+            id: 0,
+            nevra,
+            repo_id: "test".to_string(),
+            requires: vec![],
+            provides: vec![],
+            conflicts: vec![],
+            obsoletes: vec![],
+            recommends: vec![],
+            suggests: vec![],
+            supplements: vec![],
+            enhances: vec![],
+            installed: false,
+            local_path: None,
+            download_size: 0,
+            installed_size: 0,
+            location: None,
+            checksum: None,
+            update_type: crate::repo::UpdateType::default(),
+        });
+
+        assert!(!tx.is_empty());
+        assert_eq!(tx.len(), 1);
     }
 
     #[test]
     fn test_transaction_installs() {
-        todo!()
+        let mut tx = Transaction::new();
+
+        // 添加安装项
+        let nevra1 = create_test_nevra("pkg1", "1.0");
+        tx.add_install(Solvable {
+            id: 0,
+            nevra: nevra1,
+            repo_id: "test".to_string(),
+            requires: vec![],
+            provides: vec![],
+            conflicts: vec![],
+            obsoletes: vec![],
+            recommends: vec![],
+            suggests: vec![],
+            supplements: vec![],
+            enhances: vec![],
+            installed: false,
+            local_path: None,
+            download_size: 0,
+            installed_size: 0,
+            location: None,
+            checksum: None,
+            update_type: crate::repo::UpdateType::default(),
+        });
+
+        let installs = tx.installs();
+        assert_eq!(installs.len(), 1);
     }
 
     #[test]
     fn test_transaction_removes() {
-        todo!()
+        let mut tx = Transaction::new();
+
+        // 添加删除项
+        let nevra = create_test_nevra("pkg1", "1.0");
+        tx.add_remove(Solvable {
+            id: 0,
+            nevra,
+            repo_id: "test".to_string(),
+            requires: vec![],
+            provides: vec![],
+            conflicts: vec![],
+            obsoletes: vec![],
+            recommends: vec![],
+            suggests: vec![],
+            supplements: vec![],
+            enhances: vec![],
+            installed: true,
+            local_path: None,
+            download_size: 0,
+            installed_size: 0,
+            location: None,
+            checksum: None,
+            update_type: crate::repo::UpdateType::default(),
+        });
+
+        let removes = tx.removes();
+        assert_eq!(removes.len(), 1);
     }
 
     #[test]
     fn test_transaction_counts() {
-        todo!()
+        let mut tx = Transaction::new();
+
+        // 添加安装项
+        let nevra1 = create_test_nevra("pkg1", "1.0");
+        tx.add_install(Solvable {
+            id: 0,
+            nevra: nevra1,
+            repo_id: "test".to_string(),
+            requires: vec![],
+            provides: vec![],
+            conflicts: vec![],
+            obsoletes: vec![],
+            recommends: vec![],
+            suggests: vec![],
+            supplements: vec![],
+            enhances: vec![],
+            installed: false,
+            local_path: None,
+            download_size: 0,
+            installed_size: 0,
+            location: None,
+            checksum: None,
+            update_type: crate::repo::UpdateType::default(),
+        });
+
+        // 添加删除项
+        let nevra2 = create_test_nevra("pkg2", "1.0");
+        tx.add_remove(Solvable {
+            id: 1,
+            nevra: nevra2,
+            repo_id: "test".to_string(),
+            requires: vec![],
+            provides: vec![],
+            conflicts: vec![],
+            obsoletes: vec![],
+            recommends: vec![],
+            suggests: vec![],
+            supplements: vec![],
+            enhances: vec![],
+            installed: true,
+            local_path: None,
+            download_size: 0,
+            installed_size: 0,
+            location: None,
+            checksum: None,
+            update_type: crate::repo::UpdateType::default(),
+        });
+
+        assert_eq!(tx.install_count, 1);
+        assert_eq!(tx.remove_count, 1);
     }
 
     #[test]
