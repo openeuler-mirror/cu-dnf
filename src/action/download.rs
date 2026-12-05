@@ -221,7 +221,23 @@ mod tests {
 
     #[test]
     fn test_download_result_summary() {
-        todo!()
+        let mut downloaded = Vec::new();
+        downloaded.push(DownloadedFile {
+            package_name: "vim".to_string(),
+            file_path: PathBuf::from("/tmp/vim.rpm"),
+            size: 1024,
+        });
+
+        let result = DownloadResult {
+            success_count: 1,
+            failed_count: 0,
+            downloaded,
+            failed: vec![],
+        };
+
+        let summary = result.summary();
+        assert!(summary.contains("vim"));
+        assert!(summary.contains("Success: 1"));
     }
 
     #[test]
