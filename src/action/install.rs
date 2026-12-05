@@ -99,7 +99,22 @@ impl InstallSpec {
 
     /// 获取包名
     pub fn package_name(&self) -> &str {
-        todo!()
+        if self.is_local() {
+            // 已由 `rpm -qp` 解析出包名时直接用，否则退回文件名
+            if !self.spec.is_empty() {
+                return &self.spec;
+            }
+            if let Some(ref path) = self.local_path {
+                // 从文件名提取包名
+                path.file_stem()
+                    .and_then(|s| s.to_str())
+                    .unwrap_or(&self.spec)
+            } else {
+                &self.spec
+            }
+        } else {
+            &self.spec
+        }
     }
 }
 
@@ -301,12 +316,16 @@ pub struct DownloadTask {
 impl DownloadTask {
     /// 获取目标文件路径
     pub fn destination_path(&self) -> PathBuf {
-        todo!()
+        let filename = format!(
+            "{}-{}-{}.{}.rpm",
+            self.package_name, self.version, "1", "x86_64"
+        );
+        self.destination.join(filename)
     }
 
     /// 获取文件大小 (人类可读)
     pub fn size_human(&self) -> String {
-        todo!()
+        Self::format_size(self.size)
     }
 
     /// 格式化大小
