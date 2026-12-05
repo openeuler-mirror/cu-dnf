@@ -594,17 +594,30 @@ mod tests {
 
     #[test]
     fn test_remove_spec_with_options() {
-        todo!()
+        let spec = RemoveSpec::new("vim")
+            .with_cascade(true)
+            .with_noautoremove(true)
+            .with_nodeps(true);
+
+        assert!(spec.cascade);
+        assert!(spec.noautoremove);
+        assert!(spec.nodeps);
     }
 
     #[test]
     fn test_remove_options_default() {
-        todo!()
+        let options = RemoveOptions::default();
+        assert!(!options.autoremove);
+        assert!(options.allow_protected);
+        assert!(!options.nodeps);
+        assert!(!options.noeps);
+        assert!(!options.cascade);
     }
 
     #[test]
     fn test_remove_action_new() {
-        todo!()
+        let action = RemoveAction::new(RemoveOptions::default());
+        assert!(action.options.autoremove == false);
     }
 
     #[test]
