@@ -854,19 +854,38 @@ mod tests {
     /// 其它包还在用的依赖不能被清理
     #[test]
     fn test_find_unneeded_after_keeps_shared_dependency() {
-        todo!()
+        let action = autoremove_action(
+            &[("app1", &["libX"]), ("app2", &["libX"]), ("libX", &[])],
+            &[],
+            &["libX"],
+        );
+
+        let removed: HashSet<String> = ["app1".to_string()].into_iter().collect();
+        let unneeded = action.find_unneeded_after(&removed);
+
+        assert!(unneeded.is_empty());
     }
 
     /// 被标记为用户安装的包不会被级联清理（对应 dnf `reason=user`）
     #[test]
     fn test_find_unneeded_after_protects_user_installed() {
-        todo!()
+        let action = autoremove_action(&[("app", &["libA"]), ("libA", &[])], &["libA"], &["libA"]);
+
+        let removed: HashSet<String> = ["app".to_string()].into_iter().collect();
+        let unneeded = action.find_unneeded_after(&removed);
+
+        assert!(unneeded.is_empty());
     }
 
     /// 不在被删除包依赖闭包里的孤立包不会被顺手清理
     #[test]
     fn test_find_unneeded_after_limited_to_closure() {
-        todo!()
+        let action = autoremove_action(&[("app", &[]), ("orphan", &[])], &[], &[]);
+
+        let removed: HashSet<String> = ["app".to_string()].into_iter().collect();
+        let unneeded = action.find_unneeded_after(&removed);
+
+        assert!(unneeded.is_empty());
     }
 
     /// `remove --autoremove` 把级联清理出来的包放进同一事务，并标记为 autoremoved
