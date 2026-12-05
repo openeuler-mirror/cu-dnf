@@ -362,17 +362,31 @@ mod tests {
 
     #[test]
     fn test_transaction_result_add_installed() {
-        todo!()
+        let mut result = TransactionResult::success();
+        result.add_installed("vim-9.0-1.x86_64".to_string());
+        result.add_installed("bash-5.1-1.x86_64".to_string());
+
+        assert_eq!(result.install_count(), 2);
     }
 
     #[test]
     fn test_transaction_result_add_removed() {
-        todo!()
+        let mut result = TransactionResult::success();
+        result.add_removed("old-package-1.0.x86_64".to_string());
+
+        assert_eq!(result.remove_count(), 1);
     }
 
     #[test]
     fn test_transaction_result_add_failed() {
-        todo!()
+        let mut result = TransactionResult::success();
+        result.add_failed(
+            "broken-package.x86_64".to_string(),
+            "Signature verification failed",
+        );
+
+        assert_eq!(result.failure_count(), 1);
+        assert_eq!(result.errors.len(), 1);
     }
 
     #[test]
