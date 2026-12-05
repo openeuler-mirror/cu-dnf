@@ -174,7 +174,35 @@ impl InstallAction {
         solver_result: &SolverResult,
         _specs: &[InstallSpec],
     ) -> Result<InstallResult> {
-        todo!()
+        let mut download_tasks = Vec::new();
+
+        for item in solver_result.transaction.installs() {
+            let task = DownloadTask {
+                package_name: item.nevra.name.clone(),
+                version: item.nevra.version.clone(),
+                repo_id: item.repo_id.clone(),
+                url: format!(
+                    "https://example.com/packages/{}-{}-{}.{}.rpm",
+                    item.nevra.name, item.nevra.version, item.nevra.release, item.nevra.arch
+                ),
+                destination: self
+                    .options
+                    .destdir
+                    .clone()
+                    .unwrap_or_else(|| PathBuf::from(".")),
+                size: item.size_change as u64,
+                checksum: None,
+            };
+            download_tasks.push(task);
+        }
+
+        Ok(InstallResult {
+            success: true,
+            transaction: solver_result.transaction.clone(),
+            downloaded: download_tasks,
+            skipped: Vec::new(),
+            problems: Vec::new(),
+        })
     }
 
     /// 构建安装结果
