@@ -82,7 +82,15 @@ pub struct RemoveOptions {
 
 impl Default for RemoveOptions {
     fn default() -> Self {
-        todo!()
+        Self {
+            autoremove: false,
+            allow_erasing: false,
+            allow_protected: true,
+            nodeps: false,
+            noeps: false,
+            cascade: false,
+            debug_solver: false,
+        }
     }
 }
 
