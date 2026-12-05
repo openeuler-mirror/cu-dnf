@@ -180,7 +180,9 @@ impl UpdateAction {
         options: UpdateOptions,
         repo_manager: std::sync::Arc<std::sync::Mutex<crate::repo::RepoManager>>,
     ) -> Self {
-        todo!()
+        let mut action = Self::new(options);
+        action.repo_manager = Some(repo_manager);
+        action
     }
 
     /// 加载已安装包
