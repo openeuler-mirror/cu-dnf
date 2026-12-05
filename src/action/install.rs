@@ -675,19 +675,31 @@ mod tests {
 
     #[test]
     fn test_install_local_with_version_from_filename() {
-        todo!()
+        let spec = InstallSpec::local("/tmp/vim-9.0.0-1.x86_64.rpm");
+        let name = spec.package_name();
+        assert!(name.contains("vim"));
     }
 
     #[test]
     fn test_install_local_path_validation() {
-        todo!()
+        let spec = InstallSpec::local("/path/to/package.rpm");
+        assert!(spec.is_local());
+        assert!(spec.local_path.is_some());
+        let path = spec.local_path.unwrap();
+        assert!(path.to_string_lossy().ends_with(".rpm"));
     }
 
     /// `local_named` 携带 `rpm -qp` 解析出的包名，
     /// `package_name()` 直接返回该名（而不是从文件名提取）
     #[test]
     fn test_install_local_named_uses_parsed_name() {
-        todo!()
+        let spec = InstallSpec::local_named("vim", "/tmp/vim-9.0-1.x86_64.rpm");
+        assert_eq!(spec.package_name(), "vim");
+        assert!(spec.is_local());
+        assert_eq!(
+            spec.local_path.as_deref(),
+            Some(std::path::Path::new("/tmp/vim-9.0-1.x86_64.rpm"))
+        );
     }
 
     // ========== 安装测试：依赖安装 (通过 InstallOptions) ==========
