@@ -2950,22 +2950,77 @@ mod tests {
 
     #[test]
     fn test_verify_rpm_signature_skipped_by_default_policy() {
-        todo!()
+        // 默认策略为 Disabled（仓库未开 gpgcheck），不执行签名校验
+        let executor = TransactionExecutor::new();
+        let item = TransactionItem::new_install(
+            create_test_nevra("vim", "9.0"),
+            "base".to_string(),
+            0,
+            0,
+            None,
+            None,
+            vec![],
+        );
+        assert!(executor
+            .verify_rpm_signature(std::path::Path::new("/definitely/not/exists.rpm"), &item)
+            .is_ok());
     }
 
     #[test]
     fn test_verify_rpm_signature_strict_rejects_missing_file() {
-        todo!()
+        let mut config = TransactionExecutorConfig::default();
+        config.gpg_policy = crate::package::GpgPolicy::Strict;
+        let executor = TransactionExecutor::with_config(config);
+        let item = TransactionItem::new_install(
+            create_test_nevra("vim", "9.0"),
+            "base".to_string(),
+            0,
+            0,
+            None,
+            None,
+            vec![],
+        );
+
+        let err = executor
+            .verify_rpm_signature(std::path::Path::new("/definitely/not/exists.rpm"), &item)
+            .unwrap_err();
+        assert!(err.to_string().contains("GPG verification failed"));
     }
 
     #[test]
     fn test_verify_rpm_checksum_removes_corrupted_file() {
-        todo!()
+        let dir =
+            std::env::temp_dir().join(format!("cu-dnf-tx-checksum-bad-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("vim-9.0-1.x86_64.rpm");
+        std::fs::write(&path, b"payload").unwrap();
+
+        let executor = TransactionExecutor::new().with_download_dir(dir.clone());
+        let item = TransactionItem::new_install(
+            create_test_nevra("vim", "9.0"),
+            "base".to_string(),
+            0,
+            0,
+            None,
+            Some("0".repeat(64)),
+            vec![],
+        );
+
+        let err = executor.verify_rpm_checksum(&path, &item).unwrap_err();
+        assert!(err.to_string().contains("Checksum verification failed"));
+        // 损坏文件被删除，避免缓存中残留
+        assert!(!path.exists());
+
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
     fn test_transaction_executor_empty_transaction() {
-        todo!()
+        let mut executor = TransactionExecutor::new();
+        let tx = Transaction::new();
+        let result = executor.execute(&tx);
+        assert!(result.is_ok());
+        assert_eq!(executor.state(), ExecutionState::Pending);
     }
 
     /// 并发启动第二个事务时应因无法获取锁而失败退出
