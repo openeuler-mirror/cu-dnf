@@ -534,17 +534,38 @@ mod tests {
 
     #[test]
     fn test_install_options_default() {
-        todo!()
+        let options = InstallOptions::default();
+        assert!(!options.allow_erasing);
+        assert!(!options.allow_downgrade);
+        assert!(!options.skip_broken);
+        assert!(!options.download_only);
+        assert!(options.install_recommends);
+        assert!(!options.install_weak_deps);
+        assert!(!options.skip_gpgcheck);
+        assert!(!options.force);
     }
 
     #[test]
     fn test_install_action_new() {
-        todo!()
+        let action = InstallAction::new(InstallOptions::default());
+        assert!(!action.options.allow_erasing);
     }
 
     #[test]
     fn test_install_action_parse_spec() {
-        todo!()
+        // 测试包名解析
+        let spec = InstallAction::parse_spec("vim");
+        assert!(spec.is_remote());
+        assert_eq!(spec.package_name(), "vim");
+
+        // 测试本地文件解析
+        let spec = InstallAction::parse_spec("/tmp/vim.rpm");
+        assert!(spec.is_local());
+
+        // 测试版本规范解析
+        let spec = InstallAction::parse_spec("bash-5.1.8");
+        assert!(spec.is_remote());
+        assert!(spec.version_spec.is_some());
     }
 
     #[test]
