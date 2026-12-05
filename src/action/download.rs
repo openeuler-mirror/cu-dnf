@@ -72,7 +72,34 @@ pub struct DownloadResult {
 impl DownloadResult {
     /// 摘要
     pub fn summary(&self) -> String {
-        todo!()
+        let mut lines = Vec::new();
+
+        if !self.downloaded.is_empty() {
+            lines.push("Downloaded packages:".to_string());
+            for f in &self.downloaded {
+                let size_str = format_size(f.size);
+                lines.push(format!(
+                    "  {} - {} ({})",
+                    f.package_name,
+                    f.file_path.display(),
+                    size_str
+                ));
+            }
+        }
+
+        if !self.failed.is_empty() {
+            lines.push("\nFailed packages:".to_string());
+            for (name, error) in &self.failed {
+                lines.push(format!("  {}: {}", name, error));
+            }
+        }
+
+        lines.push(format!(
+            "\nDownload Summary:\n  Success: {}\n  Failed:  {}",
+            self.success_count, self.failed_count
+        ));
+
+        lines.join("\n")
     }
 }
 
