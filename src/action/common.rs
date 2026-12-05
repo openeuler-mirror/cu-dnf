@@ -71,7 +71,8 @@ impl ActionExecutor {
 
     /// 设置跳过 GPG 验证
     pub fn with_skip_gpgcheck(mut self, skip: bool) -> Self {
-        todo!()
+        self.skip_gpgcheck = skip;
+        self
     }
 
     /// 设置仓库 URL 映射
