@@ -92,7 +92,71 @@ impl ActionExecutor {
         transaction: &Transaction,
         _solver_result: &SolverResult,
     ) -> Result<TransactionResult> {
-        todo!()
+        if transaction.is_empty() {
+            return Ok(TransactionResult {
+                success: true,
+                installed: Vec::new(),
+                removed: Vec::new(),
+                failed: Vec::new(),
+                errors: Vec::new(),
+            });
+        }
+
+        // 构建 TransactionExecutor 并执行
+        let mut config = TransactionExecutorConfig::default();
+        let download_dir = self
+            .download_dir
+            .clone()
+            .unwrap_or_else(Self::default_download_dir);
+
+        if self.download_only {
+            // 仅下载模式：跳过磁盘/权限检查，下载完就不再改动系统（T-22）
+            config.check_disk_space = false;
+            config.check_permissions = false;
+            config.download_only = true;
+        }
+
+        // 任一启用仓库开启 gpgcheck 即执行签名校验；--nogpgcheck 走 Disabled
+        config.gpg_policy = crate::package::GpgPolicy::from_gpgcheck(
+            !self.skip_gpgcheck && self.repos.iter().any(|r| r.enabled && r.gpgcheck),
+        );
+
+        let mut executor = TransactionExecutor::with_config(config)
+            .with_download_dir(download_dir)
+            .with_repo_urls(self.repo_urls.clone());
+
+        match executor.execute(transaction) {
+            Ok(progress) => {
+                let mut result = TransactionResult::success();
+
+                // `--downloadonly`：包只进了下载目录，没有被真正安装/卸载
+                if self.download_only {
+                    tracing::info!("Download only: skipped installing the transaction");
+                    return Ok(result);
+                }
+
+                for item in &transaction.items {
+                    match item.action {
+                        crate::solver::TransactionAction::Install
+                        | crate::solver::TransactionAction::Upgrade
+                        | crate::solver::TransactionAction::Downgrade
+                        | crate::solver::TransactionAction::Reinstall => {
+                            result.add_installed(item.nevra.to_string());
+                        }
+                        crate::solver::TransactionAction::Remove => {
+                            result.add_removed(item.nevra.to_string());
+                        }
+                        _ => {}
+                    }
+                }
+                tracing::info!("Transaction completed: {:?}", progress);
+                Ok(result)
+            }
+            Err(e) => {
+                let msg = e.to_string();
+                Ok(TransactionResult::failure(&msg))
+            }
+        }
     }
 
     /// 验证已下载的包文件
