@@ -2779,22 +2779,33 @@ mod tests {
 
     #[test]
     fn test_transaction_progress_update() {
-        todo!()
+        let mut progress = TransactionProgress::new(10);
+        progress.update(5, "Testing");
+        assert_eq!(progress.completed, 5);
+        assert_eq!(progress.current_action, "Testing");
+        assert_eq!(progress.percent, 50);
     }
 
     #[test]
     fn test_transaction_progress_update_zero_total() {
-        todo!()
+        let mut progress = TransactionProgress::new(0);
+        progress.update(0, "Testing");
+        assert_eq!(progress.percent, 100);
     }
 
     #[test]
     fn test_transaction_progress_set_error() {
-        todo!()
+        let mut progress = TransactionProgress::new(10);
+        progress.set_error("Test error");
+        assert_eq!(progress.error_message, Some("Test error".to_string()));
     }
 
     #[test]
     fn test_transaction_progress_is_complete() {
-        todo!()
+        let mut progress = TransactionProgress::new(10);
+        assert!(!progress.is_complete());
+        progress.update(10, "Done");
+        assert!(progress.is_complete());
     }
 
     // ========== RollbackItem 测试 ==========
