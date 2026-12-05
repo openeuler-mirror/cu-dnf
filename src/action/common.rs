@@ -59,7 +59,8 @@ impl ActionExecutor {
 
     /// 设置下载目录
     pub fn with_download_dir(mut self, dir: PathBuf) -> Self {
-        todo!()
+        self.download_dir = Some(dir);
+        self
     }
 
     /// 设置仅下载模式
