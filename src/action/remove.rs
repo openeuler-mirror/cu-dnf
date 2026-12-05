@@ -204,7 +204,7 @@ impl RemoveAction {
 
     /// 批量解析卸载规格
     pub fn parse_specs(specs: &[String]) -> Vec<RemoveSpec> {
-        todo!()
+        specs.iter().map(|s| Self::parse_spec(s)).collect()
     }
 
     /// 查找所有可自动移除的叶子包（不被任何其他包依赖的包）
