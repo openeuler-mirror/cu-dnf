@@ -238,7 +238,7 @@ impl TransactionResult {
 
     /// 添加已安装包
     pub fn add_installed(&mut self, package: String) {
-        todo!()
+        self.installed.push(package);
     }
 
     /// 添加已删除包
