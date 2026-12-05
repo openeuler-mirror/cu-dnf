@@ -668,19 +668,26 @@ mod tests {
 
     #[test]
     fn test_remove_spec_multiple_packages() {
-        todo!()
+        let specs =
+            RemoveAction::parse_specs(&["vim".to_string(), "bash".to_string(), "gcc".to_string()]);
+        assert_eq!(specs.len(), 3);
+        assert_eq!(specs[0].package, "vim");
+        assert_eq!(specs[1].package, "bash");
+        assert_eq!(specs[2].package, "gcc");
     }
 
     // ========== 卸载测试：级联卸载 ==========
 
     #[test]
     fn test_remove_spec_cascade() {
-        todo!()
+        let spec = RemoveSpec::new("vim").with_cascade(true);
+        assert!(spec.cascade);
     }
 
     #[test]
     fn test_remove_spec_no_autoremove() {
-        todo!()
+        let spec = RemoveSpec::new("vim").with_noautoremove(true);
+        assert!(spec.noautoremove);
     }
 
     #[test]
