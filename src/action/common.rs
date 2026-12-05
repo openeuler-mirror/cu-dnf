@@ -187,7 +187,8 @@ impl ActionExecutor {
 
     /// 准备安装目录
     pub fn prepare_install_dirs(&self) -> Result<()> {
-        todo!()
+        // TODO: 创建必要的临时目录
+        Ok(())
     }
 }
 
