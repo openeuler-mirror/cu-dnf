@@ -2737,26 +2737,44 @@ mod tests {
 
     #[test]
     fn test_transaction_summary() {
-        todo!()
+        let mut tx = Transaction::new();
+        tx.install_count = 5;
+        tx.remove_count = 2;
+        tx.upgrade_count = 3;
+
+        let summary = tx.summary();
+        assert!(summary.contains("Install"));
+        assert!(summary.contains("Remove"));
+        assert!(summary.contains("Upgrade"));
+        assert!(summary.contains("DistroSync"));
     }
 
     // ========== ExecutionState 测试 ==========
 
     #[test]
     fn test_execution_state_variants() {
-        todo!()
+        let _ = ExecutionState::Pending;
+        let _ = ExecutionState::Running;
+        let _ = ExecutionState::Completed;
+        let _ = ExecutionState::Failed;
+        let _ = ExecutionState::RolledBack;
     }
 
     #[test]
     fn test_execution_state_default() {
-        todo!()
+        let state = ExecutionState::default();
+        assert_eq!(state, ExecutionState::Pending);
     }
 
     // ========== TransactionProgress 测试 ==========
 
     #[test]
     fn test_transaction_progress_new() {
-        todo!()
+        let progress = TransactionProgress::new(10);
+        assert_eq!(progress.total, 10);
+        assert_eq!(progress.completed, 0);
+        assert_eq!(progress.percent, 0);
+        assert!(progress.error_message.is_none());
     }
 
     #[test]
