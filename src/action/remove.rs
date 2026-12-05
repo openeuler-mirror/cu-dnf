@@ -27,7 +27,13 @@ pub struct RemoveSpec {
 impl RemoveSpec {
     /// 创建新的卸载规格
     pub fn new(package: impl Into<String>) -> Self {
-        todo!()
+        Self {
+            package: package.into(),
+            cascade: false,
+            noautoremove: false,
+            nodeps: false,
+            noeps: false,
+        }
     }
 
     /// 设置级联删除
