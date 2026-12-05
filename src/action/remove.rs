@@ -1,0 +1,257 @@
+//! Remove action implementation
+//!
+//! This module implements the `dnf remove` command functionality.
+
+use crate::error::{CuDnfError, Result};
+use crate::solver::{
+    DependencySolver, Solvable, SolveJob, SolverConfig, SolverResult, Transaction,
+};
+use std::collections::{HashMap, HashSet, VecDeque};
+
+/// 卸载规格
+/// 描述要卸载的包
+#[derive(Debug, Clone)]
+pub struct RemoveSpec {
+    /// 包名
+    pub package: String,
+    /// 是否级联删除依赖
+    pub cascade: bool,
+    /// 是否保留依赖
+    pub noautoremove: bool,
+    /// 是否不检查依赖
+    pub nodeps: bool,
+    /// 是否不检查 epoch
+    pub noeps: bool,
+}
+
+impl RemoveSpec {
+    /// 创建新的卸载规格
+    pub fn new(package: impl Into<String>) -> Self {
+        todo!()
+    }
+
+    /// 设置级联删除
+    pub fn with_cascade(mut self, cascade: bool) -> Self {
+        todo!()
+    }
+
+    /// 设置不自动删除依赖
+    pub fn with_noautoremove(mut self, noauto: bool) -> Self {
+        todo!()
+    }
+
+    /// 设置不检查依赖
+    pub fn with_nodeps(mut self, nodeps: bool) -> Self {
+        todo!()
+    }
+
+    /// 设置不检查 epoch
+    pub fn with_noeps(mut self, noeps: bool) -> Self {
+        todo!()
+    }
+}
+
+/// 卸载动作选项
+#[derive(Debug, Clone)]
+pub struct RemoveOptions {
+    /// 是否自动删除不需要的依赖
+    pub autoremove: bool,
+    /// 是否允许删除其他包来解决冲突（`--allowerasing`）
+    pub allow_erasing: bool,
+    /// 是否允许删除保护包
+    pub allow_protected: bool,
+    /// 是否不检查依赖
+    pub nodeps: bool,
+    /// 是否不检查 epoch
+    pub noeps: bool,
+    /// 是否级联删除
+    pub cascade: bool,
+    /// 是否输出求解器调试信息
+    pub debug_solver: bool,
+}
+
+impl Default for RemoveOptions {
+    fn default() -> Self {
+        todo!()
+    }
+}
+
+/// 卸载动作
+/// 负责处理包卸载的完整流程
+/// 兜底护栏（保守默认的纵深防御）：`autoremove --remove` 计划删除数超过
+/// 已安装总数一半时拒绝执行——reason 记录损坏或被误标时，保守默认挡不住
+/// 「大量包被错误记成 dependency」的场景，这是不可逆操作的最后防线。
+/// 返回 Err(原因) 表示拒绝执行。
+pub fn autoremove_guardrail(
+    remove_count: usize,
+    installed_total: usize,
+) -> std::result::Result<(), String> {
+    todo!()
+}
+
+pub struct RemoveAction {
+    /// 卸载选项
+    options: RemoveOptions,
+    /// 依赖求解器
+    solver: DependencySolver,
+    /// 被标记为用户安装的包名集合（不应被自动移除）
+    user_installed_packages: std::collections::HashSet<String>,
+    /// reason 记录为 dependency 的包（保守默认：只有这些包可能被自动清理）
+    dependency_packages: std::collections::HashSet<String>,
+}
+
+impl RemoveAction {
+    /// 设置求解策略（T-22：`--best` / `--nobest`）
+    pub fn with_policy(mut self, policy: crate::solver::SolverPolicy) -> Self {
+        todo!()
+    }
+
+    /// 创建新的卸载动作
+    pub fn new(options: RemoveOptions) -> Self {
+        todo!()
+    }
+
+    /// 加载已安装包
+    pub fn load_installed(&mut self, solvables: Vec<Solvable>) {
+        todo!()
+    }
+
+    /// 设置被标记为用户安装的包名列表（不应被自动移除）
+    pub fn set_user_installed_packages(&mut self, packages: Vec<String>) {
+        todo!()
+    }
+
+    /// 设置 reason 记录为 dependency 的包集合（保守默认的可清理白名单）
+    pub fn set_dependency_packages(&mut self, packages: Vec<String>) {
+        todo!()
+    }
+
+    /// 加载可用包
+    pub fn load_available(&mut self, solvables: Vec<Solvable>) {
+        todo!()
+    }
+
+    /// 执行卸载
+    pub fn execute(&self, specs: &[RemoveSpec]) -> Result<RemoveResult> {
+        todo!()
+    }
+
+    /// 构建卸载结果
+    fn build_remove_result(&self, solver_result: &SolverResult) -> Result<RemoveResult> {
+        todo!()
+    }
+
+    /// 执行级联卸载
+    /// 分析依赖图，找出不再被任何包依赖的包
+    pub fn execute_cascade(&self, specs: &[RemoveSpec]) -> Result<CascadeResult> {
+        todo!()
+    }
+
+    /// 递归收集包的依赖
+    fn collect_dependencies(
+        &self,
+        package: &str,
+        to_remove: &mut HashSet<String>,
+        processed: &HashSet<String>,
+    ) -> Result<()> {
+        todo!()
+    }
+
+    /// 查找已安装的包
+    pub fn find_installed(&self, name: &str) -> Option<&Solvable> {
+        todo!()
+    }
+
+    /// 解析卸载规格
+    pub fn parse_spec(spec: &str) -> RemoveSpec {
+        todo!()
+    }
+
+    /// 批量解析卸载规格
+    pub fn parse_specs(specs: &[String]) -> Vec<RemoveSpec> {
+        todo!()
+    }
+
+    /// 查找所有可自动移除的叶子包（不被任何其他包依赖的包）
+    /// 排除被标记为用户安装的包
+    pub fn find_autoremovable(&self) -> Vec<String> {
+        todo!()
+    }
+
+    /// 找出删除 `removed` 这批包之后不再被任何包需要的依赖（级联清理）
+    ///
+    /// 对齐 dnf 的 `clean_requirements_on_remove`（`remove --autoremove`）：
+    /// 1. 只把被删除包的**依赖闭包**作为候选 —— 只有这些包才可能因为本次删除
+    ///    变成无用依赖，避免把系统里本来就孤立存在的包一并删掉；
+    /// 2. 在「剩余已安装包」上反复挑出没有任何包依赖它、且未被标记为用户安装的
+    ///    候选，挑出的包继续参与下一轮，直到不再产生新的候选（级联）。
+    pub fn find_unneeded_after(&self, removed: &HashSet<String>) -> Vec<String> {
+        todo!()
+    }
+
+    /// 执行自动移除操作
+    pub fn autoremove(&self) -> Result<RemoveResult> {
+        todo!()
+    }
+}
+
+/// 级联卸载结果
+#[derive(Debug, Clone)]
+pub struct CascadeResult {
+    /// 要删除的包列表
+    pub to_remove: Vec<String>,
+    /// 要保留的包列表
+    pub to_keep: Vec<String>,
+}
+
+impl CascadeResult {
+    /// 获取要删除的包数量
+    pub fn remove_count(&self) -> usize {
+        todo!()
+    }
+
+    /// 获取要保留的包数量
+    pub fn keep_count(&self) -> usize {
+        todo!()
+    }
+
+    /// 是否为空
+    pub fn is_empty(&self) -> bool {
+        todo!()
+    }
+}
+
+/// 卸载结果
+#[derive(Debug, Clone)]
+pub struct RemoveResult {
+    /// 是否成功
+    pub success: bool,
+    /// 事务
+    pub transaction: Transaction,
+    /// 跳过的包列表
+    pub skipped: Vec<String>,
+    /// 问题列表
+    pub problems: Vec<String>,
+}
+
+impl RemoveResult {
+    /// 获取删除计数
+    pub fn remove_count(&self) -> usize {
+        todo!()
+    }
+
+    /// 摘要
+    pub fn summary(&self) -> String {
+        todo!()
+    }
+}
+
+/// 创建简单的卸载结果用于测试
+#[cfg(test)]
+impl RemoveResult {
+    pub fn test_success() -> Self {
+        todo!()
+    }
+}
+
+
