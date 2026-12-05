@@ -270,12 +270,45 @@ impl RemoveAction {
         to_remove: &mut HashSet<String>,
         processed: &HashSet<String>,
     ) -> Result<()> {
-        todo!()
+        if processed.contains(package) {
+            return Ok(());
+        }
+
+        // 查找这个包
+        if let Some(solvable) = self.find_installed(package) {
+            // 添加到这个包的所有依赖
+            for req in &solvable.requires {
+                if !to_remove.contains(&req.name) {
+                    to_remove.insert(req.name.clone());
+                    // 递归处理依赖的依赖
+                    let mut new_processed = processed.clone();
+                    new_processed.insert(package.to_string());
+                    self.collect_dependencies(&req.name, to_remove, &new_processed)?;
+                }
+            }
+        }
+
+        Ok(())
     }
 
     /// 查找已安装的包
     pub fn find_installed(&self, name: &str) -> Option<&Solvable> {
-        todo!()
+        // 先按名称精确查找
+        let exact = self.solver.installed.find_by_name(name);
+        if !exact.is_empty() {
+            return Some(exact[0]);
+        }
+
+        // 再按 provides 查找
+        for solvable in self.solver.installed.all() {
+            for provide in &solvable.provides {
+                if provide.name == name {
+                    return Some(solvable);
+                }
+            }
+        }
+
+        None
     }
 
     /// 解析卸载规格
@@ -291,7 +324,42 @@ impl RemoveAction {
     /// 查找所有可自动移除的叶子包（不被任何其他包依赖的包）
     /// 排除被标记为用户安装的包
     pub fn find_autoremovable(&self) -> Vec<String> {
-        todo!()
+        let mut reverse_deps: HashMap<String, Vec<String>> = HashMap::new();
+
+        // 构建反向依赖图：包名 -> 依赖它的包列表
+        for solvable in self.solver.installed.all() {
+            for req in &solvable.requires {
+                reverse_deps
+                    .entry(req.name.clone())
+                    .or_default()
+                    .push(solvable.nevra.name.clone());
+            }
+        }
+
+        // 找出叶子包：未被任何其他包依赖的包，且 reason 记录为 dependency
+        //
+        // 保守默认：reason 记录只覆盖 cu-dnf 自己安装的包，其它工具/镜像预装
+        // 的包没有记录——若沿用旧的「不在 user 集合即可清理」口径，会把全系统
+        // 绝大多数包算成可清理（复测时曾报 18224 个）。无记录的包一律视为
+        // 用户安装，只有明确记录为 dependency 的包才进入候选。
+        let mut autoremovable: Vec<String> = Vec::new();
+        for solvable in self.solver.installed.all() {
+            // 保守门卫：无 reason 记录（或记录为 user）的包不清理
+            if !self.dependency_packages.contains(&solvable.nevra.name) {
+                continue;
+            }
+            // 双保险：即使被标记为 dependency 后又 mark --install，也不清理
+            if self.user_installed_packages.contains(&solvable.nevra.name) {
+                continue;
+            }
+            let deps = reverse_deps.get(&solvable.nevra.name);
+            if deps.is_none() || deps.unwrap().is_empty() {
+                autoremovable.push(solvable.nevra.name.clone());
+            }
+        }
+
+        autoremovable.sort();
+        autoremovable
     }
 
     /// 找出删除 `removed` 这批包之后不再被任何包需要的依赖（级联清理）
