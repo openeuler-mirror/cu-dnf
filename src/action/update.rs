@@ -42,12 +42,23 @@ impl UpdateMode {
 
     /// 获取更新模式的描述
     pub fn description(&self) -> &'static str {
-        todo!()
+        match self {
+            UpdateMode::Update => "Update all packages",
+            UpdateMode::Minimal => "Minimal update (only security)",
+            UpdateMode::Security => "Security update only",
+            UpdateMode::Bugfix => "Bug fix update only",
+            UpdateMode::Enhancement => "Enhancement update only",
+        }
     }
 
     /// 转换为对应的 repo UpdateType 用于过滤
     pub fn to_repo_update_type(&self) -> Option<RepoUpdateType> {
-        todo!()
+        match self {
+            UpdateMode::Security => Some(RepoUpdateType::Security),
+            UpdateMode::Bugfix => Some(RepoUpdateType::Bugfix),
+            UpdateMode::Enhancement => Some(RepoUpdateType::Enhancement),
+            _ => None,
+        }
     }
 }
 
@@ -455,7 +466,22 @@ impl UpgradeAction {
 
     /// 检查可用的安全升级
     pub fn check_security_upgrades(&self) -> Result<Vec<String>> {
-        todo!()
+        let mut upgradable = Vec::new();
+
+        for installed in self.solver.installed.all() {
+            let updates = self.solver.available.find_by_name_and_update_type(
+                &installed.nevra.name,
+                crate::repo::UpdateType::Security,
+            );
+            for update in updates {
+                if update.nevra.compare(&installed.nevra) == std::cmp::Ordering::Greater {
+                    upgradable.push(installed.nevra.name.clone());
+                    break;
+                }
+            }
+        }
+
+        Ok(upgradable)
     }
 }
 
