@@ -44,7 +44,10 @@ pub struct RepoCacheStats {
 impl RepoCacheStats {
     /// Create new repository cache stats
     pub fn new(repo_id: &str) -> Self {
-        todo!()
+        Self {
+            repo_id: repo_id.to_string(),
+            ..Default::default()
+        }
     }
 
     /// Get total cache size
