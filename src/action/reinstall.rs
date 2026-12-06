@@ -142,7 +142,34 @@ impl ReinstallAction {
     /// 与 dnf `base.reinstall()` 抛出的 `PackagesNotInstalledError` /
     /// `PackagesNotAvailableError` 同口径，避免给出空事务让用户白确认一次。
     fn check_reinstallable(&self, name: &str) -> Result<()> {
-        todo!()
+        let Some(installed) = self.find_installed(name) else {
+            if self.solver.available.find_by_name(name).is_empty() {
+                return Err(CuDnfError::PackageError(format!(
+                    "No match for argument: {}",
+                    name
+                )));
+            }
+            return Err(CuDnfError::PackageError(format!(
+                "Package {} available, but not installed.",
+                name
+            )));
+        };
+
+        let reusable = self
+            .solver
+            .available
+            .find_by_name(name)
+            .iter()
+            .any(|candidate| candidate.nevra.compare(&installed.nevra) == Ordering::Equal);
+
+        if !reusable {
+            return Err(CuDnfError::PackageError(format!(
+                "Installed package {} not available.",
+                installed.nevra
+            )));
+        }
+
+        Ok(())
     }
 
     /// 查找已安装的包
