@@ -157,7 +157,7 @@ impl Comps {
 
 impl Default for Comps {
     fn default() -> Self {
-        todo!()
+        Self::new()
     }
 }
 
