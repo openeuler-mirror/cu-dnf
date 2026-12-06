@@ -90,7 +90,14 @@ impl LangSpec {
 
 impl std::fmt::Display for LangSpec {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        todo!()
+        write!(f, "{}", self.code)?;
+        if let Some(ref territory) = self.territory {
+            write!(f, "_{}", territory)?;
+        }
+        if let Some(ref encoding) = self.encoding {
+            write!(f, ".{}", encoding)?;
+        }
+        Ok(())
     }
 }
 
