@@ -1,0 +1,33 @@
+//! Group management module for cu-dnf
+//!
+//! This module provides functionality for managing package groups,
+//! including parsing comps.xml, listing groups, and installing/removing groups.
+
+pub mod comps;
+
+pub use comps::{Comps, CompsParser, EnvironmentGroup, GroupPackage, LanguageGroup, PackageGroup};
+
+
+use crate::error::Result;
+
+/// Group type enumeration
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GroupType {
+    /// Package group
+    Package,
+    /// Environment group
+    Environment,
+    /// Language group
+    Language,
+}
+
+impl std::fmt::Display for GroupType {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        todo!()
+    }
+}
+
+/// Initialize the group module
+pub fn init() -> Result<()> {
+    todo!()
+}
