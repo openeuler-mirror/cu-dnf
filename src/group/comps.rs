@@ -401,7 +401,7 @@ impl PackageGroup {
 
     /// Get optional packages
     pub fn optional_packages(&self) -> Vec<&GroupPackage> {
-        todo!()
+        self.packages.iter().filter(|p| p.optional).collect()
     }
 
     /// Get all packages (including optional)
