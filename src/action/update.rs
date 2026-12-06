@@ -918,17 +918,22 @@ mod tests {
 
     #[test]
     fn test_upgrade_spec_upgrade_all() {
-        todo!()
+        let spec = UpgradeSpec::upgrade_all();
+        assert!(spec.packages.is_empty());
+        assert!(spec.obsoletes);
     }
 
     #[test]
     fn test_upgrade_spec_options() {
-        todo!()
+        let spec = UpgradeSpec::upgrade_all().no_obsoletes().minimal();
+        assert!(!spec.obsoletes);
+        assert!(spec.minimal);
     }
 
     #[test]
     fn test_upgrade_options_default() {
-        todo!()
+        let options = UpgradeOptions::default();
+        assert!(options.obsoletes);
     }
 
     #[test]
