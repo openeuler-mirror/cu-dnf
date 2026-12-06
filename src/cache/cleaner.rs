@@ -74,7 +74,7 @@ pub struct CacheCleaner {
 impl CacheCleaner {
     /// Create a new cache cleaner
     pub fn new(cache_dir: PathBuf) -> Self {
-        todo!()
+        Self { cache_dir }
     }
 
     /// Execute clean operation
