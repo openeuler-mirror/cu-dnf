@@ -547,19 +547,37 @@ mod tests {
 
     #[test]
     fn test_downgrade_spec_downgrade_to() {
-        todo!()
+        let spec = DowngradeSpec::downgrade_to(vec!["pkg".to_string()], "1.0");
+        assert_eq!(spec.target_version, Some("1.0".to_string()));
     }
 
     /// `pkg`、`pkg-1.0`、`pkg-1.0-1`、`pkg.x86_64` 都能拆出包名与目标版本
     #[test]
     fn test_split_spec() {
-        todo!()
+        let action = downgrade_action("2.0", &["1.0"]);
+
+        assert_eq!(action.split_spec("pkg"), ("pkg".to_string(), None));
+        assert_eq!(action.split_spec("pkg.x86_64"), ("pkg".to_string(), None));
+        assert_eq!(
+            action.split_spec("pkg-1.0"),
+            ("pkg".to_string(), Some("1.0".to_string()))
+        );
+        assert_eq!(
+            action.split_spec("pkg-1.0-1.x86_64"),
+            ("pkg".to_string(), Some("1.0-1".to_string()))
+        );
+        assert_eq!(action.split_spec("unknown"), ("unknown".to_string(), None));
     }
 
     /// `version` 与 `version-release` 两种写法都能匹配到候选
     #[test]
     fn test_matches_evr() {
-        todo!()
+        let nevra = downgrade_solvable(0, "pkg", "1.0", "1.el8").nevra;
+
+        assert!(nevra.matches_evr("1.0"));
+        assert!(nevra.matches_evr("1.0-1.el8"));
+        assert!(!nevra.matches_evr("2.0"));
+        assert!(!nevra.matches_evr("1.0-2.el8"));
     }
 
     /// 规格里带版本时解析出目标版本，不带时为 `None`（降到下一个更低版本）
