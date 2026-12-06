@@ -73,7 +73,11 @@ pub struct PluginInstance {
 
 impl PluginInstance {
     pub fn new(metadata: PluginMetadata, hooks: Vec<PluginHook>) -> Self {
-        todo!()
+        Self {
+            metadata,
+            hooks,
+            enabled: true,
+        }
     }
 
     pub fn metadata(&self) -> &PluginMetadata {
