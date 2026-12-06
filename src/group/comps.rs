@@ -298,7 +298,14 @@ struct LanguageGroupBuilder {
 
 impl LanguageGroupBuilder {
     fn build(self) -> Option<LanguageGroup> {
-        todo!()
+        if self.id.is_empty() {
+            return None;
+        }
+        Some(LanguageGroup {
+            id: self.id,
+            name: self.name,
+            languages: self.languages,
+        })
     }
 }
 
