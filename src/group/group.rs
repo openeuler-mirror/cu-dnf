@@ -75,7 +75,7 @@ impl GroupManager {
 
     /// Check if group is installed
     pub fn is_group_installed(&self, id: &str) -> bool {
-        todo!()
+        self.installed_groups.iter().any(|g| g == id)
     }
 
     /// Get installed groups
