@@ -66,7 +66,30 @@ impl CacheMaker {
     /// 也算过期（`metadata will expire after %d seconds and will be refreshed now`），
     /// 避免它在下一次定时刷新到来之前失效。
     fn is_cache_valid(&self, repo_id: &str, timer: bool) -> bool {
-        todo!()
+        // Check if repomd.xml exists and is not expired
+        let repomd_path = self.cache_dir.join("repo").join(repo_id).join("repomd.xml");
+
+        if !repomd_path.exists() {
+            return false;
+        }
+
+        // Check modification time
+        if let Ok(metadata) = std::fs::metadata(&repomd_path) {
+            if let Ok(modified) = metadata.modified() {
+                let age = SystemTime::now()
+                    .duration_since(modified)
+                    .unwrap_or(Duration::ZERO);
+
+                let ttl = Duration::from_secs(self.metadata_ttl);
+                if age >= ttl {
+                    return false;
+                }
+
+                return !timer || ttl - age >= Duration::from_secs(self.timer_sync);
+            }
+        }
+
+        false
     }
 
     /// Update cache timestamp
