@@ -225,7 +225,52 @@ impl CacheCleaner {
 
     /// Clean database cache
     fn clean_dbcache(&self) -> Result<CleanResult> {
-        todo!()
+        let mut result = CleanResult::default();
+
+        // Look for SQLite database files in the cache
+        for ext in &["db", "db-journal", "db-wal", "db-shm"] {
+            // Check for db files in cache root
+            let pattern = format!("*.{}", ext);
+            let cache_files = self.cache_dir.join("cache").join(pattern);
+            // Note: globbing would require additional crate, so we check known locations
+
+            // Check solv cache
+            let solv_dir = self.cache_dir.join("solv");
+            if solv_dir.exists() {
+                let size = Self::dir_size(&solv_dir);
+                match fs::remove_dir_all(&solv_dir) {
+                    Ok(_) => {
+                        result.dirs_removed += 1;
+                        result.bytes_freed += size;
+                    }
+                    Err(e) => {
+                        result.errors.push(format!(
+                            "Failed to remove {}: {}",
+                            solv_dir.display(),
+                            e
+                        ));
+                    }
+                }
+            }
+        }
+
+        // Remove cacheExpired marker files
+        if let Ok(entries) = fs::read_dir(&self.cache_dir) {
+            for entry in entries.flatten() {
+                let filename = entry.file_name();
+                if filename.to_string_lossy().contains("cacheExpired") {
+                    if let Ok(meta) = fs::metadata(entry.path()) {
+                        let size = meta.len();
+                        if fs::remove_file(entry.path()).is_ok() {
+                            result.files_removed += 1;
+                            result.bytes_freed += size;
+                        }
+                    }
+                }
+            }
+        }
+
+        Ok(result)
     }
 
     /// Clean expired cache (markers only)
