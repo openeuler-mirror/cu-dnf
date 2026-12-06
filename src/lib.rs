@@ -7,6 +7,7 @@ pub mod cache;
 pub mod cli;
 pub mod config;
 pub mod error;
+pub mod group;
 pub mod logging;
 pub mod package;
 pub mod repo;
