@@ -93,7 +93,21 @@ impl CacheCleaner {
 
     /// Clean all cache
     fn clean_all(&self) -> Result<CleanResult> {
-        todo!()
+        let mut result = CleanResult::default();
+
+        // Clean metadata cache
+        result.add(self.clean_metadata()?);
+
+        // Clean package cache
+        result.add(self.clean_packages()?);
+
+        // Clean db cache
+        result.add(self.clean_dbcache()?);
+
+        // Clean expire cache marker
+        result.add(self.clean_expire_cache()?);
+
+        Ok(result)
     }
 
     /// Clean metadata cache
