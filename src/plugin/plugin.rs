@@ -97,7 +97,7 @@ impl PluginInstance {
     }
 
     pub fn id(&self) -> &str {
-        todo!()
+        &self.metadata.id
     }
 }
 
