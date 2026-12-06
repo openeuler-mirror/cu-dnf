@@ -123,7 +123,10 @@ impl ReinstallAction {
 
     /// 解析重装规格
     pub fn parse_spec(spec: &str) -> ReinstallSpec {
-        todo!()
+        ReinstallSpec {
+            packages: vec![spec.to_string()],
+            ..Default::default()
+        }
     }
 
     /// 批量解析重装规格
