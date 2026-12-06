@@ -393,18 +393,68 @@ mod tests {
     use crate::package::Nevra;
 
     fn reinstall_solvable(id: u64, name: &str, version: &str) -> Solvable {
-        todo!()
+        Solvable {
+            id,
+            nevra: Nevra {
+                name: name.to_string(),
+                epoch: 0,
+                version: version.to_string(),
+                release: "1".to_string(),
+                arch: "x86_64".to_string(),
+            },
+            repo_id: "@System".to_string(),
+            requires: vec![],
+            provides: Vec::new(),
+            conflicts: Vec::new(),
+            obsoletes: Vec::new(),
+            recommends: Vec::new(),
+            suggests: Vec::new(),
+            supplements: Vec::new(),
+            enhances: Vec::new(),
+            installed: false,
+            local_path: None,
+            download_size: 0,
+            installed_size: 0,
+            location: None,
+            checksum: None,
+            update_type: crate::repo::UpdateType::default(),
+        }
     }
 
     /// `installed` / `available`：`(包名, 版本)`
     fn reinstall_action(installed: &[(&str, &str)], available: &[(&str, &str)]) -> ReinstallAction {
-        todo!()
+        let mut action = ReinstallAction::new(ReinstallOptions::default());
+        action.load_installed(
+            installed
+                .iter()
+                .enumerate()
+                .map(|(i, (name, version))| reinstall_solvable(i as u64, name, version))
+                .collect(),
+        );
+        action.load_available(
+            available
+                .iter()
+                .enumerate()
+                .map(|(i, (name, version))| {
+                    reinstall_solvable(installed.len() as u64 + i as u64, name, version)
+                })
+                .collect(),
+        );
+        action
     }
 
     /// 只挑「仓库里仍存在完全相同版本」的已安装包，版本不同的跳过
     #[test]
     fn test_reinstall_all_picks_matching_versions() {
-        todo!()
+        let action = reinstall_action(
+            &[("bash", "5.2"), ("vim", "9.1"), ("zsh", "5.9")],
+            &[("bash", "5.2"), ("vim", "9.0"), ("zsh", "5.9")],
+        );
+
+        assert_eq!(
+            action.reinstallable_packages(),
+            vec!["bash".to_string(), "zsh".to_string()]
+        );
     }
 
     /// 结果按包名排序且去重（同一包的多个 arch 只出现一次）
