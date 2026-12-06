@@ -120,7 +120,39 @@ impl DistroSyncAction {
 
     /// 执行发行版同步
     pub fn execute(&self, spec: &DistroSyncSpec) -> Result<DistroSyncResult> {
-        todo!()
+        // 1. 如果包列表为空，获取所有已安装的可同步包
+        let packages = if spec.packages.is_empty() {
+            self.get_syncable_packages()?
+        } else {
+            spec.packages.clone()
+        };
+
+        if packages.is_empty() {
+            return Ok(DistroSyncResult::nothing_to_do());
+        }
+
+        // 2. 构建求解任务（使用 distrosync 字段，允许升级/降级双向同步）
+        let mut job = SolveJob::default();
+        job.distrosync = packages;
+        job.allow_downgrade = true; // 发行版同步必须允许降级
+        job.skip_broken = spec.skip_broken;
+        job.allow_erasing = self.options.allow_erasing;
+
+        // 3. 执行依赖求解
+        let solver_result = self.solver.solve(&job)?;
+
+        // 4. 构建同步结果
+        let problems: Vec<String> = solver_result
+            .problems
+            .iter()
+            .map(|p| p.description.clone())
+            .collect();
+
+        Ok(DistroSyncResult {
+            success: solver_result.success,
+            transaction: solver_result.transaction,
+            problems,
+        })
     }
 
     /// 获取所有可同步的包（已安装且在仓库中有对应版本的包）
@@ -213,4 +245,44 @@ impl DistroSyncResult {
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
 
+    #[test]
+    fn test_distrosync_spec_default() {
+        let spec = DistroSyncSpec::default();
+        assert!(spec.packages.is_empty());
+        assert!(!spec.skip_broken);
+    }
+
+    #[test]
+    fn test_distrosync_spec_sync_all() {
+        todo!()
+    }
+
+    #[test]
+    fn test_distrosync_spec_sync_packages() {
+        todo!()
+    }
+
+    #[test]
+    fn test_distrosync_options_default() {
+        todo!()
+    }
+
+    #[test]
+    fn test_distrosync_action_new() {
+        todo!()
+    }
+
+    #[test]
+    fn test_distrosync_result_nothing_to_do() {
+        todo!()
+    }
+
+    #[test]
+    fn test_distrosync_result_summary() {
+        todo!()
+    }
+}
