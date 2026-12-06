@@ -113,7 +113,10 @@ mod tests {
 
     #[test]
     fn test_lang_spec_parse() {
-        todo!()
+        let spec = LangSpec::parse("zh_CN.utf8");
+        assert_eq!(spec.code, "zh");
+        assert_eq!(spec.territory, Some("CN".to_string()));
+        assert_eq!(spec.encoding, Some("utf8".to_string()));
     }
 
     #[test]
