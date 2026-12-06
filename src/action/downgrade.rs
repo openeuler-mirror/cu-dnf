@@ -162,7 +162,71 @@ impl DowngradeAction {
     /// 对齐 dnf `Base.downgrade_to()`：目标版本必须能在仓库里找到、包必须已安装、
     /// 且目标版本必须低于已安装版本，否则报错而不是生成一个空事务。
     fn resolve_requests(&self, spec: &DowngradeSpec) -> Result<Vec<DowngradeRequest>> {
-        todo!()
+        let mut requests = Vec::new();
+
+        for raw in &spec.packages {
+            let (name, target) = match self.split_spec(raw) {
+                (name, target) => (name, target.or_else(|| spec.target_version.clone())),
+            };
+
+            // 仓库与 rpmdb 双向校验（T-44 复测发现裸包名分支缺少校验，
+            // 此前 `downgrade tree` 会把空候选请求丢进求解器，报出
+            // "Package not found: tree" 而不是 dnf 的语义化错误）
+            let candidates = self.solver.available.find_by_name(&name);
+            if candidates.is_empty() {
+                return Err(CuDnfError::PackageError(format!(
+                    "No match for argument: {}",
+                    raw
+                )));
+            }
+
+            let Some(installed) = self.find_installed(&name) else {
+                return Err(CuDnfError::PackageError(format!(
+                    "Packages for argument {} available, but not installed.",
+                    raw
+                )));
+            };
+
+            if let Some(target) = &target {
+                let matching: Vec<_> = candidates
+                    .iter()
+                    .filter(|c| c.nevra.matches_evr(target))
+                    .collect();
+
+                if matching.is_empty() {
+                    return Err(CuDnfError::PackageError(format!(
+                        "No match for argument: {}",
+                        raw
+                    )));
+                }
+
+                if !matching
+                    .iter()
+                    .any(|c| c.nevra.compare(&installed.nevra) == Ordering::Less)
+                {
+                    return Err(CuDnfError::PackageError(format!(
+                        "Package {} of lowest version already installed, cannot downgrade it.",
+                        name
+                    )));
+                }
+            } else if !candidates
+                .iter()
+                .any(|c| c.nevra.compare(&installed.nevra) == Ordering::Less)
+            {
+                // 裸包名：已安装但仓库里没有更低版本，与 dnf 一致报"已在最低版本"
+                return Err(CuDnfError::PackageError(format!(
+                    "Package {} of lowest version already installed, cannot downgrade it.",
+                    name
+                )));
+            }
+
+            requests.push(DowngradeRequest {
+                name,
+                target_version: target,
+            });
+        }
+
+        Ok(requests)
     }
 
     /// 把规格拆成包名与目标版本
