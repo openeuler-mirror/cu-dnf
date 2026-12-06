@@ -57,7 +57,17 @@ pub struct LangSpec {
 impl LangSpec {
     /// Parse language specification
     pub fn parse(spec: &str) -> Self {
-        todo!()
+        let parts: Vec<&str> = spec.split(|c| c == '_' || c == '.' || c == '@').collect();
+
+        let code = parts.first().map(|s| s.to_string()).unwrap_or_default();
+        let territory = parts.get(1).map(|s| s.to_string());
+        let encoding = parts.get(2).map(|s| s.to_string());
+
+        Self {
+            code,
+            territory,
+            encoding,
+        }
     }
 
     /// Get the language part only
