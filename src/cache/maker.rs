@@ -151,7 +151,7 @@ pub struct MakeCacheResult {
 impl MakeCacheResult {
     /// Check if operation was successful
     pub fn is_success(&self) -> bool {
-        todo!()
+        self.success > 0 || self.skipped > 0
     }
 
     /// Get total repositories processed
