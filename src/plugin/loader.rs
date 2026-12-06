@@ -66,7 +66,30 @@ impl PluginLoader {
 
     /// 创建插件实例
     pub fn create_instance(&self) -> Result<PluginInstance> {
-        todo!()
+        let library = self.library.as_ref()
+            .ok_or_else(|| Error::Plugin("Library not loaded".to_string()))?;
+
+        // 查找插件构造函数符号
+        let constructor: Symbol<PluginConstructor> = unsafe {
+            library.get(b"create_plugin")
+                .map_err(|e| Error::Plugin(format!("Failed to find create_plugin symbol: {}", e)))?
+        };
+
+        // 调用构造函数创建插件
+        let plugin_box = unsafe {
+            let constructor_fn = constructor;
+            let raw = constructor_fn();
+            Box::from_raw(raw)
+        };
+
+        // 获取插件元数据
+        let metadata = plugin_box.metadata().clone();
+        let hooks = plugin_box.register_hooks();
+
+        // 保持插件实例在内存中（这里简化处理，实际需要更好的生命周期管理）
+        std::mem::forget(plugin_box);
+
+        Ok(PluginInstance::new(metadata, hooks))
     }
 
     /// 获取插件路径
