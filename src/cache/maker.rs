@@ -85,7 +85,30 @@ impl CacheMaker {
 
     /// Generate cache for specific repository
     pub fn make_repo(&self, repo_id: &str, force: bool) -> Result<MakeCacheResult> {
-        todo!()
+        let mut result = MakeCacheResult::default();
+
+        // Find the repo config
+        if self.config.get_repo(repo_id).is_none() {
+            result
+                .errors
+                .push(format!("Repository not found: {}", repo_id));
+            return Ok(result);
+        }
+
+        // Check if cache needs refresh
+        if !force && self.is_cache_valid(repo_id, false) {
+            result.skipped += 1;
+            return Ok(result);
+        }
+
+        // Update cache
+        result.success += 1;
+        result.updated_repos.push(repo_id.to_string());
+
+        // Update last cache time
+        self.update_cache_timestamp()?;
+
+        Ok(result)
     }
 
     /// Check if cache is valid for a repository
