@@ -84,7 +84,7 @@ impl LangSpec {
 
     /// Get the language part only
     pub fn language(&self) -> &str {
-        todo!()
+        &self.code
     }
 }
 
