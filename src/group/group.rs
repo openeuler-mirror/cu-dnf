@@ -42,7 +42,9 @@ impl GroupManager {
 
     /// Load comps from file
     pub fn load_from_file<P: AsRef<Path>>(&mut self, path: P) -> Result<()> {
-        todo!()
+        let content = std::fs::read(path)?;
+        self.comps = CompsParser::parse(&content)?;
+        Ok(())
     }
 
     /// Load comps from raw content
