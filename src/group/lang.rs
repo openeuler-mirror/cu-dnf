@@ -17,7 +17,7 @@ impl LangGroupManager {
 
     /// Get language codes for a language group
     pub fn get_language_codes(lang: &LanguageGroup) -> Vec<&str> {
-        todo!()
+        lang.languages.iter().map(|s| s.as_str()).collect()
     }
 
     /// Filter groups by language
