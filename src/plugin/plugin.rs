@@ -54,7 +54,7 @@ pub trait Plugin: Send + Sync {
     /// 插件就绪通知
     /// 在所有插件初始化完成后调用
     fn on_ready(&self, _context: &PluginContext) -> Result<()> {
-        todo!()
+        Ok(())
     }
 
     /// 清理插件资源
