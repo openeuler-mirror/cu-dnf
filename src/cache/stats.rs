@@ -76,7 +76,10 @@ pub struct CacheStats {
 impl CacheStats {
     /// Create new cache stats
     pub fn new(cache_dir: PathBuf) -> Self {
-        todo!()
+        Self {
+            cache_dir,
+            ..Default::default()
+        }
     }
 
     /// Get total cache size across all types
