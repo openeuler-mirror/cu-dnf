@@ -525,16 +525,44 @@ mod tests {
 
     #[test]
     fn test_package_group() {
-        todo!()
+        let group = PackageGroup {
+            id: "test-group".to_string(),
+            name: "Test Group".to_string(),
+            description: "Test group description".to_string(),
+            summary: "Test summary".to_string(),
+            packages: vec![
+                GroupPackage::new("pkg1".to_string()),
+                GroupPackage::new("pkg2".to_string()),
+            ],
+            default: true,
+            visible: true,
+        };
+
+        assert_eq!(group.packages.len(), 2);
+        assert_eq!(group.default_packages().len(), 2);
     }
 
     #[test]
     fn test_group_package() {
-        todo!()
+        let pkg = GroupPackage::new("test-pkg".to_string());
+        assert_eq!(pkg.name, "test-pkg");
+        assert!(pkg.default);
+        assert!(!pkg.optional);
     }
 
     #[test]
     fn test_environment_group() {
-        todo!()
+        let env = EnvironmentGroup {
+            id: "test-env".to_string(),
+            name: "Test Environment".to_string(),
+            description: "Test environment".to_string(),
+            summary: "Test summary".to_string(),
+            groups: vec!["group1".to_string(), "group2".to_string()],
+            optional_groups: vec!["opt1".to_string()],
+            visible: true,
+        };
+
+        assert_eq!(env.groups.len(), 2);
+        assert_eq!(env.optional_groups.len(), 1);
     }
 }
