@@ -641,12 +641,27 @@ impl UpdateResult {
 
     /// 获取删除计数
     pub fn remove_count(&self) -> usize {
-        todo!()
+        self.transaction.remove_count
     }
 
     /// 摘要
     pub fn summary(&self) -> String {
-        todo!()
+        if self.success {
+            format!(
+                "Update complete!\n\
+                 Transaction Summary:\n\
+                 Install/Upgrade:  {}\n\
+                 Remove:   {}",
+                self.update_count(),
+                self.remove_count()
+            )
+        } else {
+            format!(
+                "Update failed!\n\
+                 Problems: {}",
+                self.problems.len()
+            )
+        }
     }
 }
 
@@ -666,7 +681,12 @@ pub struct UpgradeResult {
 impl UpgradeResult {
     /// 创建一个"没有需要升级的"结果
     pub fn nothing_to_do() -> Self {
-        todo!()
+        Self {
+            success: true,
+            transaction: Transaction::new(),
+            obsoleted: Vec::new(),
+            problems: Vec::new(),
+        }
     }
 
     /// 获取安装/升级计数
