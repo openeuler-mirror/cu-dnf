@@ -470,18 +470,35 @@ mod tests {
     /// 裸包名降级：仓库里没有该包 → No match for argument
     #[test]
     fn test_downgrade_plain_spec_unknown_package_errors() {
-        todo!()
+        let action = downgrade_action("1.0", &[]);
+        let spec = DowngradeSpec::downgrade_packages(vec!["nosuchpkg".to_string()]);
+
+        let err = action.execute(&spec).unwrap_err();
+        assert!(err.to_string().contains("No match for argument: nosuchpkg"));
     }
 
     /// 裸包名降级：包在仓库可用但未安装 → dnf 同款提示
     #[test]
     fn test_downgrade_plain_spec_not_installed_errors() {
-        todo!()
+        // 只往仓库灌可用版本，不设置已安装
+        let mut action = DowngradeAction::new(DowngradeOptions::default());
+        action.load_available(vec![
+            downgrade_solvable(1, "pkg", "0.9", "1"),
+            downgrade_solvable(2, "pkg", "1.1", "1"),
+        ]);
+        let spec = DowngradeSpec::downgrade_packages(vec!["pkg".to_string()]);
+
+        let err = action.execute(&spec).unwrap_err();
+        assert!(err
+            .to_string()
+            .contains("Packages for argument pkg available, but not installed."));
     }
 
     #[test]
     fn test_downgrade_spec_default() {
-        todo!()
+        let spec = DowngradeSpec::default();
+        assert!(spec.packages.is_empty());
+        assert!(!spec.skip_broken);
     }
 
     #[test]
