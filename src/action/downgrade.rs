@@ -525,17 +525,22 @@ mod tests {
 
     #[test]
     fn test_downgrade_action_new() {
-        todo!()
+        let action = DowngradeAction::new(DowngradeOptions::default());
+        assert!(!action.options.allow_erasing);
     }
 
     #[test]
     fn test_downgrade_result_nothing_to_do() {
-        todo!()
+        let result = DowngradeResult::nothing_to_do();
+        assert!(result.success);
+        assert_eq!(result.downgrade_count(), 0);
     }
 
     #[test]
     fn test_downgrade_result_summary() {
-        todo!()
+        let result = DowngradeResult::nothing_to_do();
+        let summary = result.summary();
+        assert!(summary.contains("complete"));
     }
 
     // ========== 降级到指定目标版本（`dnf downgrade pkg-1.0`） ==========
