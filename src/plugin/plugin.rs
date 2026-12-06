@@ -81,7 +81,7 @@ impl PluginInstance {
     }
 
     pub fn metadata(&self) -> &PluginMetadata {
-        todo!()
+        &self.metadata
     }
 
     pub fn hooks(&self) -> &[PluginHook] {
