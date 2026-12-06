@@ -180,7 +180,11 @@ impl ReinstallAction {
 
     /// 查找已安装的包
     fn find_installed(&self, name: &str) -> Option<Solvable> {
-        todo!()
+        self.solver
+            .installed
+            .find_by_name(name)
+            .first()
+            .map(|solvable| (*solvable).clone())
     }
 
     /// `reinstall --all`：所有「仓库里仍存在完全相同版本」的已安装包
