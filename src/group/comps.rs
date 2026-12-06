@@ -342,7 +342,7 @@ impl Comps {
 
     /// Get language by ID
     pub fn get_language(&self, id: &str) -> Option<&LanguageGroup> {
-        todo!()
+        self.languages.iter().find(|l| l.id == id)
     }
 
     /// Get all visible groups
