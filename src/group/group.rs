@@ -55,7 +55,7 @@ impl GroupManager {
 
     /// Set comps data directly
     pub fn set_comps(&mut self, comps: Comps) {
-        todo!()
+        self.comps = comps;
     }
 
     /// List all available groups
