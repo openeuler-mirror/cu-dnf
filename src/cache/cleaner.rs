@@ -173,7 +173,54 @@ impl CacheCleaner {
 
     /// Clean package cache
     fn clean_packages(&self) -> Result<CleanResult> {
-        todo!()
+        let mut result = CleanResult::default();
+        let packages_dir = self.cache_dir.join("packages");
+
+        if packages_dir.exists() {
+            let size = Self::dir_size(&packages_dir);
+            match fs::remove_dir_all(&packages_dir) {
+                Ok(_) => {
+                    result.dirs_removed += 1;
+                    result.bytes_freed += size;
+                }
+                Err(e) => {
+                    result.errors.push(format!(
+                        "Failed to remove {}: {}",
+                        packages_dir.display(),
+                        e
+                    ));
+                }
+            }
+        }
+
+        // Also check for downloaded packages in individual repo directories
+        let repo_dir = self.cache_dir.join("repo");
+        if repo_dir.exists() {
+            if let Ok(entries) = fs::read_dir(&repo_dir) {
+                for entry in entries.flatten() {
+                    let path = entry.path();
+                    if path.is_dir() {
+                        // Check for packages subdirectory in each repo
+                        let pkg_subdir = path.join("packages");
+                        if pkg_subdir.exists() {
+                            let size = Self::dir_size(&pkg_subdir);
+                            if let Err(e) = fs::remove_dir_all(&pkg_subdir) {
+                                result.errors.push(format!(
+                                    "Failed to remove {}: {}",
+                                    pkg_subdir.display(),
+                                    e
+                                ));
+                            } else {
+                                result.dirs_removed += 1;
+                                result.bytes_freed += size;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Ok(result)
     }
 
     /// Clean database cache
