@@ -168,7 +168,7 @@ impl CacheMaker {
 
     /// Get cache directory path
     pub fn cache_dir(&self) -> &PathBuf {
-        todo!()
+        &self.cache_dir
     }
 
     /// `makecache --timer` 是否该刷新（对应 dnf `Base.update_cache(timer=True)`）
