@@ -125,7 +125,18 @@ impl DistroSyncAction {
 
     /// 获取所有可同步的包（已安装且在仓库中有对应版本的包）
     fn get_syncable_packages(&self) -> Result<Vec<String>> {
-        todo!()
+        let mut syncable = Vec::new();
+
+        for installed in self.solver.installed.all() {
+            // 检查在仓库中是否存在该包
+            let candidates = self.solver.available.find_by_name(&installed.nevra.name);
+            if !candidates.is_empty() {
+                // 存在仓库对应版本 → 可同步
+                syncable.push(installed.nevra.name.clone());
+            }
+        }
+
+        Ok(syncable)
     }
 }
 
