@@ -36,7 +36,16 @@ impl LangGroupManager {
         groups: &'a [LanguageGroup],
         locale: &str,
     ) -> Option<&'a LanguageGroup> {
-        todo!()
+        // Try exact match first
+        if let Some(group) = groups.iter().find(|g| g.id == locale || g.name == locale) {
+            return Some(group);
+        }
+
+        // Try language code prefix (e.g., "zh_CN" -> "zh")
+        let lang_prefix = locale.split('_').next().unwrap_or(locale);
+        groups
+            .iter()
+            .find(|g| g.languages.iter().any(|l| l.starts_with(lang_prefix)))
     }
 }
 
