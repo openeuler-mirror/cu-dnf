@@ -116,7 +116,19 @@ impl GroupManager {
         group_id: &str,
         include_optional: bool,
     ) -> Result<Vec<String>> {
-        todo!()
+        let group = self
+            .comps
+            .get_group(group_id)
+            .ok_or_else(|| CuDnfError::GroupError(format!("Group not found: {}", group_id)))?;
+
+        let packages: Vec<String> = group
+            .packages
+            .iter()
+            .filter(|p| include_optional || (!p.optional))
+            .map(|p| p.name.clone())
+            .collect();
+
+        Ok(packages)
     }
 
     /// Get default packages for a group (excludes optional)
