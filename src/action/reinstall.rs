@@ -124,7 +124,51 @@ impl ReinstallAction {
 
     /// 执行重装
     pub fn execute(&self, spec: &ReinstallSpec) -> Result<ReinstallResult> {
-        todo!()
+        // `--all`：重装所有已安装且仓库里仍有相同版本的包
+        let packages = if spec.all {
+            self.reinstallable_packages()
+        } else {
+            spec.packages.clone()
+        };
+
+        if packages.is_empty() {
+            let message = if spec.all {
+                "No installed package is available for reinstall."
+            } else {
+                "No packages specified for reinstall"
+            };
+            return Err(CuDnfError::PackageError(message.to_string()));
+        }
+
+        // 对齐 dnf `base.reinstall()`：包必须已安装，且仓库里要有完全相同的
+        // NEVRA，否则报错而不是生成一个空事务
+        if !spec.all {
+            for name in &packages {
+                self.check_reinstallable(name)?;
+            }
+        }
+
+        // 构建求解任务
+        let mut job = SolveJob::default();
+        job.reinstall = packages;
+        job.skip_broken = spec.skip_broken;
+        job.allow_erasing = self.options.allow_erasing;
+
+        // 执行依赖求解
+        let solver_result = self.solver.solve(&job)?;
+
+        // 构建结果
+        let problems: Vec<String> = solver_result
+            .problems
+            .iter()
+            .map(|p| p.description.clone())
+            .collect();
+
+        Ok(ReinstallResult {
+            success: solver_result.success,
+            transaction: solver_result.transaction,
+            problems,
+        })
     }
 
     /// 解析重装规格
@@ -242,7 +286,24 @@ impl ReinstallResult {
 
     /// 摘要
     pub fn summary(&self) -> String {
-        todo!()
+        if self.success {
+            format!(
+                "Reinstall complete!\n\
+                 Transaction Summary:\n\
+                 Reinstall: {}\n\
+                 Install:   {}\n\
+                 Remove:    {}",
+                self.reinstall_count(),
+                self.install_count(),
+                self.remove_count()
+            )
+        } else {
+            format!(
+                "Reinstall failed!\n\
+                 Problems: {}",
+                self.problems.len()
+            )
+        }
     }
 }
 
