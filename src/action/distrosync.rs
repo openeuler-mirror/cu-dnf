@@ -107,7 +107,7 @@ impl DistroSyncAction {
 
     /// 加载已安装包
     pub fn load_installed(&mut self, solvables: Vec<Solvable>) {
-        todo!()
+        self.solver.load_installed(solvables);
     }
 
     /// 加载可用包
