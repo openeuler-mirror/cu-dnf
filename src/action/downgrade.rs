@@ -40,7 +40,7 @@ impl Default for DowngradeSpec {
 impl DowngradeSpec {
     /// 创建降级所有可降级包的规格
     pub fn downgrade_all() -> Self {
-        todo!()
+        Self::default()
     }
 
     /// 创建降级指定包的规格
