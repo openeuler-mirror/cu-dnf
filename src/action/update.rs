@@ -1033,17 +1033,29 @@ mod tests {
 
     #[test]
     fn test_update_options_allow_downgrade() {
-        todo!()
+        let options = UpdateOptions {
+            allow_downgrade: true,
+            ..Default::default()
+        };
+        assert!(options.allow_downgrade);
     }
 
     #[test]
     fn test_upgrade_options_allow_downgrade() {
-        todo!()
+        let options = UpgradeOptions {
+            allow_downgrade: true,
+            ..Default::default()
+        };
+        assert!(options.allow_downgrade);
     }
 
     #[test]
     fn test_update_options_skip_broken() {
-        todo!()
+        let options = UpdateOptions {
+            skip_broken: true,
+            ..Default::default()
+        };
+        assert!(options.skip_broken);
     }
 
     #[test]
