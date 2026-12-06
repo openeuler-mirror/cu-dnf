@@ -74,7 +74,10 @@ impl GroupManager {
 
     /// Get group by name
     pub fn get_group_by_name(&self, name: &str) -> Option<&PackageGroup> {
-        todo!()
+        self.comps
+            .groups
+            .iter()
+            .find(|g| g.name == name || g.id == name)
     }
 
     /// Check if group is installed
