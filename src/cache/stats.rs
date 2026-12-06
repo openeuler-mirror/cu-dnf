@@ -99,7 +99,13 @@ impl CacheStats {
 
     /// Add repository stats
     pub fn add_repo(&mut self, stats: RepoCacheStats) {
-        todo!()
+        self.total_metadata_size += stats.metadata_size;
+        self.total_package_size += stats.package_size;
+        self.total_db_size += stats.db_size;
+        if stats.total_size() > 0 {
+            self.repos_with_cache += 1;
+        }
+        self.repos.push(stats);
     }
 }
 
