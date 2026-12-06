@@ -173,7 +173,7 @@ impl DistroSyncResult {
 
     /// 获取降级计数
     pub fn downgrade_count(&self) -> usize {
-        todo!()
+        self.transaction.downgrade_count
     }
 
     /// 获取重装计数
