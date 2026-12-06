@@ -232,7 +232,7 @@ impl ReinstallResult {
 
     /// 获取安装计数
     pub fn install_count(&self) -> usize {
-        todo!()
+        self.transaction.install_count
     }
 
     /// 获取删除计数
