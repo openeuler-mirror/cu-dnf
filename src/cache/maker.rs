@@ -173,7 +173,17 @@ impl CacheMaker {
 
     /// `makecache --timer` 是否该刷新（对应 dnf `Base.update_cache(timer=True)`）
     pub fn timer_decision(&self) -> TimerDecision {
-        todo!()
+        if self.timer_sync == 0 {
+            return TimerDecision::Disabled;
+        }
+
+        match self.seconds_since_last_makecache() {
+            Some(since_last) if since_last < self.timer_sync => {
+                TimerDecision::RecentlyRefreshed { since_last }
+            }
+            // 从没刷新过、或已超过同步周期
+            _ => TimerDecision::Due,
+        }
     }
 
     /// 距上次定时刷新的秒数（没有记录时返回 `None`）
