@@ -177,7 +177,27 @@ impl GroupManager {
 
     /// Get group info for display
     pub fn get_group_info(&self, group_id: &str) -> Result<GroupInfo> {
-        todo!()
+        let group = self
+            .comps
+            .get_group(group_id)
+            .ok_or_else(|| CuDnfError::GroupError(format!("Group not found: {}", group_id)))?;
+
+        let is_installed = self.is_group_installed(group_id);
+
+        let default_count = group.default_packages().len();
+        let optional_count = group.optional_packages().len();
+        let total_count = group.packages.len();
+
+        Ok(GroupInfo {
+            id: group.id.clone(),
+            name: group.name.clone(),
+            description: group.description.clone(),
+            summary: group.summary.clone(),
+            default_packages: default_count,
+            optional_packages: optional_count,
+            total_packages: total_count,
+            installed: is_installed,
+        })
     }
 }
 
@@ -210,8 +230,43 @@ pub struct GroupInfo {
 
 impl std::fmt::Display for GroupInfo {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        todo!()
+        writeln!(f, "Group: {}", self.name)?;
+        writeln!(f, "Group-Id: {}", self.id)?;
+        writeln!(f, "Description: {}", self.description)?;
+        writeln!(f, "Default Packages: {}", self.default_packages)?;
+        writeln!(f, "Optional Packages: {}", self.optional_packages)?;
+        writeln!(f, "Total Packages: {}", self.total_packages)?;
+        writeln!(
+            f,
+            "Installed: {}",
+            if self.installed { "Yes" } else { "No" }
+        )?;
+        Ok(())
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
 
+    #[test]
+    fn test_group_manager_new() {
+        let manager = GroupManager::new();
+        assert!(manager.list_groups(false).is_empty());
+    }
+
+    #[test]
+    fn test_get_group_not_found() {
+        todo!()
+    }
+
+    #[test]
+    fn test_mark_installed() {
+        todo!()
+    }
+
+    #[test]
+    fn test_mark_removed() {
+        todo!()
+    }
+}
