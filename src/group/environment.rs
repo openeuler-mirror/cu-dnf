@@ -26,7 +26,9 @@ impl EnvGroupManager {
 
     /// Get all groups (required + optional) for an environment
     pub fn get_all_groups(env: &EnvironmentGroup) -> Vec<String> {
-        todo!()
+        let mut all = env.groups.clone();
+        all.extend(env.optional_groups.clone());
+        all
     }
 
     /// Check if environment can be installed (all required groups available)
