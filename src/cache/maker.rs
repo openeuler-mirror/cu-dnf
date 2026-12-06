@@ -34,7 +34,16 @@ pub enum TimerDecision {
 impl CacheMaker {
     /// Create a new cache maker
     pub fn new(config: Config) -> Result<Self> {
-        todo!()
+        let cache_dir = config.main.cachedir.clone();
+        let metadata_ttl = config.main.metadata_expire as u64;
+        let timer_sync = config.main.metadata_timer_sync as u64;
+
+        Ok(Self {
+            cache_dir,
+            metadata_ttl,
+            timer_sync,
+            config,
+        })
     }
 
     /// Generate cache for all enabled repositories
