@@ -152,11 +152,23 @@ mod tests {
 
     #[test]
     fn test_plugin_instance_metadata() {
-        todo!()
+        let metadata = PluginMetadata::new("test-plugin", "Test Plugin", "1.0.0");
+        let instance = PluginInstance::new(metadata, vec![]);
+
+        let meta = instance.metadata();
+        assert_eq!(meta.id, "test-plugin");
+        assert_eq!(meta.name, "Test Plugin");
     }
 
     #[test]
     fn test_plugin_instance_hooks() {
-        todo!()
+        let metadata = PluginMetadata::new("test-plugin", "Test Plugin", "1.0.0");
+        let hooks = vec![
+            PluginHook::new(HookType::PreInstall),
+            PluginHook::new(HookType::PostInstall),
+        ];
+        let instance = PluginInstance::new(metadata, hooks);
+
+        assert_eq!(instance.hooks().len(), 2);
     }
 }
