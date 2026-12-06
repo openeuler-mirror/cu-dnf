@@ -57,7 +57,7 @@ impl RepoCacheStats {
 
     /// Get total cache size
     pub fn total_size(&self) -> u64 {
-        todo!()
+        self.metadata_size + self.package_size + self.db_size
     }
 }
 
