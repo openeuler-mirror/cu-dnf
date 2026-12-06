@@ -352,7 +352,26 @@ impl CacheCleaner {
 
     /// Get cache statistics
     pub fn get_stats(&self) -> Result<CleanResult> {
-        todo!()
+        let mut result = CleanResult::default();
+
+        if self.cache_dir.exists() {
+            result.bytes_freed = Self::dir_size(&self.cache_dir);
+
+            // Count files and directories
+            if let Ok(entries) = fs::read_dir(&self.cache_dir) {
+                for entry in entries.flatten() {
+                    if let Ok(meta) = entry.metadata() {
+                        if meta.is_file() {
+                            result.files_removed += 1;
+                        } else if meta.is_dir() {
+                            result.dirs_removed += 1;
+                        }
+                    }
+                }
+            }
+        }
+
+        Ok(result)
     }
 }
 
