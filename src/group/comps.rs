@@ -352,7 +352,7 @@ impl Comps {
 
     /// Get all visible environments
     pub fn visible_environments(&self) -> Vec<&EnvironmentGroup> {
-        todo!()
+        self.environments.iter().filter(|e| e.visible).collect()
     }
 }
 
