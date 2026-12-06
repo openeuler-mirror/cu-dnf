@@ -1,0 +1,151 @@
+//! Group management implementation
+//!
+//! This module provides the group manager for handling package groups,
+//! including listing, installing, and removing groups.
+
+use std::path::Path;
+
+use crate::error::{CuDnfError, Result};
+use crate::group::comps::{Comps, CompsParser, GroupPackage, PackageGroup};
+
+/// Group manager for handling package groups
+pub struct GroupManager {
+    /// Loaded comps data
+    comps: Comps,
+    /// Installed group IDs
+    installed_groups: Vec<String>,
+}
+
+impl GroupManager {
+    /// Create a new group manager
+    pub fn new() -> Self {
+        todo!()
+    }
+
+    /// Load comps from repository URL
+    pub fn load_from_url(&mut self, base_url: &str) -> Result<()> {
+        todo!()
+    }
+
+    /// Load comps from file
+    pub fn load_from_file<P: AsRef<Path>>(&mut self, path: P) -> Result<()> {
+        todo!()
+    }
+
+    /// Load comps from raw content
+    pub fn load_from_content(&mut self, content: &[u8]) -> Result<()> {
+        todo!()
+    }
+
+    /// Set comps data directly
+    pub fn set_comps(&mut self, comps: Comps) {
+        todo!()
+    }
+
+    /// List all available groups
+    pub fn list_groups(&self, include_hidden: bool) -> Vec<&PackageGroup> {
+        todo!()
+    }
+
+    /// Get group by ID
+    pub fn get_group(&self, id: &str) -> Option<&PackageGroup> {
+        todo!()
+    }
+
+    /// Get group by name
+    pub fn get_group_by_name(&self, name: &str) -> Option<&PackageGroup> {
+        todo!()
+    }
+
+    /// Check if group is installed
+    pub fn is_group_installed(&self, id: &str) -> bool {
+        todo!()
+    }
+
+    /// Get installed groups
+    pub fn installed_groups(&self) -> Vec<&PackageGroup> {
+        todo!()
+    }
+
+    /// List available environments
+    pub fn list_environments(
+        &self,
+        include_hidden: bool,
+    ) -> Vec<&crate::group::comps::EnvironmentGroup> {
+        todo!()
+    }
+
+    /// Get environment by ID
+    pub fn get_environment(&self, id: &str) -> Option<&crate::group::comps::EnvironmentGroup> {
+        todo!()
+    }
+
+    /// Get packages to install for a group
+    pub fn get_group_packages(
+        &self,
+        group_id: &str,
+        include_optional: bool,
+    ) -> Result<Vec<String>> {
+        todo!()
+    }
+
+    /// Get default packages for a group (excludes optional)
+    pub fn get_default_packages(&self, group_id: &str) -> Result<Vec<String>> {
+        todo!()
+    }
+
+    /// Get all packages for a group (including optional)
+    pub fn get_all_packages(&self, group_id: &str) -> Result<Vec<String>> {
+        todo!()
+    }
+
+    /// Mark group as installed
+    pub fn mark_installed(&mut self, group_id: &str) {
+        todo!()
+    }
+
+    /// Mark group as removed
+    pub fn mark_removed(&mut self, group_id: &str) {
+        todo!()
+    }
+
+    /// Get group info for display
+    pub fn get_group_info(&self, group_id: &str) -> Result<GroupInfo> {
+        todo!()
+    }
+}
+
+impl Default for GroupManager {
+    fn default() -> Self {
+        todo!()
+    }
+}
+
+/// Group information for display
+#[derive(Debug, Clone)]
+pub struct GroupInfo {
+    /// Group ID
+    pub id: String,
+    /// Group name
+    pub name: String,
+    /// Group description
+    pub description: String,
+    /// Group summary
+    pub summary: String,
+    /// Number of default packages
+    pub default_packages: usize,
+    /// Number of optional packages
+    pub optional_packages: usize,
+    /// Total number of packages
+    pub total_packages: usize,
+    /// Whether the group is installed
+    pub installed: bool,
+}
+
+impl std::fmt::Display for GroupInfo {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        todo!()
+    }
+}
+
+
