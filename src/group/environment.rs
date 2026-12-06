@@ -40,7 +40,7 @@ impl EnvGroupManager {
 
 impl Default for EnvGroupManager {
     fn default() -> Self {
-        todo!()
+        Self::new()
     }
 }
 
