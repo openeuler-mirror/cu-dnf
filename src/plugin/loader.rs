@@ -87,6 +87,6 @@ impl LoaderManager {
 
 impl Default for LoaderManager {
     fn default() -> Self {
-        todo!()
+        Self::new()
     }
 }
