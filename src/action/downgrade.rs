@@ -1,0 +1,190 @@
+//! Downgrade action implementation
+//!
+//! This module implements the `dnf downgrade` command functionality.
+
+use crate::error::{CuDnfError, Result};
+use crate::solver::{DependencySolver, Solvable, SolveJob, SolverConfig, Transaction};
+use std::cmp::Ordering;
+use std::collections::HashMap;
+
+/// 一次降级请求
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DowngradeRequest {
+    /// 包名
+    pub name: String,
+    /// 目标版本（`dnf downgrade pkg-1.0`）；`None` 表示降到下一个更低版本
+    pub target_version: Option<String>,
+}
+
+/// 降级规格
+#[derive(Debug, Clone)]
+pub struct DowngradeSpec {
+    /// 包名列表，允许带版本（`pkg-1.0-1.el8`）；为空表示降级所有可降级的包
+    pub packages: Vec<String>,
+    /// 是否跳过损坏的包
+    pub skip_broken: bool,
+    /// 目标版本（`downgrade pkg-1.0`）；`None` 表示降到下一个更低版本
+    pub target_version: Option<String>,
+}
+
+impl Default for DowngradeSpec {
+    fn default() -> Self {
+        todo!()
+    }
+}
+
+impl DowngradeSpec {
+    /// 创建降级所有可降级包的规格
+    pub fn downgrade_all() -> Self {
+        todo!()
+    }
+
+    /// 创建降级指定包的规格
+    pub fn downgrade_packages(packages: Vec<String>) -> Self {
+        todo!()
+    }
+
+    /// 创建降级到指定版本的规格（`dnf downgrade pkg-1.0`）
+    pub fn downgrade_to(packages: Vec<String>, target_version: &str) -> Self {
+        todo!()
+    }
+}
+
+/// 降级动作选项
+#[derive(Debug, Clone)]
+pub struct DowngradeOptions {
+    /// 是否允许删除其他包来解决依赖
+    pub allow_erasing: bool,
+    /// 是否跳过损坏的包
+    pub skip_broken: bool,
+    /// 是否仅下载不安装
+    pub download_only: bool,
+    /// 下载目录
+    pub destdir: Option<std::path::PathBuf>,
+    /// 是否安装建议的依赖
+    pub install_recommends: bool,
+    /// 是否安装弱依赖
+    pub install_weak_deps: bool,
+    /// 是否跳过 GPG 检查
+    pub skip_gpgcheck: bool,
+    /// 是否输出求解器调试信息
+    pub debug_solver: bool,
+}
+
+impl Default for DowngradeOptions {
+    fn default() -> Self {
+        todo!()
+    }
+}
+
+/// 降级动作
+pub struct DowngradeAction {
+    /// 降级选项
+    options: DowngradeOptions,
+    /// 依赖求解器
+    solver: DependencySolver,
+}
+
+impl DowngradeAction {
+    /// 设置求解策略（T-22：`--best` / `--nobest`）
+    pub fn with_policy(mut self, policy: crate::solver::SolverPolicy) -> Self {
+        todo!()
+    }
+
+    /// 创建新的降级动作
+    pub fn new(options: DowngradeOptions) -> Self {
+        todo!()
+    }
+
+    /// 加载已安装包
+    pub fn load_installed(&mut self, solvables: Vec<Solvable>) {
+        todo!()
+    }
+
+    /// 加载可用包
+    pub fn load_available(&mut self, solvables: Vec<Solvable>) {
+        todo!()
+    }
+
+    /// 执行降级
+    pub fn execute(&self, spec: &DowngradeSpec) -> Result<DowngradeResult> {
+        todo!()
+    }
+
+    /// 获取所有可降级的包（有更低版本可用的包）
+    fn get_downgradable_packages(&self) -> Result<Vec<String>> {
+        todo!()
+    }
+
+    /// 解析命令行给出的规格，并校验目标版本确实可以降级
+    ///
+    /// 对齐 dnf `Base.downgrade_to()`：目标版本必须能在仓库里找到、包必须已安装、
+    /// 且目标版本必须低于已安装版本，否则报错而不是生成一个空事务。
+    fn resolve_requests(&self, spec: &DowngradeSpec) -> Result<Vec<DowngradeRequest>> {
+        todo!()
+    }
+
+    /// 把规格拆成包名与目标版本
+    ///
+    /// 对齐 dnf `Subject` 的解析：`pkg`、`pkg-1.0`、`pkg-1.0-1.el8`、
+    /// `pkg-1.0-1.x86_64` 都能识别。包名自身带 `-`（如 `foo-bar-2.0`）时，
+    /// 用真实的已安装/可用包名消歧，取最长的已知包名前缀。
+    fn split_spec(&self, spec: &str) -> (String, Option<String>) {
+        todo!()
+    }
+
+    /// 该包名是否真实存在（已安装或仓库可用）
+    fn known_package(&self, name: &str) -> bool {
+        todo!()
+    }
+
+    /// 查找已安装的包
+    fn find_installed(&self, name: &str) -> Option<Solvable> {
+        todo!()
+    }
+}
+
+/// 常见 RPM 架构后缀，用于从规格里剥离 `pkg-1.0-1.x86_64` 的架构部分
+fn is_known_arch(arch: &str) -> bool {
+    todo!()
+}
+
+/// 降级结果
+#[derive(Debug, Clone)]
+pub struct DowngradeResult {
+    /// 是否成功
+    pub success: bool,
+    /// 事务
+    pub transaction: Transaction,
+    /// 问题列表
+    pub problems: Vec<String>,
+}
+
+impl DowngradeResult {
+    /// 创建一个"没有需要降级的"结果
+    pub fn nothing_to_do() -> Self {
+        todo!()
+    }
+
+    /// 获取降级计数
+    pub fn downgrade_count(&self) -> usize {
+        todo!()
+    }
+
+    /// 获取安装计数
+    pub fn install_count(&self) -> usize {
+        todo!()
+    }
+
+    /// 获取删除计数
+    pub fn remove_count(&self) -> usize {
+        todo!()
+    }
+
+    /// 摘要
+    pub fn summary(&self) -> String {
+        todo!()
+    }
+}
+
+

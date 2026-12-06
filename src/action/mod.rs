@@ -4,6 +4,7 @@
 
 mod common;
 mod download;
+mod downgrade;
 mod install;
 mod remove;
 mod update;
@@ -11,7 +12,7 @@ mod update;
 pub use common::ActionExecutor;
 
 pub use download::{format_size, DownloadAction, DownloadItem, DownloadOptions, DownloadResult};
-
+pub use downgrade::{DowngradeAction, DowngradeOptions, DowngradeResult, DowngradeSpec};
 pub use install::{DownloadTask, InstallAction, InstallOptions, InstallSpec};
 
 pub use remove::{autoremove_guardrail, CascadeResult, RemoveAction, RemoveOptions, RemoveSpec};
