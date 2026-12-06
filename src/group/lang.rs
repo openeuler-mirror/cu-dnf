@@ -39,7 +39,7 @@ impl LangGroupManager {
 
 impl Default for LangGroupManager {
     fn default() -> Self {
-        todo!()
+        Self::new()
     }
 }
 
