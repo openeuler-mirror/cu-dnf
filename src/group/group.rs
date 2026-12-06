@@ -149,7 +149,18 @@ impl GroupManager {
 
     /// Get all packages for a group (including optional)
     pub fn get_all_packages(&self, group_id: &str) -> Result<Vec<String>> {
-        todo!()
+        let group = self
+            .comps
+            .get_group(group_id)
+            .ok_or_else(|| CuDnfError::GroupError(format!("Group not found: {}", group_id)))?;
+
+        let packages: Vec<String> = group
+            .all_packages()
+            .iter()
+            .map(|p| p.name.clone())
+            .collect();
+
+        Ok(packages)
     }
 
     /// Mark group as installed
