@@ -276,7 +276,12 @@ mod tests {
 
     #[test]
     fn test_make_cache_result() {
-        todo!()
+        let mut result = MakeCacheResult::default();
+        assert!(!result.is_success());
+
+        result.success = 2;
+        assert!(result.is_success());
+        assert_eq!(result.total(), 2);
     }
 
     #[test]
