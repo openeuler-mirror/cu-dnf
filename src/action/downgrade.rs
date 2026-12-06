@@ -309,7 +309,11 @@ pub struct DowngradeResult {
 impl DowngradeResult {
     /// 创建一个"没有需要降级的"结果
     pub fn nothing_to_do() -> Self {
-        todo!()
+        Self {
+            success: true,
+            transaction: Transaction::new(),
+            problems: Vec::new(),
+        }
     }
 
     /// 获取降级计数
