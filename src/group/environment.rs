@@ -108,4 +108,19 @@ impl EnvInstallResult {
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
 
+    #[test]
+    fn test_env_group_manager_new() {
+        let manager = EnvGroupManager::new();
+        // Basic test that manager can be created
+        let _ = std::mem::size_of::<EnvGroupManager>();
+    }
+
+    #[test]
+    fn test_env_install_result() {
+        todo!()
+    }
+}
