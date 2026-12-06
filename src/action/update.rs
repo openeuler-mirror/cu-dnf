@@ -351,12 +351,50 @@ impl UpdateAction {
 
     /// 刷新仓库元数据并返回刷新结果
     pub fn refresh_metadata_with_result(&self) -> Result<Vec<String>> {
-        todo!()
+        if let Some(ref repo_manager) = self.repo_manager {
+            let mut manager = repo_manager.lock().map_err(|e| {
+                crate::error::CuDnfError::RepoError(format!("Failed to lock repo manager: {}", e))
+            })?;
+            // force = true 表示强制刷新，忽略缓存时间
+            manager.refresh_all(true)
+        } else {
+            Err(crate::error::CuDnfError::RepoError(
+                "Repository manager not configured".to_string(),
+            ))
+        }
     }
 
     /// 执行带降级的更新
     fn execute_with_downgrade(&self, spec: &UpdateSpec) -> Result<UpdateResult> {
-        todo!()
+        let packages = if spec.packages.is_empty() {
+            self.get_updates_by_type(spec.update_type)?
+        } else {
+            spec.packages.clone()
+        };
+
+        if packages.is_empty() {
+            return Ok(UpdateResult::nothing_to_do());
+        }
+
+        let mut job = SolveJob::default();
+        job.update = packages;
+        job.allow_downgrade = self.options.allow_downgrade;
+        job.skip_broken = spec.skip_broken;
+        job.allow_erasing = self.options.allow_erasing;
+
+        let solver_result = self.solver.solve(&job)?;
+
+        let problems: Vec<String> = solver_result
+            .problems
+            .iter()
+            .map(|p| p.description.clone())
+            .collect();
+
+        Ok(UpdateResult {
+            success: solver_result.success,
+            transaction: solver_result.transaction,
+            problems,
+        })
     }
 }
 
@@ -387,7 +425,7 @@ impl Default for UpgradeSpec {
 impl UpgradeSpec {
     /// 创建升级所有包的规格
     pub fn upgrade_all() -> Self {
-        todo!()
+        Self::default()
     }
 
     /// 创建升级指定包的规格
