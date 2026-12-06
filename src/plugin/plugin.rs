@@ -137,7 +137,17 @@ mod tests {
 
     #[test]
     fn test_plugin_instance_set_enabled() {
-        todo!()
+        let metadata = PluginMetadata::new("test-plugin", "Test Plugin", "1.0.0");
+        let instance = PluginInstance::new(metadata, vec![]);
+
+        assert!(instance.is_enabled());
+
+        let mut instance = instance;
+        instance.set_enabled(false);
+        assert!(!instance.is_enabled());
+
+        instance.set_enabled(true);
+        assert!(instance.is_enabled());
     }
 
     #[test]
