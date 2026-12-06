@@ -1097,19 +1097,64 @@ mod tests {
 
     #[test]
     fn test_upgrade_result_failure_summary() {
-        todo!()
+        let result = UpgradeResult {
+            success: false,
+            transaction: Transaction::new(),
+            obsoleted: vec![],
+            problems: vec!["error1".to_string()],
+        };
+        let summary = result.summary();
+        assert!(summary.contains("failed"));
     }
 
     #[test]
     fn test_update_result_remove_count() {
-        todo!()
+        use crate::package::Nevra;
+        use crate::repo::UpdateType;
+        use crate::solver::{Solvable, Transaction};
+
+        let mut transaction = Transaction::new();
+        transaction.add_remove(Solvable {
+            id: 1,
+            nevra: Nevra {
+                name: "test-pkg".to_string(),
+                epoch: 0,
+                version: "1.0".to_string(),
+                release: "1".to_string(),
+                arch: "x86_64".to_string(),
+            },
+            repo_id: "test".to_string(),
+            requires: vec![],
+            provides: vec![],
+            conflicts: vec![],
+            obsoletes: vec![],
+            recommends: vec![],
+            suggests: vec![],
+            supplements: vec![],
+            enhances: vec![],
+            installed: true,
+            local_path: None,
+            download_size: 0,
+            installed_size: 0,
+            location: None,
+            checksum: None,
+            update_type: UpdateType::default(),
+        });
+
+        let result = UpdateResult {
+            success: true,
+            transaction,
+            problems: vec![],
+        };
+        assert_eq!(result.remove_count(), 1);
     }
 
     // ========== 更新测试：单包更新 ==========
 
     #[test]
     fn test_update_spec_packages() {
-        todo!()
+        let spec = UpdateSpec::update_packages(vec!["vim".to_string(), "bash".to_string()]);
+        assert_eq!(spec.packages.len(), 2);
     }
 
     #[test]
