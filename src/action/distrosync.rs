@@ -61,7 +61,16 @@ pub struct DistroSyncOptions {
 
 impl Default for DistroSyncOptions {
     fn default() -> Self {
-        todo!()
+        Self {
+            allow_erasing: false,
+            skip_broken: false,
+            download_only: false,
+            destdir: None,
+            install_recommends: true,
+            install_weak_deps: false,
+            skip_gpgcheck: false,
+            debug_solver: false,
+        }
     }
 }
 
