@@ -26,7 +26,11 @@ pub enum GroupType {
 
 impl std::fmt::Display for GroupType {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        todo!()
+        match self {
+            GroupType::Package => write!(f, "package"),
+            GroupType::Environment => write!(f, "environment"),
+            GroupType::Language => write!(f, "language"),
+        }
     }
 }
 
