@@ -337,17 +337,20 @@ mod tests {
 
     #[test]
     fn test_reinstall_action_new() {
-        todo!()
+        let action = ReinstallAction::new(ReinstallOptions::default());
+        assert!(!action.options.allow_erasing);
     }
 
     #[test]
     fn test_reinstall_action_parse_spec() {
-        todo!()
+        let spec = ReinstallAction::parse_spec("vim");
+        assert_eq!(spec.packages, vec!["vim"]);
     }
 
     #[test]
     fn test_reinstall_action_parse_specs() {
-        todo!()
+        let spec = ReinstallAction::parse_specs(&["vim".to_string(), "bash".to_string()]);
+        assert_eq!(spec.packages.len(), 2);
     }
 
     #[test]
