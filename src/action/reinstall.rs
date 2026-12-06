@@ -131,7 +131,10 @@ impl ReinstallAction {
 
     /// 批量解析重装规格
     pub fn parse_specs(specs: &[String]) -> ReinstallSpec {
-        todo!()
+        ReinstallSpec {
+            packages: specs.to_vec(),
+            ..Default::default()
+        }
     }
 
     /// 校验包能否重装：必须已安装，且仓库里存在完全相同的 NEVRA
