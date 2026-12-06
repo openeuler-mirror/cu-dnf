@@ -958,19 +958,24 @@ mod tests {
 
     #[test]
     fn test_upgrade_result_nothing_to_do() {
-        todo!()
+        let result = UpgradeResult::nothing_to_do();
+        assert!(result.success);
+        assert_eq!(result.upgrade_count(), 0);
     }
 
     #[test]
     fn test_upgrade_result_summary() {
-        todo!()
+        let result = UpgradeResult::nothing_to_do();
+        let summary = result.summary();
+        assert!(summary.contains("complete"));
     }
 
     // 新增测试用例 - 覆盖 T5.3 节新增功能
 
     #[test]
     fn test_update_type_default() {
-        todo!()
+        let update_type = UpdateMode::default();
+        assert_eq!(update_type, UpdateMode::Update);
     }
 
     #[test]
