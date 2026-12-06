@@ -19,7 +19,10 @@ pub struct GroupManager {
 impl GroupManager {
     /// Create a new group manager
     pub fn new() -> Self {
-        todo!()
+        Self {
+            comps: Comps::new(),
+            installed_groups: Vec::new(),
+        }
     }
 
     /// Load comps from repository URL
