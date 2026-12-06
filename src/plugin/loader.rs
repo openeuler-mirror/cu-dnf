@@ -17,7 +17,20 @@ pub struct PluginLoader {
 impl PluginLoader {
     /// 从动态库文件加载插件
     pub fn load<P: AsRef<Path>>(path: P) -> Result<PluginLoader> {
-        todo!()
+        let path_str = path.as_ref().to_string_lossy().to_string();
+
+        // 安全检查：只允许加载特定目录下的插件
+        Self::validate_plugin_path(path.as_ref())?;
+
+        let library = unsafe {
+            Library::new(path.as_ref())
+                .map_err(|e| Error::Plugin(format!("Failed to load plugin library: {}", e)))?
+        };
+
+        Ok(Self {
+            library: Some(library),
+            path: path_str,
+        })
     }
 
     /// 验证插件路径安全性
