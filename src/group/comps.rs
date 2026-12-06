@@ -274,7 +274,12 @@ pub struct GroupPackage {
 impl GroupPackage {
     /// Create a new group package
     pub fn new(name: String) -> Self {
-        todo!()
+        Self {
+            name,
+            default: true,
+            mandatory: false,
+            optional: false,
+        }
     }
 }
 
