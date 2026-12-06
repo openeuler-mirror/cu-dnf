@@ -307,4 +307,116 @@ impl ReinstallResult {
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
 
+    #[test]
+    fn test_reinstall_spec_default() {
+        let spec = ReinstallSpec::default();
+        assert!(spec.packages.is_empty());
+        assert!(!spec.skip_broken);
+    }
+
+    #[test]
+    fn test_reinstall_spec_packages() {
+        let spec = ReinstallSpec::reinstall_packages(vec!["vim".to_string(), "bash".to_string()]);
+        assert_eq!(spec.packages.len(), 2);
+        assert!(!spec.skip_broken);
+    }
+
+    #[test]
+    fn test_reinstall_options_default() {
+        let options = ReinstallOptions::default();
+        assert!(!options.allow_erasing);
+        assert!(!options.skip_broken);
+        assert!(!options.download_only);
+        assert!(options.install_recommends);
+        assert!(!options.install_weak_deps);
+    }
+
+    #[test]
+    fn test_reinstall_action_new() {
+        todo!()
+    }
+
+    #[test]
+    fn test_reinstall_action_parse_spec() {
+        todo!()
+    }
+
+    #[test]
+    fn test_reinstall_action_parse_specs() {
+        todo!()
+    }
+
+    #[test]
+    fn test_reinstall_result_counts() {
+        todo!()
+    }
+
+    #[test]
+    fn test_reinstall_result_summary() {
+        todo!()
+    }
+
+    #[test]
+    fn test_reinstall_result_summary_failure() {
+        todo!()
+    }
+
+    // ========== `reinstall --all` ==========
+
+    use crate::package::Nevra;
+
+    fn reinstall_solvable(id: u64, name: &str, version: &str) -> Solvable {
+        todo!()
+    }
+
+    /// `installed` / `available`：`(包名, 版本)`
+    fn reinstall_action(installed: &[(&str, &str)], available: &[(&str, &str)]) -> ReinstallAction {
+        todo!()
+    }
+
+    /// 只挑「仓库里仍存在完全相同版本」的已安装包，版本不同的跳过
+    #[test]
+    fn test_reinstall_all_picks_matching_versions() {
+        todo!()
+    }
+
+    /// 结果按包名排序且去重（同一包的多个 arch 只出现一次）
+    #[test]
+    fn test_reinstall_all_is_sorted_and_deduped() {
+        todo!()
+    }
+
+    /// `--all` 重装挑出来的包，且不碰版本对不上的包
+    #[test]
+    fn test_reinstall_all_execute() {
+        todo!()
+    }
+
+    /// `--all` 但没有可重装的包时报「没有可用的包」，而不是「未指定包」
+    #[test]
+    fn test_reinstall_all_without_candidates() {
+        todo!()
+    }
+
+    /// 不带 `--all` 且没给包名时报「未指定包」
+    #[test]
+    fn test_reinstall_without_packages() {
+        todo!()
+    }
+
+    /// 仓库里没有同版本时报「已安装的版本不可用」，而不是给出空事务
+    #[test]
+    fn test_reinstall_rejects_version_not_available() {
+        todo!()
+    }
+
+    /// 包未安装时报「未安装」，仓库里也没有时报「无匹配」
+    #[test]
+    fn test_reinstall_rejects_not_installed() {
+        todo!()
+    }
+}
