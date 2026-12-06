@@ -257,16 +257,22 @@ mod tests {
 
     #[test]
     fn test_get_group_not_found() {
-        todo!()
+        let manager = GroupManager::new();
+        assert!(manager.get_group("nonexistent").is_none());
     }
 
     #[test]
     fn test_mark_installed() {
-        todo!()
+        let mut manager = GroupManager::new();
+        manager.mark_installed("test-group");
+        assert!(manager.is_group_installed("test-group"));
     }
 
     #[test]
     fn test_mark_removed() {
-        todo!()
+        let mut manager = GroupManager::new();
+        manager.mark_installed("test-group");
+        manager.mark_removed("test-group");
+        assert!(!manager.is_group_installed("test-group"));
     }
 }
