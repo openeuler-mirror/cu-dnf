@@ -335,7 +335,19 @@ impl CacheCleaner {
 
     /// Calculate directory size
     fn dir_size(path: &PathBuf) -> u64 {
-        todo!()
+        let mut total = 0u64;
+        if let Ok(entries) = fs::read_dir(path) {
+            for entry in entries.flatten() {
+                if let Ok(meta) = entry.metadata() {
+                    if meta.is_file() {
+                        total += meta.len();
+                    } else if meta.is_dir() {
+                        total += Self::dir_size(&entry.path());
+                    }
+                }
+            }
+        }
+        total
     }
 
     /// Get cache statistics
