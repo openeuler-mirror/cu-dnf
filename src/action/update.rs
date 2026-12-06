@@ -1060,17 +1060,39 @@ mod tests {
 
     #[test]
     fn test_update_result_with_transaction() {
-        todo!()
+        use crate::solver::Transaction;
+
+        let transaction = Transaction::new();
+        let result = UpdateResult {
+            success: true,
+            transaction,
+            problems: vec!["problem1".to_string()],
+        };
+        assert!(result.success);
+        assert_eq!(result.problems.len(), 1);
     }
 
     #[test]
     fn test_upgrade_result_with_obsoleted() {
-        todo!()
+        let result = UpgradeResult {
+            success: true,
+            transaction: Transaction::new(),
+            obsoleted: vec!["old-package".to_string()],
+            problems: vec![],
+        };
+        assert!(result.success);
+        assert_eq!(result.obsoleted_count(), 1);
     }
 
     #[test]
     fn test_update_result_failure_summary() {
-        todo!()
+        let result = UpdateResult {
+            success: false,
+            transaction: Transaction::new(),
+            problems: vec!["error1".to_string(), "error2".to_string()],
+        };
+        let summary = result.summary();
+        assert!(summary.contains("failed"));
     }
 
     #[test]
