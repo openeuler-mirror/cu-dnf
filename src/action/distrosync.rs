@@ -188,7 +188,28 @@ impl DistroSyncResult {
 
     /// 摘要
     pub fn summary(&self) -> String {
-        todo!()
+        if self.success {
+            format!(
+                "DistroSync complete!\n\
+                 Transaction Summary:\n\
+                 Total Sync:  {}\n\
+                   Upgraded:  {}\n\
+                   Downgraded:{}\n\
+                   Reinstalled:{}\n\
+                 Remove:      {}",
+                self.sync_count(),
+                self.upgrade_count(),
+                self.downgrade_count(),
+                self.reinstall_count(),
+                self.remove_count()
+            )
+        } else {
+            format!(
+                "DistroSync failed!\n\
+                 Problems: {}",
+                self.problems.len()
+            )
+        }
     }
 }
 
