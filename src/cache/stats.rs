@@ -140,7 +140,8 @@ mod tests {
 
     #[test]
     fn test_cache_stats_new() {
-        todo!()
+        let stats = CacheStats::new(PathBuf::from("/var/cache/dnf"));
+        assert_eq!(stats.total_size(), 0);
     }
 
     #[test]
