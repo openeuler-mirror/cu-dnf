@@ -126,4 +126,30 @@ pub fn format_size(bytes: u64) -> String {
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
 
+    #[test]
+    fn test_format_size() {
+        assert_eq!(format_size(500), "500 B");
+        assert_eq!(format_size(1024), "1.00 K");
+        assert_eq!(format_size(1048576), "1.00 M");
+        assert_eq!(format_size(1073741824), "1.00 G");
+    }
+
+    #[test]
+    fn test_cache_stats_new() {
+        todo!()
+    }
+
+    #[test]
+    fn test_repo_cache_stats() {
+        todo!()
+    }
+
+    #[test]
+    fn test_cache_type_display() {
+        todo!()
+    }
+}
