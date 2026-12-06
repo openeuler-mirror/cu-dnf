@@ -85,7 +85,7 @@ impl PluginInstance {
     }
 
     pub fn hooks(&self) -> &[PluginHook] {
-        todo!()
+        &self.hooks
     }
 
     pub fn is_enabled(&self) -> bool {
