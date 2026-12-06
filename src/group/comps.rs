@@ -17,7 +17,8 @@ pub struct CompsParser;
 impl CompsParser {
     /// Parse comps.xml content
     pub fn parse(content: &[u8]) -> Result<Comps> {
-        todo!()
+        let mut parser = CompsParserInner::new();
+        parser.parse(content)
     }
 }
 
