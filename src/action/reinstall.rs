@@ -192,7 +192,24 @@ impl ReinstallAction {
     /// 对齐 dnf `base.reinstall('*')`，它按 NEVRA 精确匹配可用包；仓库里已经没有
     /// 对应版本的包会被跳过（dnf 输出 `Installed package X not available.`）。
     fn reinstallable_packages(&self) -> Vec<String> {
-        todo!()
+        let mut names: Vec<String> = self
+            .solver
+            .installed
+            .all()
+            .into_iter()
+            .filter(|installed| {
+                self.solver
+                    .available
+                    .find_by_name(&installed.nevra.name)
+                    .iter()
+                    .any(|candidate| candidate.nevra.compare(&installed.nevra) == Ordering::Equal)
+            })
+            .map(|installed| installed.nevra.name.clone())
+            .collect();
+
+        names.sort();
+        names.dedup();
+        names
     }
 }
 
