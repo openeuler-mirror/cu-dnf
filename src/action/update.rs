@@ -1226,16 +1226,26 @@ mod tests {
 
     #[test]
     fn test_upgrade_result_obsoleted_count() {
-        todo!()
+        let result = UpgradeResult {
+            success: true,
+            transaction: Transaction::new(),
+            obsoleted: vec!["old-pkg".to_string()],
+            problems: vec![],
+        };
+        assert_eq!(result.obsoleted_count(), 1);
     }
 
     #[test]
     fn test_upgrade_result_using_nothing_to_do() {
-        todo!()
+        let result = UpgradeResult::nothing_to_do();
+        // 使用 upgrade_count() 方法检查是否为空
+        assert_eq!(result.upgrade_count(), 0);
     }
 
     #[test]
     fn test_update_result_using_nothing_to_do() {
-        todo!()
+        let result = UpdateResult::nothing_to_do();
+        // 使用 update_count() 方法检查是否为空
+        assert_eq!(result.update_count(), 0);
     }
 }
