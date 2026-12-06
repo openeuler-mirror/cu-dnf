@@ -332,7 +332,7 @@ impl Comps {
 
     /// Get group by ID
     pub fn get_group(&self, id: &str) -> Option<&PackageGroup> {
-        todo!()
+        self.groups.iter().find(|g| g.id == id)
     }
 
     /// Get environment by ID
