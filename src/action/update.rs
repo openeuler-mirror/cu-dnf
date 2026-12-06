@@ -691,17 +691,17 @@ impl UpgradeResult {
 
     /// 获取安装/升级计数
     pub fn upgrade_count(&self) -> usize {
-        todo!()
+        self.transaction.install_count + self.transaction.upgrade_count
     }
 
     /// 获取删除计数
     pub fn remove_count(&self) -> usize {
-        todo!()
+        self.transaction.remove_count
     }
 
     /// 获取废弃计数
     pub fn obsoleted_count(&self) -> usize {
-        todo!()
+        self.obsoleted.len()
     }
 
     /// 摘要
