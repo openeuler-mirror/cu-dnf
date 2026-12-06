@@ -93,7 +93,7 @@ impl PluginInstance {
     }
 
     pub fn set_enabled(&mut self, enabled: bool) {
-        todo!()
+        self.enabled = enabled;
     }
 
     pub fn id(&self) -> &str {
