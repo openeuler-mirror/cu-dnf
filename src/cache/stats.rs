@@ -155,6 +155,8 @@ mod tests {
 
     #[test]
     fn test_cache_type_display() {
-        todo!()
+        assert_eq!(CacheType::Metadata.to_string(), "metadata");
+        assert_eq!(CacheType::Packages.to_string(), "packages");
+        assert_eq!(CacheType::Db.to_string(), "dbcache");
     }
 }
