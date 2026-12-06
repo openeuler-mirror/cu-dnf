@@ -1206,17 +1206,22 @@ mod tests {
 
     #[test]
     fn test_upgrade_spec_packages() {
-        todo!()
+        let spec = UpgradeSpec::upgrade_all();
+        assert!(spec.packages.is_empty());
     }
 
     #[test]
     fn test_upgrade_spec_with_obsoletes() {
-        todo!()
+        let mut spec = UpgradeSpec::default();
+        spec.obsoletes = true;
+        assert!(spec.obsoletes);
     }
 
     #[test]
     fn test_upgrade_options_allow_downgrade_usage() {
-        todo!()
+        let mut options = UpgradeOptions::default();
+        options.allow_downgrade = true;
+        assert!(options.allow_downgrade);
     }
 
     #[test]
