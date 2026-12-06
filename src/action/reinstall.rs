@@ -505,18 +505,40 @@ mod tests {
     /// 不带 `--all` 且没给包名时报「未指定包」
     #[test]
     fn test_reinstall_without_packages() {
-        todo!()
+        let action = reinstall_action(&[("vim", "9.1")], &[("vim", "9.1")]);
+
+        let err = action
+            .execute(&ReinstallSpec::reinstall_packages(Vec::new()))
+            .unwrap_err();
+        assert!(err.to_string().contains("No packages specified for reinstall"));
     }
 
     /// 仓库里没有同版本时报「已安装的版本不可用」，而不是给出空事务
     #[test]
     fn test_reinstall_rejects_version_not_available() {
-        todo!()
+        let action = reinstall_action(&[("vim", "9.1")], &[("vim", "9.0")]);
+
+        let err = action
+            .execute(&ReinstallSpec::reinstall_packages(vec!["vim".to_string()]))
+            .unwrap_err();
+        assert!(err.to_string().contains("not available"));
     }
 
     /// 包未安装时报「未安装」，仓库里也没有时报「无匹配」
     #[test]
     fn test_reinstall_rejects_not_installed() {
-        todo!()
+        let action = reinstall_action(&[], &[("vim", "9.1")]);
+
+        let err = action
+            .execute(&ReinstallSpec::reinstall_packages(vec!["vim".to_string()]))
+            .unwrap_err();
+        assert!(err.to_string().contains("but not installed"));
+
+        let err = action
+            .execute(&ReinstallSpec::reinstall_packages(vec![
+                "unknown".to_string()
+            ]))
+            .unwrap_err();
+        assert!(err.to_string().contains("No match for argument"));
     }
 }
