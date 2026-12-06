@@ -40,7 +40,17 @@ struct CompsParserInner {
 
 impl CompsParserInner {
     fn new() -> Self {
-        todo!()
+        Self {
+            groups: HashMap::new(),
+            environments: HashMap::new(),
+            languages: HashMap::new(),
+            current_group: None,
+            current_env: None,
+            current_lang: None,
+            current_text: String::new(),
+            in_package: false,
+            in_group_package: false,
+        }
     }
 
     fn parse(&mut self, content: &[u8]) -> Result<Comps> {
