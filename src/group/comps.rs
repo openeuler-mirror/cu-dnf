@@ -452,7 +452,14 @@ impl EnvironmentGroup {
 
 impl fmt::Display for EnvironmentGroup {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        todo!()
+        write!(
+            f,
+            "{} ({}) - {} required groups, {} optional groups",
+            self.name,
+            self.id,
+            self.groups.len(),
+            self.optional_groups.len()
+        )
     }
 }
 
@@ -469,7 +476,13 @@ pub struct LanguageGroup {
 
 impl fmt::Display for LanguageGroup {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        todo!()
+        write!(
+            f,
+            "{} ({}) - {} languages",
+            self.name,
+            self.id,
+            self.languages.len()
+        )
     }
 }
 
@@ -498,4 +511,30 @@ impl GroupPackage {
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
 
+    #[test]
+    fn test_empty_comps() {
+        let comps = Comps::new();
+        assert!(comps.groups.is_empty());
+        assert!(comps.environments.is_empty());
+        assert!(comps.languages.is_empty());
+    }
+
+    #[test]
+    fn test_package_group() {
+        todo!()
+    }
+
+    #[test]
+    fn test_group_package() {
+        todo!()
+    }
+
+    #[test]
+    fn test_environment_group() {
+        todo!()
+    }
+}
