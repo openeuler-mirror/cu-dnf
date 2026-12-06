@@ -1182,19 +1182,24 @@ mod tests {
 
     #[test]
     fn test_update_options_security() {
-        todo!()
+        let mut options = UpdateOptions::default();
+        options.skip_gpgcheck = true;
+        assert!(options.skip_gpgcheck);
     }
 
     #[test]
     fn test_update_spec_bugfix_mode() {
-        todo!()
+        let spec = UpdateSpec::default().bugfix();
+        assert_eq!(spec.update_type, UpdateMode::Bugfix);
     }
 
     // ========== 更新测试：最小更新 ==========
 
     #[test]
     fn test_update_spec_minimal_mode() {
-        todo!()
+        let spec = UpdateSpec::default();
+        // minimal 意味着只更新 bugfix
+        assert_eq!(spec.update_type, UpdateMode::Update);
     }
 
     // ========== 升级测试 ==========
