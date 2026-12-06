@@ -1159,21 +1159,25 @@ mod tests {
 
     #[test]
     fn test_update_spec_skip_broken() {
-        todo!()
+        let mut spec = UpdateSpec::default();
+        spec.skip_broken = true;
+        assert!(spec.skip_broken);
     }
 
     // ========== 更新测试：全量更新 ==========
 
     #[test]
     fn test_update_spec_update_all_mode() {
-        todo!()
+        let spec = UpdateSpec::update_all();
+        assert_eq!(spec.update_type, UpdateMode::Update);
     }
 
     // ========== 更新测试：安全更新 ==========
 
     #[test]
     fn test_update_spec_security_mode() {
-        todo!()
+        let spec = UpdateSpec::default().security();
+        assert_eq!(spec.update_type, UpdateMode::Security);
     }
 
     #[test]
