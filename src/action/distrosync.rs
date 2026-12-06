@@ -280,16 +280,21 @@ mod tests {
 
     #[test]
     fn test_distrosync_action_new() {
-        todo!()
+        let action = DistroSyncAction::new(DistroSyncOptions::default());
+        assert!(!action.options.allow_erasing);
     }
 
     #[test]
     fn test_distrosync_result_nothing_to_do() {
-        todo!()
+        let result = DistroSyncResult::nothing_to_do();
+        assert!(result.success);
+        assert_eq!(result.sync_count(), 0);
     }
 
     #[test]
     fn test_distrosync_result_summary() {
-        todo!()
+        let result = DistroSyncResult::nothing_to_do();
+        let summary = result.summary();
+        assert!(summary.contains("complete"));
     }
 }
