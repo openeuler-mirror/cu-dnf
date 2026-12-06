@@ -273,7 +273,18 @@ struct EnvironmentGroupBuilder {
 
 impl EnvironmentGroupBuilder {
     fn build(self) -> Option<EnvironmentGroup> {
-        todo!()
+        if self.id.is_empty() {
+            return None;
+        }
+        Some(EnvironmentGroup {
+            id: self.id,
+            name: self.name,
+            description: self.description,
+            summary: self.summary,
+            groups: self.groups,
+            optional_groups: self.optional_groups,
+            visible: self.visible,
+        })
     }
 }
 
