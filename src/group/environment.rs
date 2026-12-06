@@ -11,7 +11,7 @@ pub struct EnvGroupManager;
 impl EnvGroupManager {
     /// Create a new environment group manager
     pub fn new() -> Self {
-        todo!()
+        Self
     }
 
     /// Get all required groups for an environment
