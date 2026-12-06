@@ -245,4 +245,77 @@ impl MakeCacheResult {
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::config::{Config, MainConfig, Vars};
+    use std::path::Path;
+    use tempfile::TempDir;
 
+    fn maker_in(dir: &Path, timer_sync: i64, metadata_expire: u32) -> CacheMaker {
+        let main = MainConfig {
+            cachedir: dir.to_path_buf(),
+            metadata_timer_sync: timer_sync,
+            metadata_expire,
+            ..Default::default()
+        };
+        let config = Config {
+            main,
+            repos: Vec::new(),
+            vars: Vars::new(),
+            config_file: dir.join("dnf.conf"),
+            repos_dir: dir.join("yum.repos.d"),
+            refresh: false,
+            installroot: None,
+            unmatched_repos: Vec::new(),
+            disable_excludes: Vec::new(),
+        };
+
+        CacheMaker::new(config).unwrap()
+    }
+
+    #[test]
+    fn test_make_cache_result() {
+        todo!()
+    }
+
+    #[test]
+    fn test_timer_decision_is_disabled_when_sync_is_zero() {
+        todo!()
+    }
+
+    #[test]
+    fn test_timer_decision_is_due_without_any_record() {
+        todo!()
+    }
+
+    #[test]
+    fn test_timer_decision_recently_refreshed() {
+        todo!()
+    }
+
+    #[test]
+    fn test_timer_decision_due_after_the_period() {
+        todo!()
+    }
+
+    #[test]
+    fn test_timer_decision_falls_back_to_file_mtime() {
+        todo!()
+    }
+
+    #[test]
+    fn test_only_timer_records_last_makecache() {
+        todo!()
+    }
+
+    #[test]
+    fn test_timer_refreshes_repos_expiring_within_the_period() {
+        todo!()
+    }
+
+    #[test]
+    fn test_cache_is_invalid_without_repomd() {
+        todo!()
+    }
+}
