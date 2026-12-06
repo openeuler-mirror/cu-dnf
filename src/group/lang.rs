@@ -12,7 +12,7 @@ pub struct LangGroupManager;
 impl LangGroupManager {
     /// Create a new language group manager
     pub fn new() -> Self {
-        todo!()
+        Self
     }
 
     /// Get language codes for a language group
