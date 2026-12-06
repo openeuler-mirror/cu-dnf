@@ -275,7 +275,62 @@ impl CacheCleaner {
 
     /// Clean expired cache (markers only)
     fn clean_expire_cache(&self) -> Result<CleanResult> {
-        todo!()
+        let mut result = CleanResult::default();
+
+        // Remove cacheExpired marker files
+        if let Ok(entries) = fs::read_dir(&self.cache_dir) {
+            for entry in entries.flatten() {
+                let path = entry.path();
+                let filename = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
+
+                if filename.contains("cacheExpired") || filename == "lastupdate" {
+                    if let Ok(meta) = fs::metadata(&path) {
+                        let size = if meta.is_file() { meta.len() } else { 0 };
+                        let remove_fn = if meta.is_dir() {
+                            fs::remove_dir_all
+                        } else {
+                            fs::remove_file
+                        };
+                        if remove_fn(&path).is_ok() {
+                            if meta.is_dir() {
+                                result.dirs_removed += 1;
+                            } else {
+                                result.files_removed += 1;
+                            }
+                            result.bytes_freed += size;
+                        }
+                    }
+                }
+            }
+        }
+
+        // Also check in repo subdirectories
+        let repo_dir = self.cache_dir.join("repo");
+        if repo_dir.exists() {
+            if let Ok(entries) = fs::read_dir(&repo_dir) {
+                for entry in entries.flatten() {
+                    let path = entry.path();
+                    if path.is_dir() {
+                        if let Ok(subentries) = fs::read_dir(&path) {
+                            for subentry in subentries.flatten() {
+                                let filename = subentry.file_name().to_string_lossy().to_string();
+                                if filename.contains("cacheExpired") || filename == "lastupdate" {
+                                    if let Ok(meta) = fs::metadata(subentry.path()) {
+                                        let size = if meta.is_file() { meta.len() } else { 0 };
+                                        if fs::remove_file(subentry.path()).is_ok() {
+                                            result.files_removed += 1;
+                                            result.bytes_freed += size;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Ok(result)
     }
 
     /// Calculate directory size
