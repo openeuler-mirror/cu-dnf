@@ -42,7 +42,7 @@ pub trait Plugin: Send + Sync {
     /// 初始化插件
     /// 在插件加载后、注册钩子前调用
     fn init(&self, _context: &PluginContext) -> Result<()> {
-        todo!()
+        Ok(())
     }
 
     /// 注册插件钩子
