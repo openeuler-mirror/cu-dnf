@@ -406,13 +406,19 @@ impl PackageGroup {
 
     /// Get all packages (including optional)
     pub fn all_packages(&self) -> Vec<&GroupPackage> {
-        todo!()
+        self.packages.iter().collect()
     }
 }
 
 impl fmt::Display for PackageGroup {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        todo!()
+        write!(
+            f,
+            "{} ({}) - {} packages",
+            self.name,
+            self.id,
+            self.packages.len()
+        )
     }
 }
 
@@ -438,7 +444,9 @@ pub struct EnvironmentGroup {
 impl EnvironmentGroup {
     /// Get all groups (required + optional)
     pub fn all_groups(&self) -> Vec<&str> {
-        todo!()
+        let mut all = self.groups.iter().map(|s| s.as_str()).collect::<Vec<_>>();
+        all.extend(self.optional_groups.iter().map(|s| s.as_str()));
+        all
     }
 }
 
