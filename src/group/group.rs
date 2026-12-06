@@ -120,7 +120,7 @@ impl GroupManager {
 
 impl Default for GroupManager {
     fn default() -> Self {
-        todo!()
+        Self::new()
     }
 }
 
