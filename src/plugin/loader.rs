@@ -59,7 +59,9 @@ pub struct LoaderManager {
 
 impl LoaderManager {
     pub fn new() -> Self {
-        todo!()
+        Self {
+            loaders: std::collections::HashMap::new(),
+        }
     }
 
     /// 加载插件
