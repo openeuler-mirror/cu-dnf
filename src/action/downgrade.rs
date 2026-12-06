@@ -641,18 +641,48 @@ mod tests {
     /// 指定了目标版本但包未安装时报错
     #[test]
     fn test_resolve_requests_rejects_not_installed() {
-        todo!()
+        let mut action = DowngradeAction::new(DowngradeOptions::default());
+        action.load_available(vec![downgrade_solvable(0, "pkg", "1.0", "1")]);
+
+        let err = action
+            .resolve_requests(&DowngradeSpec::downgrade_packages(vec![
+                "pkg-1.0".to_string()
+            ]))
+            .unwrap_err();
+        assert!(err.to_string().contains("but not installed"));
     }
 
     /// `downgrade pkg-1.0` 精确降到 1.0，而不是默认的「降一级」1.5
     #[test]
     fn test_downgrade_to_specified_version() {
-        todo!()
+        let action = downgrade_action("2.0", &["1.0", "1.5", "2.0", "3.0"]);
+
+        let spec = DowngradeSpec::downgrade_to(vec!["pkg-1.0".to_string()], "1.0");
+        let result = action.execute(&spec).unwrap();
+
+        let item = result
+            .transaction
+            .items
+            .iter()
+            .find(|i| i.nevra.name == "pkg")
+            .expect("pkg should be in the transaction");
+        assert_eq!(item.nevra.version, "1.0");
     }
 
     /// 未指定目标版本时降到低于已安装版本的最高版本（dnf 默认的降一级）
     #[test]
     fn test_downgrade_without_target_picks_next_lower() {
-        todo!()
+        let action = downgrade_action("2.0", &["1.0", "1.5", "2.0"]);
+
+        let spec = DowngradeSpec::downgrade_packages(vec!["pkg".to_string()]);
+        let result = action.execute(&spec).unwrap();
+
+        let item = result
+            .transaction
+            .items
+            .iter()
+            .find(|i| i.nevra.name == "pkg")
+            .expect("pkg should be in the transaction");
+        assert_eq!(item.nevra.version, "1.5");
     }
 }
