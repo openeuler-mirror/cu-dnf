@@ -100,7 +100,19 @@ impl CacheStats {
 
 /// Format size in bytes as human-readable string
 pub fn format_size(bytes: u64) -> String {
-    todo!()
+    const KB: u64 = 1024;
+    const MB: u64 = KB * 1024;
+    const GB: u64 = MB * 1024;
+
+    if bytes >= GB {
+        format!("{:.2} G", bytes as f64 / GB as f64)
+    } else if bytes >= MB {
+        format!("{:.2} M", bytes as f64 / MB as f64)
+    } else if bytes >= KB {
+        format!("{:.2} K", bytes as f64 / KB as f64)
+    } else {
+        format!("{} B", bytes)
+    }
 }
 
 
