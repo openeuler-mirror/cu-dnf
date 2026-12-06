@@ -347,7 +347,7 @@ impl Comps {
 
     /// Get all visible groups
     pub fn visible_groups(&self) -> Vec<&PackageGroup> {
-        todo!()
+        self.groups.iter().filter(|g| g.visible).collect()
     }
 
     /// Get all visible environments
