@@ -3,9 +3,10 @@
 //! This module provides functionality for managing DNF cache,
 //! including cleaning cache and generating metadata cache.
 
+pub mod cleaner;
 pub mod maker;
 
-
+pub use cleaner::{CacheCleaner, CleanCommand, CleanResult};
 pub use maker::{CacheMaker, TimerDecision};
 
 
