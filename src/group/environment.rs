@@ -104,7 +104,7 @@ impl EnvInstallResult {
 
     /// Get total groups installed
     pub fn total_installed(&self) -> usize {
-        todo!()
+        self.installed_groups.len()
     }
 }
 
