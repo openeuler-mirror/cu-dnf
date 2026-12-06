@@ -154,7 +154,16 @@ impl CacheMaker {
     }
 
     fn write_timestamp(&self, file_name: &str) -> Result<()> {
-        todo!()
+        let timestamp_file = self.cache_dir.join(file_name);
+        let timestamp = now_secs().to_string();
+
+        // Ensure directory exists
+        if let Some(parent) = timestamp_file.parent() {
+            std::fs::create_dir_all(parent)?;
+        }
+
+        std::fs::write(timestamp_file, timestamp)?;
+        Ok(())
     }
 
     /// Get cache directory path
