@@ -262,7 +262,8 @@ impl DowngradeAction {
 
     /// 该包名是否真实存在（已安装或仓库可用）
     fn known_package(&self, name: &str) -> bool {
-        todo!()
+        !self.solver.installed.find_by_name(name).is_empty()
+            || !self.solver.available.find_by_name(name).is_empty()
     }
 
     /// 查找已安装的包
