@@ -35,7 +35,28 @@ impl PluginLoader {
 
     /// 验证插件路径安全性
     fn validate_plugin_path(path: &Path) -> Result<()> {
-        todo!()
+        // 获取插件目录
+        let plugin_dirs = Self::get_plugin_dirs();
+
+        // 检查插件是否在允许的目录中
+        let path_canonical = path.canonicalize()
+            .map_err(|e| Error::Plugin(format!("Invalid plugin path: {}", e)))?;
+
+        for dir in &plugin_dirs {
+            let dir_canonical = match dir.canonicalize() {
+                Ok(c) => c,
+                Err(_) => continue,
+            };
+
+            if path_canonical.starts_with(&dir_canonical) {
+                return Ok(());
+            }
+        }
+
+        Err(Error::Plugin(format!(
+            "Plugin must be in one of: {:?}",
+            plugin_dirs
+        )))
     }
 
     /// 获取允许加载插件的目录列表
