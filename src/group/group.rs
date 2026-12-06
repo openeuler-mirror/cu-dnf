@@ -49,7 +49,8 @@ impl GroupManager {
 
     /// Load comps from raw content
     pub fn load_from_content(&mut self, content: &[u8]) -> Result<()> {
-        todo!()
+        self.comps = CompsParser::parse(content)?;
+        Ok(())
     }
 
     /// Set comps data directly
