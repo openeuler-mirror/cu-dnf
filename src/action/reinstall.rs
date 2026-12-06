@@ -30,7 +30,10 @@ impl Default for ReinstallSpec {
 impl ReinstallSpec {
     /// 创建重装指定包的规格
     pub fn reinstall_packages(packages: Vec<String>) -> Self {
-        todo!()
+        Self {
+            packages,
+            ..Default::default()
+        }
     }
 
     /// 创建重装所有已安装包的规格（`reinstall --all`）
