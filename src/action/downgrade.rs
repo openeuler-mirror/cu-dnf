@@ -235,7 +235,29 @@ impl DowngradeAction {
     /// `pkg-1.0-1.x86_64` 都能识别。包名自身带 `-`（如 `foo-bar-2.0`）时，
     /// 用真实的已安装/可用包名消歧，取最长的已知包名前缀。
     fn split_spec(&self, spec: &str) -> (String, Option<String>) {
-        todo!()
+        let spec = spec.trim();
+
+        // 剥离架构后缀（`pkg.x86_64`、`pkg-1.0-1.x86_64`）
+        let base = match spec.rsplit_once('.') {
+            Some((head, tail)) if is_known_arch(tail) => head,
+            _ => spec,
+        };
+
+        // 规格本身就是包名
+        if self.known_package(base) {
+            return (base.to_string(), None);
+        }
+
+        // 从右往左切出 `name-version[-release]`
+        let dashes: Vec<usize> = base.match_indices('-').map(|(i, _)| i).collect();
+        for idx in dashes.iter().rev() {
+            let name = &base[..*idx];
+            if self.known_package(name) {
+                return (name.to_string(), Some(base[idx + 1..].to_string()));
+            }
+        }
+
+        (base.to_string(), None)
     }
 
     /// 该包名是否真实存在（已安装或仓库可用）
