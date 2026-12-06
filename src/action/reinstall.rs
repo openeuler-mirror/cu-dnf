@@ -1,0 +1,164 @@
+//! Reinstall action implementation
+//!
+//! This module implements the `dnf reinstall` command functionality.
+
+use crate::error::{CuDnfError, Result};
+use crate::solver::{DependencySolver, Solvable, SolveJob, SolverConfig, Transaction};
+use std::cmp::Ordering;
+
+/// 重装规格
+#[derive(Debug, Clone)]
+pub struct ReinstallSpec {
+    /// 包名列表
+    pub packages: Vec<String>,
+    /// 是否跳过损坏的包
+    pub skip_broken: bool,
+    /// 重装所有已安装的包（`reinstall --all`）
+    pub all: bool,
+}
+
+impl Default for ReinstallSpec {
+    fn default() -> Self {
+        todo!()
+    }
+}
+
+impl ReinstallSpec {
+    /// 创建重装指定包的规格
+    pub fn reinstall_packages(packages: Vec<String>) -> Self {
+        todo!()
+    }
+
+    /// 创建重装所有已安装包的规格（`reinstall --all`）
+    pub fn reinstall_all() -> Self {
+        todo!()
+    }
+}
+
+/// 重装动作选项
+#[derive(Debug, Clone)]
+pub struct ReinstallOptions {
+    /// 是否允许删除其他包来解决依赖
+    pub allow_erasing: bool,
+    /// 是否跳过损坏的包
+    pub skip_broken: bool,
+    /// 是否仅下载不安装
+    pub download_only: bool,
+    /// 下载目录
+    pub destdir: Option<std::path::PathBuf>,
+    /// 是否安装建议的依赖
+    pub install_recommends: bool,
+    /// 是否安装弱依赖
+    pub install_weak_deps: bool,
+    /// 是否跳过 GPG 检查
+    pub skip_gpgcheck: bool,
+    /// 是否输出求解器调试信息
+    pub debug_solver: bool,
+}
+
+impl Default for ReinstallOptions {
+    fn default() -> Self {
+        todo!()
+    }
+}
+
+/// 重装动作
+pub struct ReinstallAction {
+    /// 重装选项
+    options: ReinstallOptions,
+    /// 依赖求解器
+    solver: DependencySolver,
+}
+
+impl ReinstallAction {
+    /// 设置求解策略（T-22：`--best` / `--nobest`）
+    pub fn with_policy(mut self, policy: crate::solver::SolverPolicy) -> Self {
+        todo!()
+    }
+
+    /// 创建新的重装动作
+    pub fn new(options: ReinstallOptions) -> Self {
+        todo!()
+    }
+
+    /// 加载已安装包
+    pub fn load_installed(&mut self, solvables: Vec<Solvable>) {
+        todo!()
+    }
+
+    /// 加载可用包
+    pub fn load_available(&mut self, solvables: Vec<Solvable>) {
+        todo!()
+    }
+
+    /// 执行重装
+    pub fn execute(&self, spec: &ReinstallSpec) -> Result<ReinstallResult> {
+        todo!()
+    }
+
+    /// 解析重装规格
+    pub fn parse_spec(spec: &str) -> ReinstallSpec {
+        todo!()
+    }
+
+    /// 批量解析重装规格
+    pub fn parse_specs(specs: &[String]) -> ReinstallSpec {
+        todo!()
+    }
+
+    /// 校验包能否重装：必须已安装，且仓库里存在完全相同的 NEVRA
+    ///
+    /// 与 dnf `base.reinstall()` 抛出的 `PackagesNotInstalledError` /
+    /// `PackagesNotAvailableError` 同口径，避免给出空事务让用户白确认一次。
+    fn check_reinstallable(&self, name: &str) -> Result<()> {
+        todo!()
+    }
+
+    /// 查找已安装的包
+    fn find_installed(&self, name: &str) -> Option<Solvable> {
+        todo!()
+    }
+
+    /// `reinstall --all`：所有「仓库里仍存在完全相同版本」的已安装包
+    ///
+    /// 对齐 dnf `base.reinstall('*')`，它按 NEVRA 精确匹配可用包；仓库里已经没有
+    /// 对应版本的包会被跳过（dnf 输出 `Installed package X not available.`）。
+    fn reinstallable_packages(&self) -> Vec<String> {
+        todo!()
+    }
+}
+
+/// 重装结果
+#[derive(Debug, Clone)]
+pub struct ReinstallResult {
+    /// 是否成功
+    pub success: bool,
+    /// 事务
+    pub transaction: Transaction,
+    /// 问题列表
+    pub problems: Vec<String>,
+}
+
+impl ReinstallResult {
+    /// 获取重装计数
+    pub fn reinstall_count(&self) -> usize {
+        todo!()
+    }
+
+    /// 获取安装计数
+    pub fn install_count(&self) -> usize {
+        todo!()
+    }
+
+    /// 获取删除计数
+    pub fn remove_count(&self) -> usize {
+        todo!()
+    }
+
+    /// 摘要
+    pub fn summary(&self) -> String {
+        todo!()
+    }
+}
+
+
