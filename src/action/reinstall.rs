@@ -38,7 +38,10 @@ impl ReinstallSpec {
 
     /// 创建重装所有已安装包的规格（`reinstall --all`）
     pub fn reinstall_all() -> Self {
-        todo!()
+        Self {
+            all: true,
+            ..Default::default()
+        }
     }
 }
 
