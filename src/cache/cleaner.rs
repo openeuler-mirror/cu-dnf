@@ -28,7 +28,20 @@ impl CleanCommand {
         dbcache: bool,
         expire_cache: bool,
     ) -> Self {
-        todo!()
+        if all {
+            CleanCommand::All
+        } else if metadata {
+            CleanCommand::Metadata
+        } else if packages {
+            CleanCommand::Packages
+        } else if dbcache {
+            CleanCommand::DbCache
+        } else if expire_cache {
+            CleanCommand::ExpireCache
+        } else {
+            // Default to all if no specific option is provided
+            CleanCommand::All
+        }
     }
 }
 
