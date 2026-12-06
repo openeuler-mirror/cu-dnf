@@ -150,7 +150,7 @@ impl CacheMaker {
 
     /// Update last cache time
     fn update_last_makecache(&self) -> Result<()> {
-        todo!()
+        self.write_timestamp(LAST_MAKERCACHE_FILE)
     }
 
     fn write_timestamp(&self, file_name: &str) -> Result<()> {
