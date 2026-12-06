@@ -60,7 +60,7 @@ pub trait Plugin: Send + Sync {
     /// 清理插件资源
     /// 在插件卸载前调用
     fn cleanup(&self, _context: &PluginContext) -> Result<()> {
-        todo!()
+        Ok(())
     }
 }
 
