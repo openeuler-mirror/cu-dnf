@@ -268,7 +268,11 @@ impl DowngradeAction {
 
     /// 查找已安装的包
     fn find_installed(&self, name: &str) -> Option<Solvable> {
-        todo!()
+        self.solver
+            .installed
+            .find_by_name(name)
+            .first()
+            .map(|solvable| (*solvable).clone())
     }
 }
 
