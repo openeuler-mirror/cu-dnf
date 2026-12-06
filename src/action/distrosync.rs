@@ -258,17 +258,24 @@ mod tests {
 
     #[test]
     fn test_distrosync_spec_sync_all() {
-        todo!()
+        let spec = DistroSyncSpec::sync_all();
+        assert!(spec.packages.is_empty());
     }
 
     #[test]
     fn test_distrosync_spec_sync_packages() {
-        todo!()
+        let spec = DistroSyncSpec::sync_packages(vec!["vim".to_string(), "bash".to_string()]);
+        assert_eq!(spec.packages.len(), 2);
     }
 
     #[test]
     fn test_distrosync_options_default() {
-        todo!()
+        let options = DistroSyncOptions::default();
+        assert!(!options.allow_erasing);
+        assert!(!options.skip_broken);
+        assert!(!options.download_only);
+        assert!(options.install_recommends);
+        assert!(!options.install_weak_deps);
     }
 
     #[test]
