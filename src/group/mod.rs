@@ -6,6 +6,7 @@
 pub mod comps;
 pub mod environment;
 pub mod group;
+pub mod lang;
 
 pub use comps::{Comps, CompsParser, EnvironmentGroup, GroupPackage, LanguageGroup, PackageGroup};
 pub use group::GroupManager;
