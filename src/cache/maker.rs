@@ -305,17 +305,46 @@ mod tests {
 
     #[test]
     fn test_timer_decision_recently_refreshed() {
-        todo!()
+        let tmp = TempDir::new().unwrap();
+        let maker = maker_in(tmp.path(), 3600, 43200);
+        std::fs::write(
+            tmp.path().join(LAST_MAKERCACHE_FILE),
+            now_secs().to_string(),
+        )
+        .unwrap();
+
+        match maker.timer_decision() {
+            TimerDecision::RecentlyRefreshed { since_last } => assert!(since_last < 5),
+            other => panic!("unexpected decision: {:?}", other),
+        }
     }
 
     #[test]
     fn test_timer_decision_due_after_the_period() {
-        todo!()
+        let tmp = TempDir::new().unwrap();
+        let maker = maker_in(tmp.path(), 3600, 43200);
+        let two_hours_ago = now_secs() - 7200;
+        std::fs::write(
+            tmp.path().join(LAST_MAKERCACHE_FILE),
+            two_hours_ago.to_string(),
+        )
+        .unwrap();
+
+        assert_eq!(maker.timer_decision(), TimerDecision::Due);
+        assert!(maker.seconds_since_last_makecache().unwrap() >= 7200);
     }
 
     #[test]
     fn test_timer_decision_falls_back_to_file_mtime() {
-        todo!()
+        let tmp = TempDir::new().unwrap();
+        let maker = maker_in(tmp.path(), 3600, 43200);
+        // 文件内容不是时间戳时退回用文件年龄（dnf 用的是 file_age）
+        std::fs::write(tmp.path().join(LAST_MAKERCACHE_FILE), "not a timestamp").unwrap();
+
+        assert!(matches!(
+            maker.timer_decision(),
+            TimerDecision::RecentlyRefreshed { .. }
+        ));
     }
 
     #[test]
