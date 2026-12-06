@@ -168,7 +168,7 @@ impl DistroSyncResult {
 
     /// 获取升级计数
     pub fn upgrade_count(&self) -> usize {
-        todo!()
+        self.transaction.upgrade_count
     }
 
     /// 获取降级计数
