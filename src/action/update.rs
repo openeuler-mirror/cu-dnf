@@ -214,7 +214,39 @@ impl UpdateAction {
 
     /// 执行更新
     pub fn execute(&self, spec: &UpdateSpec) -> Result<UpdateResult> {
-        todo!()
+        // 1. 如果包列表为空，获取所有可更新的包
+        let packages = if spec.packages.is_empty() {
+            self.get_updatable_packages()?
+        } else {
+            spec.packages.clone()
+        };
+
+        if packages.is_empty() {
+            return Ok(UpdateResult::nothing_to_do());
+        }
+
+        // 2. 构建求解任务
+        let mut job = SolveJob::default();
+        job.update = packages;
+        job.allow_downgrade = self.options.allow_downgrade;
+        job.skip_broken = spec.skip_broken;
+        job.allow_erasing = self.options.allow_erasing;
+
+        // 3. 执行依赖求解
+        let solver_result = self.solver.solve(&job)?;
+
+        // 4. 构建更新结果
+        let problems: Vec<String> = solver_result
+            .problems
+            .iter()
+            .map(|p| p.description.clone())
+            .collect();
+
+        Ok(UpdateResult {
+            success: solver_result.success,
+            transaction: solver_result.transaction.clone(),
+            problems,
+        })
     }
 
     /// 获取所有可更新的包
@@ -540,7 +572,47 @@ impl UpgradeAction {
 
     /// 执行升级
     pub fn execute(&self, spec: &UpgradeSpec) -> Result<UpgradeResult> {
-        todo!()
+        // 1. 如果包列表为空，获取所有可升级的包
+        let packages = if spec.packages.is_empty() {
+            self.get_upgradable_packages()?
+        } else {
+            spec.packages.clone()
+        };
+
+        if packages.is_empty() {
+            return Ok(UpgradeResult::nothing_to_do());
+        }
+
+        // 2. 构建求解任务
+        let mut job = SolveJob::default();
+        job.update = packages;
+        job.allow_downgrade = self.options.allow_downgrade;
+        job.skip_broken = self.options.skip_broken;
+        job.allow_erasing = self.options.allow_erasing;
+
+        // 3. 执行依赖求解
+        let mut solver_result = self.solver.solve(&job)?;
+
+        // 4. 如果启用废弃处理，应用废弃规则
+        let obsoleted = if self.options.obsoletes && solver_result.success {
+            self.apply_obsoletes(&mut solver_result.transaction)?
+        } else {
+            Vec::new()
+        };
+
+        // 5. 构建升级结果
+        let problems: Vec<String> = solver_result
+            .problems
+            .iter()
+            .map(|p| p.description.clone())
+            .collect();
+
+        Ok(UpgradeResult {
+            success: solver_result.success,
+            transaction: solver_result.transaction,
+            obsoleted,
+            problems,
+        })
     }
 
     /// 获取所有可升级的包
@@ -706,7 +778,24 @@ impl UpgradeResult {
 
     /// 摘要
     pub fn summary(&self) -> String {
-        todo!()
+        if self.success {
+            format!(
+                "Upgrade complete!\n\
+                 Transaction Summary:\n\
+                 Install/Upgrade:  {}\n\
+                 Remove:   {}\n\
+                 Obsoleted: {}",
+                self.upgrade_count(),
+                self.remove_count(),
+                self.obsoleted_count()
+            )
+        } else {
+            format!(
+                "Upgrade failed!\n\
+                 Problems: {}",
+                self.problems.len()
+            )
+        }
     }
 }
 
