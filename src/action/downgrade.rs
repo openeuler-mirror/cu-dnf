@@ -142,7 +142,19 @@ impl DowngradeAction {
 
     /// 获取所有可降级的包（有更低版本可用的包）
     fn get_downgradable_packages(&self) -> Result<Vec<String>> {
-        todo!()
+        let mut downgradable = Vec::new();
+
+        for installed in self.solver.installed.all() {
+            let candidates = self.solver.available.find_by_name(&installed.nevra.name);
+            for candidate in candidates {
+                if candidate.nevra.compare(&installed.nevra) == std::cmp::Ordering::Less {
+                    downgradable.push(installed.nevra.name.clone());
+                    break;
+                }
+            }
+        }
+
+        Ok(downgradable)
     }
 
     /// 解析命令行给出的规格，并校验目标版本确实可以降级
