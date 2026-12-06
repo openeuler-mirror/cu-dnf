@@ -3,6 +3,7 @@
 //! This module provides the action implementations for package management operations.
 
 mod common;
+mod distrosync;
 mod download;
 mod downgrade;
 mod install;
@@ -11,7 +12,7 @@ mod remove;
 mod update;
 
 pub use common::ActionExecutor;
-
+pub use distrosync::{DistroSyncAction, DistroSyncOptions, DistroSyncResult, DistroSyncSpec};
 pub use download::{format_size, DownloadAction, DownloadItem, DownloadOptions, DownloadResult};
 pub use downgrade::{DowngradeAction, DowngradeOptions, DowngradeResult, DowngradeSpec};
 pub use install::{DownloadTask, InstallAction, InstallOptions, InstallSpec};
