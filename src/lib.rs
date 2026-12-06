@@ -10,6 +10,7 @@ pub mod error;
 pub mod group;
 pub mod logging;
 pub mod package;
+pub mod plugin;
 pub mod repo;
 pub mod rpm;
 pub mod solver;

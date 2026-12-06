@@ -1,0 +1,92 @@
+//! 插件 trait 定义
+
+use crate::error::Result;
+use crate::plugin::context::PluginContext;
+use crate::plugin::hooks::{HookResult, HookType, PluginHook};
+
+/// 插件元数据信息
+#[derive(Debug, Clone)]
+pub struct PluginMetadata {
+    /// 插件唯一标识符
+    pub id: String,
+    /// 插件名称
+    pub name: String,
+    /// 插件版本
+    pub version: String,
+    /// 插件描述
+    pub description: String,
+    /// 插件作者
+    pub author: String,
+    /// 插件优先级（数值越小优先级越高）
+    pub priority: i32,
+}
+
+impl PluginMetadata {
+    pub fn new(id: &str, name: &str, version: &str) -> Self {
+        todo!()
+    }
+}
+
+/// 插件 trait，定义插件生命周期方法
+pub trait Plugin: Send + Sync {
+    /// 获取插件元数据
+    fn metadata(&self) -> &PluginMetadata;
+
+    /// 初始化插件
+    /// 在插件加载后、注册钩子前调用
+    fn init(&self, _context: &PluginContext) -> Result<()> {
+        todo!()
+    }
+
+    /// 注册插件钩子
+    /// 返回插件想要监听的钩子列表
+    fn register_hooks(&self) -> Vec<PluginHook> {
+        todo!()
+    }
+
+    /// 插件就绪通知
+    /// 在所有插件初始化完成后调用
+    fn on_ready(&self, _context: &PluginContext) -> Result<()> {
+        todo!()
+    }
+
+    /// 清理插件资源
+    /// 在插件卸载前调用
+    fn cleanup(&self, _context: &PluginContext) -> Result<()> {
+        todo!()
+    }
+}
+
+/// 插件实例包装器
+pub struct PluginInstance {
+    metadata: PluginMetadata,
+    hooks: Vec<PluginHook>,
+    enabled: bool,
+}
+
+impl PluginInstance {
+    pub fn new(metadata: PluginMetadata, hooks: Vec<PluginHook>) -> Self {
+        todo!()
+    }
+
+    pub fn metadata(&self) -> &PluginMetadata {
+        todo!()
+    }
+
+    pub fn hooks(&self) -> &[PluginHook] {
+        todo!()
+    }
+
+    pub fn is_enabled(&self) -> bool {
+        todo!()
+    }
+
+    pub fn set_enabled(&mut self, enabled: bool) {
+        todo!()
+    }
+
+    pub fn id(&self) -> &str {
+        todo!()
+    }
+}
+
