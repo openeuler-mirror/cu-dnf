@@ -938,17 +938,22 @@ mod tests {
 
     #[test]
     fn test_upgrade_action_new() {
-        todo!()
+        let action = UpgradeAction::new(UpgradeOptions::default());
+        assert!(action.options.obsoletes);
     }
 
     #[test]
     fn test_update_result_nothing_to_do() {
-        todo!()
+        let result = UpdateResult::nothing_to_do();
+        assert!(result.success);
+        assert_eq!(result.update_count(), 0);
     }
 
     #[test]
     fn test_update_result_summary() {
-        todo!()
+        let result = UpdateResult::nothing_to_do();
+        let summary = result.summary();
+        assert!(summary.contains("complete"));
     }
 
     #[test]
