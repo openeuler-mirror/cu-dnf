@@ -87,7 +87,10 @@ impl GroupManager {
 
     /// Get installed groups
     pub fn installed_groups(&self) -> Vec<&PackageGroup> {
-        todo!()
+        self.installed_groups
+            .iter()
+            .filter_map(|id| self.comps.get_group(id))
+            .collect()
     }
 
     /// List available environments
