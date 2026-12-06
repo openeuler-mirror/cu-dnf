@@ -137,7 +137,51 @@ impl DowngradeAction {
 
     /// 执行降级
     pub fn execute(&self, spec: &DowngradeSpec) -> Result<DowngradeResult> {
-        todo!()
+        // 1. 解析规格：包名 + 可选的目标版本（`dnf downgrade pkg-1.0`）
+        let requests = self.resolve_requests(spec)?;
+
+        // 2. 没有给出包名时降级所有可降级的包
+        let (packages, targets) = if requests.is_empty() {
+            (self.get_downgradable_packages()?, HashMap::new())
+        } else {
+            let mut names = Vec::new();
+            let mut targets = HashMap::new();
+            for request in &requests {
+                if let Some(target) = &request.target_version {
+                    targets.insert(request.name.clone(), target.clone());
+                }
+                names.push(request.name.clone());
+            }
+            (names, targets)
+        };
+
+        if packages.is_empty() {
+            return Ok(DowngradeResult::nothing_to_do());
+        }
+
+        // 3. 构建求解任务（使用 downgrade 字段触发低版本选择）
+        let mut job = SolveJob::default();
+        job.downgrade = packages;
+        job.downgrade_targets = targets;
+        job.allow_downgrade = true;
+        job.skip_broken = spec.skip_broken;
+        job.allow_erasing = self.options.allow_erasing;
+
+        // 4. 执行依赖求解
+        let solver_result = self.solver.solve(&job)?;
+
+        // 5. 构建降级结果
+        let problems: Vec<String> = solver_result
+            .problems
+            .iter()
+            .map(|p| p.description.clone())
+            .collect();
+
+        Ok(DowngradeResult {
+            success: solver_result.success,
+            transaction: solver_result.transaction,
+            problems,
+        })
     }
 
     /// 获取所有可降级的包（有更低版本可用的包）
@@ -333,8 +377,177 @@ impl DowngradeResult {
 
     /// 摘要
     pub fn summary(&self) -> String {
-        todo!()
+        if self.success {
+            format!(
+                "Downgrade complete!\n\
+                 Transaction Summary:\n\
+                 Downgrade: {}\n\
+                 Install:   {}\n\
+                 Remove:    {}",
+                self.downgrade_count(),
+                self.install_count(),
+                self.remove_count()
+            )
+        } else {
+            format!(
+                "Downgrade failed!\n\
+                 Problems: {}",
+                self.problems.len()
+            )
+        }
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::package::Nevra;
 
+    fn downgrade_solvable(id: u64, name: &str, version: &str, release: &str) -> Solvable {
+        Solvable {
+            id,
+            nevra: Nevra {
+                name: name.to_string(),
+                epoch: 0,
+                version: version.to_string(),
+                release: release.to_string(),
+                arch: "x86_64".to_string(),
+            },
+            repo_id: "@System".to_string(),
+            requires: vec![],
+            provides: Vec::new(),
+            conflicts: Vec::new(),
+            obsoletes: Vec::new(),
+            recommends: Vec::new(),
+            suggests: Vec::new(),
+            supplements: Vec::new(),
+            enhances: Vec::new(),
+            installed: false,
+            local_path: None,
+            download_size: 0,
+            installed_size: 0,
+            location: None,
+            checksum: None,
+            update_type: crate::repo::UpdateType::default(),
+        }
+    }
+
+    /// 已安装 `installed_version`，仓库里有 `available_versions`
+    fn downgrade_action(installed_version: &str, available_versions: &[&str]) -> DowngradeAction {
+        todo!()
+    }
+
+    /// 裸包名降级：已安装且仓库无更低版本 → dnf 同款"已在最低版本"报错（T-44）
+    #[test]
+    fn test_downgrade_plain_spec_at_lowest_version_errors() {
+        todo!()
+    }
+
+    /// 裸包名降级：仓库里有更低版本 → 正常生成降级事务
+    #[test]
+    fn test_downgrade_plain_spec_with_lower_version_succeeds() {
+        todo!()
+    }
+
+    /// 裸包名降级：仓库里没有该包 → No match for argument
+    #[test]
+    fn test_downgrade_plain_spec_unknown_package_errors() {
+        todo!()
+    }
+
+    /// 裸包名降级：包在仓库可用但未安装 → dnf 同款提示
+    #[test]
+    fn test_downgrade_plain_spec_not_installed_errors() {
+        todo!()
+    }
+
+    #[test]
+    fn test_downgrade_spec_default() {
+        todo!()
+    }
+
+    #[test]
+    fn test_downgrade_spec_downgrade_all() {
+        todo!()
+    }
+
+    #[test]
+    fn test_downgrade_spec_downgrade_packages() {
+        todo!()
+    }
+
+    #[test]
+    fn test_downgrade_options_default() {
+        todo!()
+    }
+
+    #[test]
+    fn test_downgrade_action_new() {
+        todo!()
+    }
+
+    #[test]
+    fn test_downgrade_result_nothing_to_do() {
+        todo!()
+    }
+
+    #[test]
+    fn test_downgrade_result_summary() {
+        todo!()
+    }
+
+    // ========== 降级到指定目标版本（`dnf downgrade pkg-1.0`） ==========
+
+    #[test]
+    fn test_downgrade_spec_downgrade_to() {
+        todo!()
+    }
+
+    /// `pkg`、`pkg-1.0`、`pkg-1.0-1`、`pkg.x86_64` 都能拆出包名与目标版本
+    #[test]
+    fn test_split_spec() {
+        todo!()
+    }
+
+    /// `version` 与 `version-release` 两种写法都能匹配到候选
+    #[test]
+    fn test_matches_evr() {
+        todo!()
+    }
+
+    /// 规格里带版本时解析出目标版本，不带时为 `None`（降到下一个更低版本）
+    #[test]
+    fn test_resolve_requests() {
+        todo!()
+    }
+
+    /// 目标版本在仓库里不存在时报错，而不是生成一个空事务
+    #[test]
+    fn test_resolve_requests_rejects_unknown_version() {
+        todo!()
+    }
+
+    /// 目标版本不低于已安装版本时报错（dnf: 已是最低版本）
+    #[test]
+    fn test_resolve_requests_rejects_higher_version() {
+        todo!()
+    }
+
+    /// 指定了目标版本但包未安装时报错
+    #[test]
+    fn test_resolve_requests_rejects_not_installed() {
+        todo!()
+    }
+
+    /// `downgrade pkg-1.0` 精确降到 1.0，而不是默认的「降一级」1.5
+    #[test]
+    fn test_downgrade_to_specified_version() {
+        todo!()
+    }
+
+    /// 未指定目标版本时降到低于已安装版本的最高版本（dnf 默认的降一级）
+    #[test]
+    fn test_downgrade_without_target_picks_next_lower() {
+        todo!()
+    }
+}
