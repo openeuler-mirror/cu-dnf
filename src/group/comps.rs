@@ -337,7 +337,7 @@ impl Comps {
 
     /// Get environment by ID
     pub fn get_environment(&self, id: &str) -> Option<&EnvironmentGroup> {
-        todo!()
+        self.environments.iter().find(|e| e.id == id)
     }
 
     /// Get language by ID
