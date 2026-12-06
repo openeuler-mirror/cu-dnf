@@ -82,7 +82,13 @@ impl CacheCleaner {
 
     /// Execute clean operation
     pub fn clean(&self, command: CleanCommand) -> Result<CleanResult> {
-        todo!()
+        match command {
+            CleanCommand::All => self.clean_all(),
+            CleanCommand::Metadata => self.clean_metadata(),
+            CleanCommand::Packages => self.clean_packages(),
+            CleanCommand::DbCache => self.clean_dbcache(),
+            CleanCommand::ExpireCache => self.clean_expire_cache(),
+        }
     }
 
     /// Clean all cache
