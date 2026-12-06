@@ -237,7 +237,7 @@ impl ReinstallResult {
 
     /// 获取删除计数
     pub fn remove_count(&self) -> usize {
-        todo!()
+        self.transaction.remove_count
     }
 
     /// 摘要
