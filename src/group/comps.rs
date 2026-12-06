@@ -393,7 +393,10 @@ pub struct PackageGroup {
 impl PackageGroup {
     /// Get default packages
     pub fn default_packages(&self) -> Vec<&GroupPackage> {
-        todo!()
+        self.packages
+            .iter()
+            .filter(|p| p.default || p.mandatory)
+            .collect()
     }
 
     /// Get optional packages
