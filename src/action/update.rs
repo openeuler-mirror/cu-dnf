@@ -899,17 +899,21 @@ mod tests {
 
     #[test]
     fn test_update_spec_options() {
-        todo!()
+        let spec = UpdateSpec::update_all().security();
+        assert_eq!(spec.update_type, UpdateMode::Security);
     }
 
     #[test]
     fn test_update_options_default() {
-        todo!()
+        let options = UpdateOptions::default();
+        assert!(!options.allow_erasing);
+        assert!(!options.download_only);
     }
 
     #[test]
     fn test_update_action_new() {
-        todo!()
+        let action = UpdateAction::new(UpdateOptions::default());
+        assert!(!action.options.allow_erasing);
     }
 
     #[test]
