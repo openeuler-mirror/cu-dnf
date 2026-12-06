@@ -298,17 +298,55 @@ impl UpdateAction {
 
     /// 获取所有可更新包的详细信息（包含版本号和仓库来源）
     pub fn get_update_details(&self) -> Result<Vec<UpdateDetail>> {
-        todo!()
+        let mut details = Vec::new();
+
+        for installed in self.solver.installed.all() {
+            let updates = self.solver.available.find_by_name(&installed.nevra.name);
+            for update in updates {
+                if update.nevra.compare(&installed.nevra) == std::cmp::Ordering::Greater {
+                    details.push(UpdateDetail {
+                        name: installed.nevra.name.clone(),
+                        installed_version: format!("{}-{}", installed.nevra.version, installed.nevra.release),
+                        installed_arch: installed.nevra.arch.clone(),
+                        available_version: format!("{}-{}", update.nevra.version, update.nevra.release),
+                        available_arch: update.nevra.arch.clone(),
+                        repo: update.repo_id.clone(),
+                    });
+                    break; // 每包只记录最新更新
+                }
+            }
+        }
+
+        Ok(details)
     }
 
     /// 获取指定类型的可更新包
     fn get_updates_by_type(&self, update_type: UpdateMode) -> Result<Vec<String>> {
-        todo!()
+        match update_type {
+            UpdateMode::Update => self.get_updatable_packages(),
+            UpdateMode::Security => self.check_security_updates(),
+            UpdateMode::Bugfix => self.check_bugfix_updates(),
+            UpdateMode::Enhancement => self.check_enhancement_updates(),
+            UpdateMode::Minimal => {
+                // Minimal 等同于 Security
+                self.check_security_updates()
+            }
+        }
     }
 
     /// 刷新仓库元数据
     pub fn refresh_metadata(&self) -> Result<()> {
-        todo!()
+        if let Some(ref repo_manager) = self.repo_manager {
+            let mut manager = repo_manager.lock().map_err(|e| {
+                crate::error::CuDnfError::RepoError(format!("Failed to lock repo manager: {}", e))
+            })?;
+            manager.refresh_all(false)?;
+            Ok(())
+        } else {
+            Err(crate::error::CuDnfError::RepoError(
+                "Repository manager not configured".to_string(),
+            ))
+        }
     }
 
     /// 刷新仓库元数据并返回刷新结果
