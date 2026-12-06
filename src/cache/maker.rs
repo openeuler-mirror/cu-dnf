@@ -178,7 +178,15 @@ impl CacheMaker {
 
     /// 距上次定时刷新的秒数（没有记录时返回 `None`）
     pub fn seconds_since_last_makecache(&self) -> Option<u64> {
-        todo!()
+        let path = self.cache_dir.join(LAST_MAKERCACHE_FILE);
+
+        // 优先用文件里记录的时间戳，取不到就退回文件年龄（dnf 用的是 file_age）
+        let recorded = std::fs::read_to_string(&path)
+            .ok()
+            .and_then(|content| content.trim().parse::<u64>().ok());
+        let stamp = recorded.or_else(|| mtime_secs(&path))?;
+
+        now_secs().checked_sub(stamp)
     }
 }
 
