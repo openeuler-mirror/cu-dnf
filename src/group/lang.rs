@@ -101,4 +101,23 @@ impl std::fmt::Display for LangSpec {
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
 
+    #[test]
+    fn test_lang_group_manager_new() {
+        let manager = LangGroupManager::new();
+        let _ = std::mem::size_of::<LangGroupManager>();
+    }
+
+    #[test]
+    fn test_lang_spec_parse() {
+        todo!()
+    }
+
+    #[test]
+    fn test_lang_spec_language() {
+        todo!()
+    }
+}
