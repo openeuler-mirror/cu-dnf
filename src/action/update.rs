@@ -430,17 +430,22 @@ impl UpgradeSpec {
 
     /// 创建升级指定包的规格
     pub fn upgrade_packages(packages: Vec<String>) -> Self {
-        todo!()
+        Self {
+            packages,
+            ..Default::default()
+        }
     }
 
     /// 禁用废弃处理
     pub fn no_obsoletes(mut self) -> Self {
-        todo!()
+        self.obsoletes = false;
+        self
     }
 
     /// 设置为最小升级
     pub fn minimal(mut self) -> Self {
-        todo!()
+        self.minimal = true;
+        self
     }
 
     /// 设置为刷新元数据
