@@ -244,7 +244,18 @@ struct PackageGroupBuilder {
 
 impl PackageGroupBuilder {
     fn build(self) -> Option<PackageGroup> {
-        todo!()
+        if self.id.is_empty() {
+            return None;
+        }
+        Some(PackageGroup {
+            id: self.id,
+            name: self.name,
+            description: self.description,
+            summary: self.summary,
+            packages: self.packages,
+            default: self.default,
+            visible: self.visible,
+        })
     }
 }
 
