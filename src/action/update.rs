@@ -644,7 +644,89 @@ impl UpgradeAction {
     ///   openEuler-rpm-config）也卷进事务。
     ///   已知缺口：被废弃包的替代者（obsoleting 包）不会自动安装，输出告警。
     fn apply_obsoletes(&self, transaction: &mut Transaction) -> Result<Vec<String>> {
-        todo!()
+        let mut obsoleted: Vec<String> = Vec::new();
+        let mut seen: std::collections::HashSet<String> = std::collections::HashSet::new();
+
+        // 收集事务中升级/安装的新版本包名（本次废弃检查的范围）
+        let upgraded_names: Vec<String> = transaction
+            .upgrades()
+            .iter()
+            .chain(transaction.installs().iter())
+            .map(|i| i.nevra.name.clone())
+            .collect();
+
+        for upgraded_name in &upgraded_names {
+            // 该升级包在仓库中的所有版本（它们的 Obsoletes 随升级生效）
+            for available in self.solver.available.find_by_name(upgraded_name) {
+                for installed in self.solver.installed.all() {
+                    // 升级目标自身：事务里已有 Upgrade 项，不重复移除
+                    if installed.nevra.name == available.nevra.name {
+                        continue;
+                    }
+                    // 已处理过或已在事务里（升级/安装/移除）的包跳过
+                    if seen.contains(&installed.nevra.name) {
+                        continue;
+                    }
+                    let in_transaction = transaction
+                        .upgrades()
+                        .iter()
+                        .chain(transaction.installs().iter())
+                        .any(|i| i.nevra.name == installed.nevra.name)
+                        || transaction
+                            .removes()
+                            .iter()
+                            .any(|i| i.nevra.name == installed.nevra.name);
+                    if in_transaction {
+                        continue;
+                    }
+
+                    for obs in &available.obsoletes {
+                        if obs.name != installed.nevra.name {
+                            continue;
+                        }
+
+                        // 版本匹配判定（与 dnf 的 flags 语义一致）
+                        let matches = if let Some(ref version) = obs.version {
+                            if obs.flags.is_any() {
+                                true
+                            } else if obs.flags.is_equal()
+                                && !obs.flags.is_less()
+                                && !obs.flags.is_greater()
+                            {
+                                installed.nevra.version == *version
+                            } else if obs.flags.is_less() && !obs.flags.is_equal() {
+                                installed.nevra.version < *version
+                            } else if obs.flags.is_greater() && !obs.flags.is_equal() {
+                                installed.nevra.version > *version
+                            } else if obs.flags.is_less() && obs.flags.is_equal() {
+                                installed.nevra.version <= *version
+                            } else if obs.flags.is_greater() && obs.flags.is_equal() {
+                                installed.nevra.version >= *version
+                            } else {
+                                true
+                            }
+                        } else {
+                            true
+                        };
+
+                        if matches && self.options.obsoletes {
+                            seen.insert(installed.nevra.name.clone());
+                            obsoleted.push(installed.nevra.name.clone());
+                            transaction.add_remove(installed.clone());
+                            // 已知缺口：obsoleting 包不会自动安装（其依赖闭包
+                            // 需要求解器支持事务后处理阶段的安装展开）
+                            println!(
+                                "Warning: package {} is obsoleted by {}, which will not be installed automatically.",
+                                installed.nevra.name, available.nevra.name
+                            );
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        Ok(obsoleted)
     }
 
     /// 检查可用的安全升级
@@ -799,4 +881,226 @@ impl UpgradeResult {
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
 
+    #[test]
+    fn test_update_spec_update_all() {
+        let spec = UpdateSpec::update_all();
+        assert!(spec.packages.is_empty());
+    }
+
+    #[test]
+    fn test_update_spec_update_packages() {
+        let spec = UpdateSpec::update_packages(vec!["vim".to_string(), "bash".to_string()]);
+        assert_eq!(spec.packages.len(), 2);
+    }
+
+    #[test]
+    fn test_update_spec_options() {
+        todo!()
+    }
+
+    #[test]
+    fn test_update_options_default() {
+        todo!()
+    }
+
+    #[test]
+    fn test_update_action_new() {
+        todo!()
+    }
+
+    #[test]
+    fn test_upgrade_spec_upgrade_all() {
+        todo!()
+    }
+
+    #[test]
+    fn test_upgrade_spec_options() {
+        todo!()
+    }
+
+    #[test]
+    fn test_upgrade_options_default() {
+        todo!()
+    }
+
+    #[test]
+    fn test_upgrade_action_new() {
+        todo!()
+    }
+
+    #[test]
+    fn test_update_result_nothing_to_do() {
+        todo!()
+    }
+
+    #[test]
+    fn test_update_result_summary() {
+        todo!()
+    }
+
+    #[test]
+    fn test_upgrade_result_nothing_to_do() {
+        todo!()
+    }
+
+    #[test]
+    fn test_upgrade_result_summary() {
+        todo!()
+    }
+
+    // 新增测试用例 - 覆盖 T5.3 节新增功能
+
+    #[test]
+    fn test_update_type_default() {
+        todo!()
+    }
+
+    #[test]
+    fn test_update_type_from_str() {
+        todo!()
+    }
+
+    #[test]
+    fn test_update_type_description() {
+        todo!()
+    }
+
+    #[test]
+    fn test_update_spec_minimal() {
+        todo!()
+    }
+
+    #[test]
+    fn test_update_spec_bugfix() {
+        todo!()
+    }
+
+    #[test]
+    fn test_upgrade_spec_with_refresh() {
+        todo!()
+    }
+
+    #[test]
+    fn test_upgrade_spec_no_obsoletes() {
+        todo!()
+    }
+
+    #[test]
+    fn test_update_options_allow_downgrade() {
+        todo!()
+    }
+
+    #[test]
+    fn test_upgrade_options_allow_downgrade() {
+        todo!()
+    }
+
+    #[test]
+    fn test_update_options_skip_broken() {
+        todo!()
+    }
+
+    #[test]
+    fn test_update_result_with_transaction() {
+        todo!()
+    }
+
+    #[test]
+    fn test_upgrade_result_with_obsoleted() {
+        todo!()
+    }
+
+    #[test]
+    fn test_update_result_failure_summary() {
+        todo!()
+    }
+
+    #[test]
+    fn test_upgrade_result_failure_summary() {
+        todo!()
+    }
+
+    #[test]
+    fn test_update_result_remove_count() {
+        todo!()
+    }
+
+    // ========== 更新测试：单包更新 ==========
+
+    #[test]
+    fn test_update_spec_packages() {
+        todo!()
+    }
+
+    #[test]
+    fn test_update_spec_skip_broken() {
+        todo!()
+    }
+
+    // ========== 更新测试：全量更新 ==========
+
+    #[test]
+    fn test_update_spec_update_all_mode() {
+        todo!()
+    }
+
+    // ========== 更新测试：安全更新 ==========
+
+    #[test]
+    fn test_update_spec_security_mode() {
+        todo!()
+    }
+
+    #[test]
+    fn test_update_options_security() {
+        todo!()
+    }
+
+    #[test]
+    fn test_update_spec_bugfix_mode() {
+        todo!()
+    }
+
+    // ========== 更新测试：最小更新 ==========
+
+    #[test]
+    fn test_update_spec_minimal_mode() {
+        todo!()
+    }
+
+    // ========== 升级测试 ==========
+
+    #[test]
+    fn test_upgrade_spec_packages() {
+        todo!()
+    }
+
+    #[test]
+    fn test_upgrade_spec_with_obsoletes() {
+        todo!()
+    }
+
+    #[test]
+    fn test_upgrade_options_allow_downgrade_usage() {
+        todo!()
+    }
+
+    #[test]
+    fn test_upgrade_result_obsoleted_count() {
+        todo!()
+    }
+
+    #[test]
+    fn test_upgrade_result_using_nothing_to_do() {
+        todo!()
+    }
+
+    #[test]
+    fn test_update_result_using_nothing_to_do() {
+        todo!()
+    }
+}
