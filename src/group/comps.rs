@@ -55,7 +55,178 @@ impl CompsParserInner {
     }
 
     fn parse(&mut self, content: &[u8]) -> Result<Comps> {
-        todo!()
+        let mut reader = Reader::from_reader(Cursor::new(content));
+        reader.config_mut().trim_text(true);
+
+        let mut buf = Vec::new();
+        let mut current_element = String::new();
+
+        loop {
+            match reader.read_event_into(&mut buf) {
+                Ok(Event::Start(e)) => {
+                    current_element = String::from_utf8_lossy(e.name().as_ref()).to_string();
+
+                    match current_element.as_str() {
+                        "group" => {
+                            self.current_group = Some(PackageGroupBuilder::default());
+                        }
+                        "environment" => {
+                            self.current_env = Some(EnvironmentGroupBuilder::default());
+                        }
+                        "langpack" => {
+                            self.current_lang = Some(LanguageGroupBuilder::default());
+                        }
+                        "packagereq" => {
+                            self.in_group_package = true;
+                        }
+                        "packagelist" => {
+                            // packagelist is a container, nothing to do
+                        }
+                        "requires" | "optional" | "default" | "conditional" => {
+                            // These are group package types
+                        }
+                        "uservisible" | "uservisible" | "display_order" | "desc" | "name"
+                        | "id" | "summary" => {
+                            // Text content elements
+                        }
+                        _ => {}
+                    }
+                }
+                Ok(Event::Text(e)) => {
+                    self.current_text = e.unescape().unwrap_or_default().to_string();
+                }
+                Ok(Event::End(e)) => {
+                    let tag_name = String::from_utf8_lossy(e.name().as_ref()).to_string();
+
+                    match tag_name.as_str() {
+                        "group" => {
+                            if let Some(builder) = self.current_group.take() {
+                                if let Some(group) = builder.build() {
+                                    self.groups.insert(group.id.clone(), group);
+                                }
+                            }
+                        }
+                        "environment" => {
+                            if let Some(builder) = self.current_env.take() {
+                                if let Some(env) = builder.build() {
+                                    self.environments.insert(env.id.clone(), env);
+                                }
+                            }
+                        }
+                        "langpack" => {
+                            if let Some(builder) = self.current_lang.take() {
+                                if let Some(lang) = builder.build() {
+                                    self.languages.insert(lang.id.clone(), lang);
+                                }
+                            }
+                        }
+                        "packagereq" => {
+                            self.in_group_package = false;
+                            // Add package to current group if we have one
+                            if let Some(ref mut group) = self.current_group {
+                                let pkg = GroupPackage::new(self.current_text.clone());
+                                // Default to true unless explicitly marked optional
+                                group.packages.push(pkg);
+                            }
+                        }
+                        "id" => {
+                            if let Some(ref mut group) = self.current_group {
+                                group.id = self.current_text.clone();
+                            } else if let Some(ref mut env) = self.current_env {
+                                env.id = self.current_text.clone();
+                            } else if let Some(ref mut lang) = self.current_lang {
+                                lang.id = self.current_text.clone();
+                            }
+                        }
+                        "name" => {
+                            if let Some(ref mut group) = self.current_group {
+                                group.name = self.current_text.clone();
+                            } else if let Some(ref mut env) = self.current_env {
+                                env.name = self.current_text.clone();
+                            } else if let Some(ref mut lang) = self.current_lang {
+                                lang.name = self.current_text.clone();
+                            }
+                        }
+                        "summary" => {
+                            if let Some(ref mut group) = self.current_group {
+                                group.summary = self.current_text.clone();
+                            }
+                        }
+                        "description" | "desc" => {
+                            if let Some(ref mut group) = self.current_group {
+                                group.description = self.current_text.clone();
+                            }
+                        }
+                        "uservisible" => {
+                            if let Some(ref mut group) = self.current_group {
+                                group.visible = self.current_text.trim().to_lowercase() == "true";
+                            } else if let Some(ref mut env) = self.current_env {
+                                env.visible = self.current_text.trim().to_lowercase() == "true";
+                            }
+                        }
+                        "default" => {
+                            // Group-level default marker (not inside packagereq)
+                            if !self.in_group_package {
+                                if let Some(ref mut group) = self.current_group {
+                                    group.default = self.current_text.trim().to_lowercase() == "true";
+                                }
+                            }
+                            // Otherwise: package type attribute handled in Empty handler
+                        }
+                        "requires" | "optional" => {
+                            // These mark package types, handled via attributes
+                        }
+                        _ => {}
+                    }
+
+                    self.current_text.clear();
+                }
+                Ok(Event::Empty(e)) => {
+                    let tag_name = String::from_utf8_lossy(e.name().as_ref()).to_string();
+
+                    if tag_name == "packagereq" {
+                        // Handle self-closing packagereq tags
+                        let mut pkg_name = String::new();
+                        let mut is_optional = false;
+                        let mut is_default = true;
+
+                        for attr in e.attributes().filter_map(|a| a.ok()) {
+                            let key = String::from_utf8_lossy(attr.key.as_ref()).to_string();
+                            let value = String::from_utf8_lossy(&attr.value).to_string();
+
+                            match key.as_str() {
+                                "name" => pkg_name = value,
+                                "type" => {
+                                    is_optional = value == "optional";
+                                    is_default = value == "default";
+                                }
+                                _ => {}
+                            }
+                        }
+
+                        if !pkg_name.is_empty() {
+                            if let Some(ref mut group) = self.current_group {
+                                let mut pkg = GroupPackage::new(pkg_name);
+                                pkg.optional = is_optional;
+                                pkg.default = is_default;
+                                pkg.mandatory = !is_optional && !is_default;
+                                group.packages.push(pkg);
+                            }
+                        }
+                    }
+                }
+                Ok(Event::Eof) => break,
+                Err(e) => return Err(CuDnfError::RepoError(format!("XML parse error: {}", e))),
+                _ => {}
+            }
+            buf.clear();
+        }
+
+        Ok(Comps {
+            groups: self.groups.values().cloned().collect(),
+            environments: self.environments.values().cloned().collect(),
+            languages: self.languages.values().cloned().collect(),
+        })
     }
 }
 
