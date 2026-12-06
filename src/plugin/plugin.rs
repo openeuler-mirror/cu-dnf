@@ -126,7 +126,13 @@ mod tests {
 
     #[test]
     fn test_plugin_instance_new() {
-        todo!()
+        let metadata = PluginMetadata::new("test-plugin", "Test Plugin", "1.0.0");
+        let hooks = vec![PluginHook::new(HookType::PreInstall)];
+        let instance = PluginInstance::new(metadata, hooks);
+
+        assert_eq!(instance.id(), "test-plugin");
+        assert!(instance.is_enabled());
+        assert_eq!(instance.hooks().len(), 1);
     }
 
     #[test]
