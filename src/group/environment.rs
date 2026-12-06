@@ -36,7 +36,34 @@ impl EnvGroupManager {
         env: &EnvironmentGroup,
         available_groups: &[String],
     ) -> crate::error::Result<(Vec<String>, Vec<String>)> {
-        todo!()
+        let available_set: std::collections::HashSet<_> = available_groups.iter().collect();
+
+        let mut available_required = Vec::new();
+        let mut missing_required = Vec::new();
+
+        for group in &env.groups {
+            if available_set.contains(group) {
+                available_required.push(group.clone());
+            } else {
+                missing_required.push(group.clone());
+            }
+        }
+
+        if !missing_required.is_empty() {
+            return Err(crate::error::CuDnfError::GroupError(format!(
+                "Missing required groups: {:?}",
+                missing_required
+            )));
+        }
+
+        let available_optional: Vec<String> = env
+            .optional_groups
+            .iter()
+            .filter(|g| available_set.contains(g))
+            .cloned()
+            .collect();
+
+        Ok((available_required, available_optional))
     }
 }
 
