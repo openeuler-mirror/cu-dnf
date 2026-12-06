@@ -154,7 +154,11 @@ pub struct DistroSyncResult {
 impl DistroSyncResult {
     /// 创建一个"没有需要同步的"结果
     pub fn nothing_to_do() -> Self {
-        todo!()
+        Self {
+            success: true,
+            transaction: Transaction::new(),
+            problems: Vec::new(),
+        }
     }
 
     /// 获取同步计数
