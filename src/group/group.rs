@@ -107,7 +107,7 @@ impl GroupManager {
 
     /// Get environment by ID
     pub fn get_environment(&self, id: &str) -> Option<&crate::group::comps::EnvironmentGroup> {
-        todo!()
+        self.comps.get_environment(id)
     }
 
     /// Get packages to install for a group
