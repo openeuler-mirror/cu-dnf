@@ -286,12 +286,21 @@ mod tests {
 
     #[test]
     fn test_timer_decision_is_disabled_when_sync_is_zero() {
-        todo!()
+        let tmp = TempDir::new().unwrap();
+        let maker = maker_in(tmp.path(), 0, 43200);
+
+        // dnf：metadata_timer_sync <= 0 时打印 "Metadata timer caching disabled." 并返回
+        assert_eq!(maker.timer_decision(), TimerDecision::Disabled);
     }
 
     #[test]
     fn test_timer_decision_is_due_without_any_record() {
-        todo!()
+        let tmp = TempDir::new().unwrap();
+        let maker = maker_in(tmp.path(), 10800, 43200);
+
+        // 从没定时刷新过
+        assert_eq!(maker.timer_decision(), TimerDecision::Due);
+        assert!(maker.seconds_since_last_makecache().is_none());
     }
 
     #[test]
