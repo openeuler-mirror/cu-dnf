@@ -50,7 +50,11 @@ impl DowngradeSpec {
 
     /// 创建降级到指定版本的规格（`dnf downgrade pkg-1.0`）
     pub fn downgrade_to(packages: Vec<String>, target_version: &str) -> Self {
-        todo!()
+        Self {
+            packages,
+            target_version: Some(target_version.to_string()),
+            ..Default::default()
+        }
     }
 }
 
