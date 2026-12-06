@@ -23,7 +23,14 @@ pub struct PluginMetadata {
 
 impl PluginMetadata {
     pub fn new(id: &str, name: &str, version: &str) -> Self {
-        todo!()
+        Self {
+            id: id.to_string(),
+            name: name.to_string(),
+            version: version.to_string(),
+            description: String::new(),
+            author: String::new(),
+            priority: 50,
+        }
     }
 }
 
