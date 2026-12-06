@@ -434,19 +434,37 @@ mod tests {
 
     /// 已安装 `installed_version`，仓库里有 `available_versions`
     fn downgrade_action(installed_version: &str, available_versions: &[&str]) -> DowngradeAction {
-        todo!()
+        let mut action = DowngradeAction::new(DowngradeOptions::default());
+        action.load_installed(vec![downgrade_solvable(0, "pkg", installed_version, "1")]);
+        action.load_available(
+            available_versions
+                .iter()
+                .enumerate()
+                .map(|(i, v)| downgrade_solvable(i as u64 + 1, "pkg", v, "1"))
+                .collect(),
+        );
+        action
     }
 
     /// 裸包名降级：已安装且仓库无更低版本 → dnf 同款"已在最低版本"报错（T-44）
     #[test]
     fn test_downgrade_plain_spec_at_lowest_version_errors() {
-        todo!()
+        let action = downgrade_action("1.0", &["1.0", "1.1"]);
+        let spec = DowngradeSpec::downgrade_packages(vec!["pkg".to_string()]);
+
+        let err = action.execute(&spec).unwrap_err();
+        assert!(err.to_string().contains("already installed, cannot downgrade it"));
     }
 
     /// 裸包名降级：仓库里有更低版本 → 正常生成降级事务
     #[test]
     fn test_downgrade_plain_spec_with_lower_version_succeeds() {
-        todo!()
+        let action = downgrade_action("1.0", &["0.9"]);
+        let spec = DowngradeSpec::downgrade_packages(vec!["pkg".to_string()]);
+
+        let result = action.execute(&spec).unwrap();
+        assert!(result.success);
+        assert_eq!(result.transaction.items.len(), 1);
     }
 
     /// 裸包名降级：仓库里没有该包 → No match for argument
