@@ -15,5 +15,5 @@ use crate::error::Result;
 
 /// Initialize the cache module
 pub fn init() -> Result<()> {
-    todo!()
+    Ok(())
 }
