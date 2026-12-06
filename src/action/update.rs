@@ -545,7 +545,19 @@ impl UpgradeAction {
 
     /// 获取所有可升级的包
     fn get_upgradable_packages(&self) -> Result<Vec<String>> {
-        todo!()
+        let mut upgradable = Vec::new();
+
+        for installed in self.solver.installed.all() {
+            let updates = self.solver.available.find_by_name(&installed.nevra.name);
+            for update in updates {
+                if update.nevra.compare(&installed.nevra) == std::cmp::Ordering::Greater {
+                    upgradable.push(installed.nevra.name.clone());
+                    break;
+                }
+            }
+        }
+
+        Ok(upgradable)
     }
 
     /// 处理废弃规则
@@ -615,12 +627,16 @@ pub struct UpdateResult {
 impl UpdateResult {
     /// 创建一个"没有需要更新的"结果
     pub fn nothing_to_do() -> Self {
-        todo!()
+        Self {
+            success: true,
+            transaction: Transaction::new(),
+            problems: Vec::new(),
+        }
     }
 
     /// 获取安装/升级计数
     pub fn update_count(&self) -> usize {
-        todo!()
+        self.transaction.install_count + self.transaction.upgrade_count
     }
 
     /// 获取删除计数
