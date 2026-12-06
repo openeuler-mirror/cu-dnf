@@ -375,4 +375,46 @@ impl CacheCleaner {
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tempfile::TempDir;
 
+    #[test]
+    fn test_clean_command_from_flags() {
+        assert_eq!(
+            CleanCommand::from_flags(true, false, false, false, false),
+            CleanCommand::All
+        );
+        assert_eq!(
+            CleanCommand::from_flags(false, true, false, false, false),
+            CleanCommand::Metadata
+        );
+        assert_eq!(
+            CleanCommand::from_flags(false, false, true, false, false),
+            CleanCommand::Packages
+        );
+        assert_eq!(
+            CleanCommand::from_flags(false, false, false, true, false),
+            CleanCommand::DbCache
+        );
+        assert_eq!(
+            CleanCommand::from_flags(false, false, false, false, true),
+            CleanCommand::ExpireCache
+        );
+        assert_eq!(
+            CleanCommand::from_flags(false, false, false, false, false),
+            CleanCommand::All
+        );
+    }
+
+    #[test]
+    fn test_cache_cleaner() {
+        todo!()
+    }
+
+    #[test]
+    fn test_dir_size() {
+        todo!()
+    }
+}
