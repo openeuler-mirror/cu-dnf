@@ -34,7 +34,10 @@ impl DistroSyncSpec {
 
     /// 创建同步指定包的规格
     pub fn sync_packages(packages: Vec<String>) -> Self {
-        todo!()
+        Self {
+            packages,
+            ..Default::default()
+        }
     }
 }
 
