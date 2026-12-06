@@ -29,7 +29,7 @@ impl Default for DistroSyncSpec {
 impl DistroSyncSpec {
     /// 创建同步所有包的规格
     pub fn sync_all() -> Self {
-        todo!()
+        Self::default()
     }
 
     /// 创建同步指定包的规格
