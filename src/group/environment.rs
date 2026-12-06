@@ -70,7 +70,7 @@ impl EnvInstallResult {
 
     /// Check if installation was successful
     pub fn is_success(&self) -> bool {
-        todo!()
+        self.failed_groups.is_empty()
     }
 
     /// Get total groups installed
