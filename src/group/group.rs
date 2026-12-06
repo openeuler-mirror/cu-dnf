@@ -69,7 +69,7 @@ impl GroupManager {
 
     /// Get group by ID
     pub fn get_group(&self, id: &str) -> Option<&PackageGroup> {
-        todo!()
+        self.comps.get_group(id)
     }
 
     /// Get group by name
