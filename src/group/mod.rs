@@ -4,6 +4,7 @@
 //! including parsing comps.xml, listing groups, and installing/removing groups.
 
 pub mod comps;
+pub mod environment;
 pub mod group;
 
 pub use comps::{Comps, CompsParser, EnvironmentGroup, GroupPackage, LanguageGroup, PackageGroup};
