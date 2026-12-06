@@ -101,3 +101,43 @@ impl PluginInstance {
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_plugin_metadata_new() {
+        let metadata = PluginMetadata::new("test-plugin", "Test Plugin", "1.0.0");
+        assert_eq!(metadata.id, "test-plugin");
+        assert_eq!(metadata.name, "Test Plugin");
+        assert_eq!(metadata.version, "1.0.0");
+        assert_eq!(metadata.description, "");
+        assert_eq!(metadata.author, "");
+        assert_eq!(metadata.priority, 50);
+    }
+
+    #[test]
+    fn test_plugin_metadata_clone() {
+        todo!()
+    }
+
+    #[test]
+    fn test_plugin_instance_new() {
+        todo!()
+    }
+
+    #[test]
+    fn test_plugin_instance_set_enabled() {
+        todo!()
+    }
+
+    #[test]
+    fn test_plugin_instance_metadata() {
+        todo!()
+    }
+
+    #[test]
+    fn test_plugin_instance_hooks() {
+        todo!()
+    }
+}
