@@ -19,7 +19,10 @@ pub struct DistroSyncSpec {
 
 impl Default for DistroSyncSpec {
     fn default() -> Self {
-        todo!()
+        Self {
+            packages: Vec::new(),
+            skip_broken: false,
+        }
     }
 }
 
