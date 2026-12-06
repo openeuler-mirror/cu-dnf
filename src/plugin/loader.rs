@@ -79,7 +79,17 @@ impl LoaderManager {
 
     /// 加载插件
     pub fn load_plugin<P: AsRef<Path>>(&mut self, path: P) -> Result<String> {
-        todo!()
+        let path_buf = path.as_ref().to_path_buf();
+        let loader = PluginLoader::load(&path_buf)?;
+
+        // 创建实例以获取ID
+        let instance = loader.create_instance()?;
+        let id = instance.id().to_string();
+
+        // 存储加载器
+        self.loaders.insert(id.clone(), loader);
+
+        Ok(id)
     }
 
     /// 卸载插件
