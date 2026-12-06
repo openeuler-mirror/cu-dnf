@@ -61,7 +61,10 @@ pub struct CleanResult {
 impl CleanResult {
     /// Add a result from cleaning a single item
     pub fn add(&mut self, other: CleanResult) {
-        todo!()
+        self.files_removed += other.files_removed;
+        self.dirs_removed += other.dirs_removed;
+        self.bytes_freed += other.bytes_freed;
+        self.errors.extend(other.errors);
     }
 }
 
