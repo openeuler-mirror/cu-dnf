@@ -419,6 +419,11 @@ mod tests {
 
     #[test]
     fn test_dir_size() {
-        todo!()
+        let temp_dir = TempDir::new().unwrap();
+        let test_file = temp_dir.path().join("test.txt");
+        std::fs::write(&test_file, "test content").unwrap();
+
+        let size = CacheCleaner::dir_size(&temp_dir.path().to_path_buf());
+        assert!(size > 0);
     }
 }
