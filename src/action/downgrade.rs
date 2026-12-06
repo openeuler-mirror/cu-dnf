@@ -29,7 +29,11 @@ pub struct DowngradeSpec {
 
 impl Default for DowngradeSpec {
     fn default() -> Self {
-        todo!()
+        Self {
+            packages: Vec::new(),
+            skip_broken: false,
+            target_version: None,
+        }
     }
 }
 
