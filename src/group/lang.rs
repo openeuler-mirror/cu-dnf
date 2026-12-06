@@ -121,6 +121,7 @@ mod tests {
 
     #[test]
     fn test_lang_spec_language() {
-        todo!()
+        let spec = LangSpec::parse("en_US");
+        assert_eq!(spec.language(), "en");
     }
 }
