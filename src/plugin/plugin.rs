@@ -48,7 +48,7 @@ pub trait Plugin: Send + Sync {
     /// 注册插件钩子
     /// 返回插件想要监听的钩子列表
     fn register_hooks(&self) -> Vec<PluginHook> {
-        todo!()
+        Vec::new()
     }
 
     /// 插件就绪通知
