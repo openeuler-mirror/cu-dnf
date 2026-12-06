@@ -89,7 +89,7 @@ impl CacheStats {
 
     /// Get total size formatted as human-readable string
     pub fn total_size_formatted(&self) -> String {
-        todo!()
+        format_size(self.total_size())
     }
 
     /// Add repository stats
