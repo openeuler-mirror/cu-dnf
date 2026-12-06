@@ -118,7 +118,10 @@ mod tests {
 
     #[test]
     fn test_plugin_metadata_clone() {
-        todo!()
+        let metadata = PluginMetadata::new("test-plugin", "Test Plugin", "1.0.0");
+        let cloned = metadata.clone();
+        assert_eq!(cloned.id, metadata.id);
+        assert_eq!(cloned.name, metadata.name);
     }
 
     #[test]
