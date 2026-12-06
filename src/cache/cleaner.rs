@@ -410,7 +410,11 @@ mod tests {
 
     #[test]
     fn test_cache_cleaner() {
-        todo!()
+        let temp_dir = TempDir::new().unwrap();
+        let cleaner = CacheCleaner::new(temp_dir.path().to_path_buf());
+
+        let result = cleaner.clean(CleanCommand::All);
+        assert!(result.is_ok());
     }
 
     #[test]
