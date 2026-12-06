@@ -112,7 +112,63 @@ impl CacheCleaner {
 
     /// Clean metadata cache
     fn clean_metadata(&self) -> Result<CleanResult> {
-        todo!()
+        let mut result = CleanResult::default();
+        let metadata_dir = self.cache_dir.join("repo");
+
+        if metadata_dir.exists() {
+            // Remove all subdirectories (each repo has its own directory)
+            if let Ok(entries) = fs::read_dir(&metadata_dir) {
+                for entry in entries.flatten() {
+                    if entry.file_type().map(|ft| ft.is_dir()).unwrap_or(false) {
+                        let path = entry.path();
+                        let size = Self::dir_size(&path);
+                        if let Err(e) = fs::remove_dir_all(&path) {
+                            result.errors.push(format!(
+                                "Failed to remove {}: {}",
+                                path.display(),
+                                e
+                            ));
+                        } else {
+                            result.dirs_removed += 1;
+                            result.bytes_freed += size;
+                        }
+                    }
+                }
+            }
+
+            // Clean repomd.xml itself
+            let repomd_path = metadata_dir.join("repomd.xml");
+            if repomd_path.exists() {
+                if let Ok(meta) = fs::metadata(&repomd_path) {
+                    let size = meta.len();
+                    if fs::remove_file(&repomd_path).is_ok() {
+                        result.files_removed += 1;
+                        result.bytes_freed += size;
+                    }
+                }
+            }
+        }
+
+        // Also clean the root metadata files
+        for item in &[
+            "repomd.xml",
+            "primary.xml.gz",
+            "filelists.xml.gz",
+            "other.xml.gz",
+        ] {
+            let path = self.cache_dir.join(item);
+            if path.exists() {
+                if let Ok(meta) = fs::metadata(&path) {
+                    let size = meta.len();
+                    if fs::remove_file(&path).is_ok() {
+                        result.files_removed += 1;
+                        result.bytes_freed += size;
+                    }
+                }
+            }
+        }
+
+        Ok(result)
     }
 
     /// Clean package cache
