@@ -21,7 +21,7 @@ impl EnvGroupManager {
 
     /// Get all optional groups for an environment
     pub fn get_optional_groups(env: &EnvironmentGroup) -> Vec<String> {
-        todo!()
+        env.optional_groups.iter().cloned().collect()
     }
 
     /// Get all groups (required + optional) for an environment
