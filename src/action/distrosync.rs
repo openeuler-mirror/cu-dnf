@@ -163,7 +163,7 @@ impl DistroSyncResult {
 
     /// 获取同步计数
     pub fn sync_count(&self) -> usize {
-        todo!()
+        self.transaction.distrosync_count
     }
 
     /// 获取升级计数
