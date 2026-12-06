@@ -583,19 +583,59 @@ mod tests {
     /// 规格里带版本时解析出目标版本，不带时为 `None`（降到下一个更低版本）
     #[test]
     fn test_resolve_requests() {
-        todo!()
+        let action = downgrade_action("2.0", &["1.0", "1.5"]);
+
+        let requests = action
+            .resolve_requests(&DowngradeSpec::downgrade_packages(vec![
+                "pkg-1.0".to_string()
+            ]))
+            .unwrap();
+        assert_eq!(
+            requests,
+            vec![DowngradeRequest {
+                name: "pkg".to_string(),
+                target_version: Some("1.0".to_string()),
+            }]
+        );
+
+        let requests = action
+            .resolve_requests(&DowngradeSpec::downgrade_packages(vec![
+                "pkg".to_string()
+            ]))
+            .unwrap();
+        assert_eq!(
+            requests,
+            vec![DowngradeRequest {
+                name: "pkg".to_string(),
+                target_version: None,
+            }]
+        );
     }
 
     /// 目标版本在仓库里不存在时报错，而不是生成一个空事务
     #[test]
     fn test_resolve_requests_rejects_unknown_version() {
-        todo!()
+        let action = downgrade_action("2.0", &["1.0"]);
+
+        let err = action
+            .resolve_requests(&DowngradeSpec::downgrade_packages(vec![
+                "pkg-9.9".to_string()
+            ]))
+            .unwrap_err();
+        assert!(err.to_string().contains("No match for argument"));
     }
 
     /// 目标版本不低于已安装版本时报错（dnf: 已是最低版本）
     #[test]
     fn test_resolve_requests_rejects_higher_version() {
-        todo!()
+        let action = downgrade_action("1.0", &["1.5"]);
+
+        let err = action
+            .resolve_requests(&DowngradeSpec::downgrade_packages(vec![
+                "pkg-1.5".to_string()
+            ]))
+            .unwrap_err();
+        assert!(err.to_string().contains("cannot downgrade"));
     }
 
     /// 指定了目标版本但包未安装时报错
