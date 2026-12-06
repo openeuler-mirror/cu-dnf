@@ -349,16 +349,41 @@ mod tests {
 
     #[test]
     fn test_only_timer_records_last_makecache() {
-        todo!()
+        let tmp = TempDir::new().unwrap();
+        let maker = maker_in(tmp.path(), 10800, 43200);
+
+        maker.make(false, false).unwrap();
+        assert!(tmp.path().join("lastupdate").exists());
+        assert!(!tmp.path().join(LAST_MAKERCACHE_FILE).exists());
+
+        maker.make(false, true).unwrap();
+        assert!(tmp.path().join(LAST_MAKERCACHE_FILE).exists());
     }
 
     #[test]
     fn test_timer_refreshes_repos_expiring_within_the_period() {
-        todo!()
+        let tmp = TempDir::new().unwrap();
+        let maker = maker_in(tmp.path(), 600, 60);
+        let repomd = tmp.path().join("repo").join("base").join("repomd.xml");
+        std::fs::create_dir_all(repomd.parent().unwrap()).unwrap();
+        std::fs::write(&repomd, "<repomd/>").unwrap();
+
+        // 剩余有效期（60s）不足一个定时周期（600s）：--timer 时算过期
+        assert!(!maker.is_cache_valid("base", true));
+        // 不带 --timer 只看是否过期
+        assert!(maker.is_cache_valid("base", false));
+
+        // 剩余有效期够长时，--timer 也不刷新
+        let maker = maker_in(tmp.path(), 10, 60);
+        assert!(maker.is_cache_valid("base", true));
     }
 
     #[test]
     fn test_cache_is_invalid_without_repomd() {
-        todo!()
+        let tmp = TempDir::new().unwrap();
+        let maker = maker_in(tmp.path(), 10800, 43200);
+
+        assert!(!maker.is_cache_valid("base", false));
+        assert!(!maker.is_cache_valid("base", true));
     }
 }
