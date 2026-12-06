@@ -60,7 +60,12 @@ pub struct EnvInstallResult {
 impl EnvInstallResult {
     /// Create a new result
     pub fn new(env_id: String) -> Self {
-        todo!()
+        Self {
+            env_id,
+            installed_groups: Vec::new(),
+            failed_groups: Vec::new(),
+            optional_included: false,
+        }
     }
 
     /// Check if installation was successful
