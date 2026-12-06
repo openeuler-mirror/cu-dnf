@@ -122,7 +122,11 @@ pub struct Comps {
 impl Comps {
     /// Create new empty comps
     pub fn new() -> Self {
-        todo!()
+        Self {
+            groups: Vec::new(),
+            environments: Vec::new(),
+            languages: Vec::new(),
+        }
     }
 
     /// Get group by ID
