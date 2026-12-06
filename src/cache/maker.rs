@@ -241,7 +241,7 @@ impl MakeCacheResult {
 
     /// Get total repositories processed
     pub fn total(&self) -> u32 {
-        todo!()
+        self.success + self.skipped + self.errors.len() as u32
     }
 }
 
