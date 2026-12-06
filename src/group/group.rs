@@ -98,7 +98,11 @@ impl GroupManager {
         &self,
         include_hidden: bool,
     ) -> Vec<&crate::group::comps::EnvironmentGroup> {
-        todo!()
+        if include_hidden {
+            self.comps.environments.iter().collect()
+        } else {
+            self.comps.visible_environments()
+        }
     }
 
     /// Get environment by ID
