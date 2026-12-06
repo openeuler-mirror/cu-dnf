@@ -146,7 +146,11 @@ mod tests {
 
     #[test]
     fn test_repo_cache_stats() {
-        todo!()
+        let mut stats = RepoCacheStats::new("test-repo");
+        stats.metadata_size = 1024 * 1024; // 1 MB
+        stats.package_size = 10 * 1024 * 1024; // 10 MB
+
+        assert_eq!(stats.total_size(), 11 * 1024 * 1024);
     }
 
     #[test]
