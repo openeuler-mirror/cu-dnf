@@ -25,7 +25,10 @@ impl LangGroupManager {
         groups: &'a [LanguageGroup],
         lang_code: &str,
     ) -> Vec<&'a LanguageGroup> {
-        todo!()
+        groups
+            .iter()
+            .filter(|g| g.languages.iter().any(|l| l.starts_with(lang_code)))
+            .collect()
     }
 
     /// Get language group for specific locale
