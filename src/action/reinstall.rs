@@ -19,7 +19,11 @@ pub struct ReinstallSpec {
 
 impl Default for ReinstallSpec {
     fn default() -> Self {
-        todo!()
+        Self {
+            packages: Vec::new(),
+            skip_broken: false,
+            all: false,
+        }
     }
 }
 
