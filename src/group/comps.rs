@@ -364,7 +364,10 @@ impl Default for Comps {
 
 impl fmt::Display for Comps {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        todo!()
+        writeln!(f, "Groups: {}", self.groups.len())?;
+        writeln!(f, "Environments: {}", self.environments.len())?;
+        writeln!(f, "Languages: {}", self.languages.len())?;
+        Ok(())
     }
 }
 
