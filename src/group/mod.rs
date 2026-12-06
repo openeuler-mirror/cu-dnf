@@ -36,5 +36,5 @@ impl std::fmt::Display for GroupType {
 
 /// Initialize the group module
 pub fn init() -> Result<()> {
-    todo!()
+    Ok(())
 }
