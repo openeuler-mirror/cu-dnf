@@ -60,7 +60,11 @@ impl GroupManager {
 
     /// List all available groups
     pub fn list_groups(&self, include_hidden: bool) -> Vec<&PackageGroup> {
-        todo!()
+        if include_hidden {
+            self.comps.groups.iter().collect()
+        } else {
+            self.comps.visible_groups()
+        }
     }
 
     /// Get group by ID
