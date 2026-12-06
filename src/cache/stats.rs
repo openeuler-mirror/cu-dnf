@@ -20,7 +20,12 @@ pub enum CacheType {
 
 impl std::fmt::Display for CacheType {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        todo!()
+        match self {
+            CacheType::Metadata => write!(f, "metadata"),
+            CacheType::Packages => write!(f, "packages"),
+            CacheType::Db => write!(f, "dbcache"),
+            CacheType::Temp => write!(f, "temp"),
+        }
     }
 }
 
