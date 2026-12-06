@@ -205,7 +205,10 @@ const LAST_MAKERCACHE_FILE: &str = "last_makecache";
 
 /// 当前时间的 Unix 秒
 fn now_secs() -> u64 {
-    todo!()
+    SystemTime::now()
+        .duration_since(SystemTime::UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_secs()
 }
 
 /// 文件的修改时间（Unix 秒）
