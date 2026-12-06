@@ -89,7 +89,7 @@ impl CacheStats {
 
     /// Get total cache size across all types
     pub fn total_size(&self) -> u64 {
-        todo!()
+        self.total_metadata_size + self.total_package_size + self.total_db_size
     }
 
     /// Get total size formatted as human-readable string
