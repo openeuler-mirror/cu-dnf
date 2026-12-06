@@ -121,6 +121,8 @@ mod tests {
 
     #[test]
     fn test_env_install_result() {
-        todo!()
+        let result = EnvInstallResult::new("test-env".to_string());
+        assert!(result.is_success());
+        assert_eq!(result.total_installed(), 0);
     }
 }
