@@ -165,12 +165,14 @@ impl GroupManager {
 
     /// Mark group as installed
     pub fn mark_installed(&mut self, group_id: &str) {
-        todo!()
+        if !self.installed_groups.contains(&group_id.to_string()) {
+            self.installed_groups.push(group_id.to_string());
+        }
     }
 
     /// Mark group as removed
     pub fn mark_removed(&mut self, group_id: &str) {
-        todo!()
+        self.installed_groups.retain(|g| g != group_id);
     }
 
     /// Get group info for display
