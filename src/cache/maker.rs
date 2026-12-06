@@ -1,0 +1,131 @@
+//! Cache maker implementation
+
+use crate::config::Config;
+use crate::error::Result;
+use std::path::PathBuf;
+use std::time::{Duration, SystemTime};
+
+/// Cache maker for generating metadata cache
+pub struct CacheMaker {
+    /// Cache directory
+    cache_dir: PathBuf,
+    /// Metadata TTL in seconds（`metadata_expire`）
+    metadata_ttl: u64,
+    /// 后台定时刷新的最小间隔（秒，`metadata_timer_sync`）
+    timer_sync: u64,
+    /// Config
+    config: Config,
+}
+
+/// `makecache --timer` 的判定结果
+///
+/// 对应 dnf `Base.update_cache(timer=True)` 开头的几个分支：返回 `Due` 之外的
+/// 情况 dnf 都会直接返回、不刷新缓存。
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TimerDecision {
+    /// 距上次定时刷新还在 `metadata_timer_sync` 之内，本次跳过
+    RecentlyRefreshed { since_last: u64 },
+    /// `metadata_timer_sync <= 0`，定时刷新被关闭
+    Disabled,
+    /// 该刷新了（从没刷新过，或已超过 `metadata_timer_sync`）
+    Due,
+}
+
+impl CacheMaker {
+    /// Create a new cache maker
+    pub fn new(config: Config) -> Result<Self> {
+        todo!()
+    }
+
+    /// Generate cache for all enabled repositories
+    ///
+    /// `timer` 为真时按 dnf 的口径放宽刷新条件：除了已过期的仓库，
+    /// 会在 `metadata_timer_sync` 之内到期的仓库也一并刷新，并在结束后
+    /// 记录本次定时刷新的时间。
+    pub fn make(&self, force: bool, timer: bool) -> Result<MakeCacheResult> {
+        todo!()
+    }
+
+    /// Generate cache for specific repository
+    pub fn make_repo(&self, repo_id: &str, force: bool) -> Result<MakeCacheResult> {
+        todo!()
+    }
+
+    /// Check if cache is valid for a repository
+    ///
+    /// `timer` 为真时按 dnf 的口径：剩余有效期不足 `metadata_timer_sync` 的仓库
+    /// 也算过期（`metadata will expire after %d seconds and will be refreshed now`），
+    /// 避免它在下一次定时刷新到来之前失效。
+    fn is_cache_valid(&self, repo_id: &str, timer: bool) -> bool {
+        todo!()
+    }
+
+    /// Update cache timestamp
+    fn update_cache_timestamp(&self) -> Result<()> {
+        todo!()
+    }
+
+    /// Update last cache time
+    fn update_last_makecache(&self) -> Result<()> {
+        todo!()
+    }
+
+    fn write_timestamp(&self, file_name: &str) -> Result<()> {
+        todo!()
+    }
+
+    /// Get cache directory path
+    pub fn cache_dir(&self) -> &PathBuf {
+        todo!()
+    }
+
+    /// `makecache --timer` 是否该刷新（对应 dnf `Base.update_cache(timer=True)`）
+    pub fn timer_decision(&self) -> TimerDecision {
+        todo!()
+    }
+
+    /// 距上次定时刷新的秒数（没有记录时返回 `None`）
+    pub fn seconds_since_last_makecache(&self) -> Option<u64> {
+        todo!()
+    }
+}
+
+/// 记录定时刷新时间的文件（dnf 的 persistor 用的是 `<cachedir>/last_makecache`）
+const LAST_MAKERCACHE_FILE: &str = "last_makecache";
+
+/// 当前时间的 Unix 秒
+fn now_secs() -> u64 {
+    todo!()
+}
+
+/// 文件的修改时间（Unix 秒）
+fn mtime_secs(path: &std::path::Path) -> Option<u64> {
+    todo!()
+}
+
+/// Result of make cache operation
+#[derive(Debug, Clone, Default)]
+pub struct MakeCacheResult {
+    /// Number of repositories successfully updated
+    pub success: u32,
+    /// Number of repositories skipped (cache still valid)
+    pub skipped: u32,
+    /// List of updated repository IDs
+    pub updated_repos: Vec<String>,
+    /// Error messages
+    pub errors: Vec<String>,
+}
+
+impl MakeCacheResult {
+    /// Check if operation was successful
+    pub fn is_success(&self) -> bool {
+        todo!()
+    }
+
+    /// Get total repositories processed
+    pub fn total(&self) -> u32 {
+        todo!()
+    }
+}
+
+
