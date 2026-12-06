@@ -213,7 +213,11 @@ fn now_secs() -> u64 {
 
 /// 文件的修改时间（Unix 秒）
 fn mtime_secs(path: &std::path::Path) -> Option<u64> {
-    todo!()
+    let modified = std::fs::metadata(path).ok()?.modified().ok()?;
+    modified
+        .duration_since(SystemTime::UNIX_EPOCH)
+        .ok()
+        .map(|d| d.as_secs())
 }
 
 /// Result of make cache operation
