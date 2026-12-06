@@ -355,17 +355,37 @@ mod tests {
 
     #[test]
     fn test_reinstall_result_counts() {
-        todo!()
+        let result = ReinstallResult {
+            success: true,
+            transaction: Transaction::new(),
+            problems: Vec::new(),
+        };
+        assert_eq!(result.reinstall_count(), 0);
+        assert_eq!(result.install_count(), 0);
+        assert_eq!(result.remove_count(), 0);
     }
 
     #[test]
     fn test_reinstall_result_summary() {
-        todo!()
+        let result = ReinstallResult {
+            success: true,
+            transaction: Transaction::new(),
+            problems: Vec::new(),
+        };
+        let summary = result.summary();
+        assert!(summary.contains("complete"));
+        assert!(summary.contains("Reinstall"));
     }
 
     #[test]
     fn test_reinstall_result_summary_failure() {
-        todo!()
+        let result = ReinstallResult {
+            success: false,
+            transaction: Transaction::new(),
+            problems: vec!["Package not found".to_string()],
+        };
+        let summary = result.summary();
+        assert!(summary.contains("failed"));
     }
 
     // ========== `reinstall --all` ==========
