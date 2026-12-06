@@ -980,17 +980,37 @@ mod tests {
 
     #[test]
     fn test_update_type_from_str() {
-        todo!()
+        assert_eq!(UpdateMode::from_str("security"), Some(UpdateMode::Security));
+        assert_eq!(UpdateMode::from_str("bugfix"), Some(UpdateMode::Bugfix));
+        assert_eq!(
+            UpdateMode::from_str("enhancement"),
+            Some(UpdateMode::Enhancement)
+        );
+        assert_eq!(UpdateMode::from_str("minimal"), Some(UpdateMode::Minimal));
+        assert_eq!(UpdateMode::from_str("update"), Some(UpdateMode::Update));
+        assert_eq!(UpdateMode::from_str("all"), Some(UpdateMode::Update));
+        assert_eq!(UpdateMode::from_str("invalid"), None);
     }
 
     #[test]
     fn test_update_type_description() {
-        todo!()
+        assert_eq!(UpdateMode::Security.description(), "Security update only");
+        assert_eq!(UpdateMode::Bugfix.description(), "Bug fix update only");
+        assert_eq!(
+            UpdateMode::Enhancement.description(),
+            "Enhancement update only"
+        );
+        assert_eq!(
+            UpdateMode::Minimal.description(),
+            "Minimal update (only security)"
+        );
+        assert_eq!(UpdateMode::Update.description(), "Update all packages");
     }
 
     #[test]
     fn test_update_spec_minimal() {
-        todo!()
+        let spec = UpdateSpec::update_all().minimal();
+        assert_eq!(spec.update_type, UpdateMode::Minimal);
     }
 
     #[test]
