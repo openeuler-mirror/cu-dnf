@@ -460,19 +460,46 @@ mod tests {
     /// 结果按包名排序且去重（同一包的多个 arch 只出现一次）
     #[test]
     fn test_reinstall_all_is_sorted_and_deduped() {
-        todo!()
+        let action = reinstall_action(
+            &[("zsh", "5.9"), ("bash", "5.2"), ("bash", "5.2")],
+            &[("zsh", "5.9"), ("bash", "5.2")],
+        );
+
+        assert_eq!(
+            action.reinstallable_packages(),
+            vec!["bash".to_string(), "zsh".to_string()]
+        );
     }
 
     /// `--all` 重装挑出来的包，且不碰版本对不上的包
     #[test]
     fn test_reinstall_all_execute() {
-        todo!()
+        let action = reinstall_action(
+            &[("bash", "5.2"), ("vim", "9.1")],
+            &[("bash", "5.2"), ("vim", "9.0")],
+        );
+
+        let result = action.execute(&ReinstallSpec::reinstall_all()).unwrap();
+
+        let names: Vec<String> = result
+            .transaction
+            .items
+            .iter()
+            .map(|item| item.nevra.name.clone())
+            .collect();
+        assert_eq!(names, vec!["bash".to_string()]);
+        assert_eq!(result.reinstall_count(), 1);
     }
 
     /// `--all` 但没有可重装的包时报「没有可用的包」，而不是「未指定包」
     #[test]
     fn test_reinstall_all_without_candidates() {
-        todo!()
+        let action = reinstall_action(&[("vim", "9.1")], &[("vim", "9.0")]);
+
+        let err = action.execute(&ReinstallSpec::reinstall_all()).unwrap_err();
+        assert!(err
+            .to_string()
+            .contains("No installed package is available for reinstall"));
     }
 
     /// 不带 `--all` 且没给包名时报「未指定包」
