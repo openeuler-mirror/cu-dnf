@@ -318,17 +318,17 @@ impl DowngradeResult {
 
     /// 获取降级计数
     pub fn downgrade_count(&self) -> usize {
-        todo!()
+        self.transaction.downgrade_count
     }
 
     /// 获取安装计数
     pub fn install_count(&self) -> usize {
-        todo!()
+        self.transaction.install_count
     }
 
     /// 获取删除计数
     pub fn remove_count(&self) -> usize {
-        todo!()
+        self.transaction.remove_count
     }
 
     /// 摘要
