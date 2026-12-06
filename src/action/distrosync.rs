@@ -178,7 +178,7 @@ impl DistroSyncResult {
 
     /// 获取重装计数
     pub fn reinstall_count(&self) -> usize {
-        todo!()
+        self.transaction.reinstall_count
     }
 
     /// 获取删除计数
