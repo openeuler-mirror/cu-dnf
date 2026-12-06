@@ -1015,17 +1015,20 @@ mod tests {
 
     #[test]
     fn test_update_spec_bugfix() {
-        todo!()
+        let spec = UpdateSpec::update_all().bugfix();
+        assert_eq!(spec.update_type, UpdateMode::Bugfix);
     }
 
     #[test]
     fn test_upgrade_spec_with_refresh() {
-        todo!()
+        let spec = UpgradeSpec::upgrade_all().with_refresh();
+        assert!(spec.refresh);
     }
 
     #[test]
     fn test_upgrade_spec_no_obsoletes() {
-        todo!()
+        let spec = UpgradeSpec::upgrade_all().no_obsoletes();
+        assert!(!spec.obsoletes);
     }
 
     #[test]
