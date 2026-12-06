@@ -5,10 +5,11 @@
 
 pub mod cleaner;
 pub mod maker;
+pub mod stats;
 
 pub use cleaner::{CacheCleaner, CleanCommand, CleanResult};
 pub use maker::{CacheMaker, TimerDecision};
-
+pub use stats::{CacheStats, CacheType};
 
 use crate::error::Result;
 

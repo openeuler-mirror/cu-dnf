@@ -1,0 +1,100 @@
+//! Cache statistics module
+//!
+//! This module provides cache statistics functionality,
+//! including tracking cache size by type.
+
+use std::path::PathBuf;
+
+/// Cache type enumeration
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CacheType {
+    /// Metadata cache (repomd.xml, primary.xml, etc.)
+    Metadata,
+    /// Package file cache (downloaded RPM files)
+    Packages,
+    /// Database cache (SQLite databases)
+    Db,
+    /// Temporary cache
+    Temp,
+}
+
+impl std::fmt::Display for CacheType {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        todo!()
+    }
+}
+
+/// Cache statistics for a repository
+#[derive(Debug, Clone, Default)]
+pub struct RepoCacheStats {
+    /// Repository ID
+    pub repo_id: String,
+    /// Metadata cache size in bytes
+    pub metadata_size: u64,
+    /// Package cache size in bytes
+    pub package_size: u64,
+    /// Database cache size in bytes
+    pub db_size: u64,
+    /// Number of metadata files
+    pub metadata_files: u32,
+    /// Number of package files
+    pub package_files: u32,
+}
+
+impl RepoCacheStats {
+    /// Create new repository cache stats
+    pub fn new(repo_id: &str) -> Self {
+        todo!()
+    }
+
+    /// Get total cache size
+    pub fn total_size(&self) -> u64 {
+        todo!()
+    }
+}
+
+/// Overall cache statistics
+#[derive(Debug, Clone, Default)]
+pub struct CacheStats {
+    /// Base cache directory
+    pub cache_dir: PathBuf,
+    /// Statistics for each repository
+    pub repos: Vec<RepoCacheStats>,
+    /// Total metadata cache size
+    pub total_metadata_size: u64,
+    /// Total package cache size
+    pub total_package_size: u64,
+    /// Total database cache size
+    pub total_db_size: u64,
+    /// Number of enabled repos with cache
+    pub repos_with_cache: u32,
+}
+
+impl CacheStats {
+    /// Create new cache stats
+    pub fn new(cache_dir: PathBuf) -> Self {
+        todo!()
+    }
+
+    /// Get total cache size across all types
+    pub fn total_size(&self) -> u64 {
+        todo!()
+    }
+
+    /// Get total size formatted as human-readable string
+    pub fn total_size_formatted(&self) -> String {
+        todo!()
+    }
+
+    /// Add repository stats
+    pub fn add_repo(&mut self, stats: RepoCacheStats) {
+        todo!()
+    }
+}
+
+/// Format size in bytes as human-readable string
+pub fn format_size(bytes: u64) -> String {
+    todo!()
+}
+
+
