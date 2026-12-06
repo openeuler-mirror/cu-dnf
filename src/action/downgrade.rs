@@ -171,7 +171,21 @@ impl DowngradeAction {
 
 /// 常见 RPM 架构后缀，用于从规格里剥离 `pkg-1.0-1.x86_64` 的架构部分
 fn is_known_arch(arch: &str) -> bool {
-    todo!()
+    matches!(
+        arch,
+        "noarch"
+            | "x86_64"
+            | "i386"
+            | "i686"
+            | "aarch64"
+            | "armv7hl"
+            | "ppc64le"
+            | "s390x"
+            | "riscv64"
+            | "loongarch64"
+            | "sw_64"
+            | "mips64el"
+    )
 }
 
 /// 降级结果
