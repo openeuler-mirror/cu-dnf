@@ -291,17 +291,20 @@ mod tests {
 
     impl TestRepoProvider {
         fn new(repos: Vec<String>, enabled: Vec<String>) -> Self {
-            todo!()
+            Self {
+                repos,
+                enabled_repos: enabled,
+            }
         }
     }
 
     impl RepoProvider for TestRepoProvider {
         fn list(&self) -> Vec<String> {
-            todo!()
+            self.repos.clone()
         }
 
         fn enabled(&self) -> Vec<String> {
-            todo!()
+            self.enabled_repos.clone()
         }
 
         fn info(&self, repo_id: &str) -> Option<RepoInfo> {
