@@ -73,7 +73,7 @@ impl HookContext for PluginContext {
     }
 
     fn get_transaction_info(&self) -> Option<TransactionInfo> {
-        todo!()
+        None
     }
 
     fn get_download_info(&self) -> Option<DownloadInfo> {
