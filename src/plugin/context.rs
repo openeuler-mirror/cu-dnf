@@ -231,17 +231,33 @@ mod tests {
 
     #[test]
     fn test_plugin_context_get_cache_dir_from_config() {
-        todo!()
+        let context = PluginContext::new(
+            Arc::new(TestConfigProvider::new(vec![("cachedir".to_string(), "/custom/cache".to_string())])),
+            Arc::new(DefaultRepoProvider::new()),
+        );
+        assert_eq!(context.get_cache_dir(), "/custom/cache");
     }
 
     #[test]
     fn test_plugin_context_get_installroot_from_config() {
-        todo!()
+        let context = PluginContext::new(
+            Arc::new(TestConfigProvider::new(vec![("installroot".to_string(), "/custom/root".to_string())])),
+            Arc::new(DefaultRepoProvider::new()),
+        );
+        assert_eq!(context.get_installroot(), "/custom/root");
     }
 
     #[test]
     fn test_repo_info() {
-        todo!()
+        let info = RepoInfo {
+            id: "baseos".to_string(),
+            name: "BaseOS".to_string(),
+            baseurl: Some("http://example.com".to_string()),
+            enabled: true,
+            priority: 1,
+        };
+        assert_eq!(info.id, "baseos");
+        assert!(info.enabled);
     }
 
     // Test helper struct
