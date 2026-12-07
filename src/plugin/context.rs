@@ -29,7 +29,7 @@ impl PluginContext {
 
     /// 获取仓库列表
     pub fn get_repos(&self) -> Vec<String> {
-        todo!()
+        self.repos.list()
     }
 
     /// 获取启用的仓库列表
