@@ -181,17 +181,28 @@ mod tests {
 
     #[test]
     fn test_create_default_context() {
-        todo!()
+        let context = create_default_context();
+        assert_eq!(context.get_repos(), Vec::<String>::new());
+        assert!(!context.is_debug());
     }
 
     #[test]
     fn test_plugin_context_with_empty_providers() {
-        todo!()
+        let context = PluginContext::new(
+            Arc::new(DefaultConfigProvider::new()),
+            Arc::new(DefaultRepoProvider::new()),
+        );
+
+        assert_eq!(context.get_config("key"), None);
+        assert_eq!(context.get_all_config().len(), 0);
+        assert_eq!(context.get_repos().len(), 0);
+        assert_eq!(context.get_enabled_repos().len(), 0);
     }
 
     #[test]
     fn test_plugin_context_default_cache_dir() {
-        todo!()
+        let context = create_default_context();
+        assert_eq!(context.get_cache_dir(), "/var/cache/dnf");
     }
 
     #[test]
