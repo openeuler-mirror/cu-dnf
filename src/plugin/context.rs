@@ -146,7 +146,7 @@ impl RepoProvider for DefaultRepoProvider {
     }
 
     fn info(&self, _repo_id: &str) -> Option<RepoInfo> {
-        todo!()
+        None
     }
 }
 
@@ -158,3 +158,126 @@ pub fn create_default_context() -> PluginContext {
     )
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::Arc;
+
+    #[test]
+    fn test_default_config_provider() {
+        let provider = DefaultConfigProvider::new();
+        assert_eq!(provider.get("test"), None);
+        assert_eq!(provider.get_all(), Vec::<(String, String)>::new());
+    }
+
+    #[test]
+    fn test_default_repo_provider() {
+        let provider = DefaultRepoProvider::new();
+        assert_eq!(provider.list(), Vec::<String>::new());
+        assert_eq!(provider.enabled(), Vec::<String>::new());
+        // Test that info returns None (not Some(None))
+        assert!(provider.info("test").is_none());
+    }
+
+    #[test]
+    fn test_create_default_context() {
+        todo!()
+    }
+
+    #[test]
+    fn test_plugin_context_with_empty_providers() {
+        todo!()
+    }
+
+    #[test]
+    fn test_plugin_context_default_cache_dir() {
+        todo!()
+    }
+
+    #[test]
+    fn test_plugin_context_default_installroot() {
+        todo!()
+    }
+
+    #[test]
+    fn test_plugin_context_is_debug_false_for_low_level() {
+        todo!()
+    }
+
+    #[test]
+    fn test_plugin_context_is_debug_true_for_high_level() {
+        todo!()
+    }
+
+    #[test]
+    fn test_plugin_context_get_cache_dir_from_config() {
+        todo!()
+    }
+
+    #[test]
+    fn test_plugin_context_get_installroot_from_config() {
+        todo!()
+    }
+
+    #[test]
+    fn test_repo_info() {
+        todo!()
+    }
+
+    // Test helper struct
+    struct TestConfigProvider {
+        config: Vec<(String, String)>,
+    }
+
+    impl TestConfigProvider {
+        fn new(config: Vec<(String, String)>) -> Self {
+            todo!()
+        }
+    }
+
+    impl ConfigProvider for TestConfigProvider {
+        fn get(&self, key: &str) -> Option<String> {
+            todo!()
+        }
+
+        fn get_all(&self) -> Vec<(String, String)> {
+            todo!()
+        }
+    }
+
+    // Test helper struct for RepoProvider
+    struct TestRepoProvider {
+        repos: Vec<String>,
+        enabled_repos: Vec<String>,
+    }
+
+    impl TestRepoProvider {
+        fn new(repos: Vec<String>, enabled: Vec<String>) -> Self {
+            todo!()
+        }
+    }
+
+    impl RepoProvider for TestRepoProvider {
+        fn list(&self) -> Vec<String> {
+            todo!()
+        }
+
+        fn enabled(&self) -> Vec<String> {
+            todo!()
+        }
+
+        fn info(&self, repo_id: &str) -> Option<RepoInfo> {
+            todo!()
+        }
+    }
+
+    #[test]
+    fn test_plugin_context_with_custom_repos() {
+        todo!()
+    }
+
+    #[test]
+    fn test_plugin_context_get_repo_info() {
+        todo!()
+    }
+}
