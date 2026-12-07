@@ -44,7 +44,10 @@ pub struct PluginHook {
 
 impl PluginHook {
     pub fn new(hook_type: HookType) -> Self {
-        todo!()
+        Self {
+            hook_type,
+            priority: 50,
+        }
     }
 
     pub fn with_priority(mut self, priority: i32) -> Self {
