@@ -166,7 +166,9 @@ impl LoaderManager {
 
     /// 卸载所有插件
     pub fn unload_all(&mut self) {
-        todo!()
+        for (_, mut loader) in self.loaders.drain() {
+            loader.unload();
+        }
     }
 
     /// 获取已加载的插件数量
