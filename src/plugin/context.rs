@@ -44,7 +44,10 @@ impl PluginContext {
 
     /// 检查是否为调试模式
     pub fn is_debug(&self) -> bool {
-        todo!()
+        self.config.get("debuglevel")
+            .and_then(|v| v.parse().ok())
+            .map(|v: u8| v >= 6)
+            .unwrap_or(false)
     }
 
     /// 获取缓存目录
