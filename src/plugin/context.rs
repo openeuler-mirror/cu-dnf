@@ -65,7 +65,7 @@ impl PluginContext {
 
 impl HookContext for PluginContext {
     fn get_config(&self, key: &str) -> Option<String> {
-        todo!()
+        self.get_config(key)
     }
 
     fn get_repos(&self) -> Vec<String> {
