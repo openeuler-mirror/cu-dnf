@@ -58,7 +58,8 @@ impl PluginContext {
 
     /// 获取安装根目录
     pub fn get_installroot(&self) -> String {
-        todo!()
+        self.config.get("installroot")
+            .unwrap_or_else(|| "/".to_string())
     }
 }
 
