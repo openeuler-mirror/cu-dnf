@@ -39,7 +39,7 @@ impl PluginContext {
 
     /// 获取仓库信息
     pub fn get_repo_info(&self, repo_id: &str) -> Option<RepoInfo> {
-        todo!()
+        self.repos.info(repo_id)
     }
 
     /// 检查是否为调试模式
