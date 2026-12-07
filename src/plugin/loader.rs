@@ -158,7 +158,10 @@ impl LoaderManager {
 
     /// 卸载插件
     pub fn unload_plugin(&mut self, plugin_id: &str) -> Result<()> {
-        todo!()
+        if let Some(mut loader) = self.loaders.remove(plugin_id) {
+            loader.unload();
+        }
+        Ok(())
     }
 
     /// 卸载所有插件
