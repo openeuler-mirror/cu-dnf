@@ -267,17 +267,19 @@ mod tests {
 
     impl TestConfigProvider {
         fn new(config: Vec<(String, String)>) -> Self {
-            todo!()
+            Self { config }
         }
     }
 
     impl ConfigProvider for TestConfigProvider {
         fn get(&self, key: &str) -> Option<String> {
-            todo!()
+            self.config.iter()
+                .find(|(k, _)| k == key)
+                .map(|(_, v)| v.clone())
         }
 
         fn get_all(&self) -> Vec<(String, String)> {
-            todo!()
+            self.config.clone()
         }
     }
 
