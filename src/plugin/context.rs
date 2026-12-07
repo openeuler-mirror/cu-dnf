@@ -81,7 +81,7 @@ impl HookContext for PluginContext {
     }
 
     fn get_install_info(&self) -> Option<InstallInfo> {
-        todo!()
+        None
     }
 }
 
@@ -119,7 +119,7 @@ impl DefaultConfigProvider {
 
 impl ConfigProvider for DefaultConfigProvider {
     fn get(&self, _key: &str) -> Option<String> {
-        todo!()
+        None
     }
 
     fn get_all(&self) -> Vec<(String, String)> {
