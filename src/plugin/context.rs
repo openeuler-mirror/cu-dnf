@@ -127,7 +127,7 @@ pub struct DefaultRepoProvider;
 
 impl DefaultRepoProvider {
     pub fn new() -> Self {
-        todo!()
+        Self
     }
 }
 
