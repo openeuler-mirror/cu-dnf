@@ -207,17 +207,26 @@ mod tests {
 
     #[test]
     fn test_plugin_context_default_installroot() {
-        todo!()
+        let context = create_default_context();
+        assert_eq!(context.get_installroot(), "/");
     }
 
     #[test]
     fn test_plugin_context_is_debug_false_for_low_level() {
-        todo!()
+        let context = PluginContext::new(
+            Arc::new(TestConfigProvider::new(vec![("debuglevel".to_string(), "2".to_string())])),
+            Arc::new(DefaultRepoProvider::new()),
+        );
+        assert!(!context.is_debug());
     }
 
     #[test]
     fn test_plugin_context_is_debug_true_for_high_level() {
-        todo!()
+        let context = PluginContext::new(
+            Arc::new(TestConfigProvider::new(vec![("debuglevel".to_string(), "8".to_string())])),
+            Arc::new(DefaultRepoProvider::new()),
+        );
+        assert!(context.is_debug());
     }
 
     #[test]
