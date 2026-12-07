@@ -61,7 +61,27 @@ impl PluginLoader {
 
     /// 获取允许加载插件的目录列表
     fn get_plugin_dirs() -> Vec<std::path::PathBuf> {
-        todo!()
+        let mut dirs = Vec::new();
+
+        // 系统插件目录
+        if let Ok(dir) = std::env::var("DNF_PLUGINS_DIR") {
+            dirs.push(dir.into());
+        } else {
+            dirs.push(std::path::PathBuf::from("/usr/lib/dnf-plugins"));
+        }
+
+        // 用户插件目录
+        if let Ok(dir) = std::env::var("DNF_USER_PLUGINS_DIR") {
+            dirs.push(dir.into());
+        } else if let Some(home) = dirs::home_dir() {
+            dirs.push(home.join(".local/share/dnf/plugins"));
+        }
+
+        // 当前工作目录插件（仅用于开发调试）
+        #[cfg(debug_assertions)]
+        dirs.push(std::path::PathBuf::from("plugins"));
+
+        dirs
     }
 
     /// 创建插件实例
