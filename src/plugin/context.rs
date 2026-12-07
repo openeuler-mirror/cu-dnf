@@ -52,7 +52,8 @@ impl PluginContext {
 
     /// 获取缓存目录
     pub fn get_cache_dir(&self) -> String {
-        todo!()
+        self.config.get("cachedir")
+            .unwrap_or_else(|| "/var/cache/dnf".to_string())
     }
 
     /// 获取安装根目录
