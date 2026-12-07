@@ -173,7 +173,7 @@ impl LoaderManager {
 
     /// 获取已加载的插件数量
     pub fn count(&self) -> usize {
-        todo!()
+        self.loaders.len()
     }
 }
 
