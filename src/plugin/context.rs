@@ -19,7 +19,7 @@ impl PluginContext {
 
     /// 获取配置值
     pub fn get_config(&self, key: &str) -> Option<String> {
-        todo!()
+        self.config.get(key)
     }
 
     /// 获取所有配置
