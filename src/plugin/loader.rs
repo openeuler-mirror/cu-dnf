@@ -114,7 +114,7 @@ impl PluginLoader {
 
     /// 获取插件路径
     pub fn path(&self) -> &str {
-        todo!()
+        &self.path
     }
 
     /// 卸载插件库
