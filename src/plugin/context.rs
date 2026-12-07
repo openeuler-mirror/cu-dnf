@@ -14,7 +14,7 @@ impl PluginContext {
         config: Arc<dyn ConfigProvider>,
         repos: Arc<dyn RepoProvider>,
     ) -> Self {
-        todo!()
+        Self { config, repos }
     }
 
     /// 获取配置值
