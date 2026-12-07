@@ -125,7 +125,7 @@ impl PluginLoader {
 
 impl Drop for PluginLoader {
     fn drop(&mut self) {
-        todo!()
+        self.unload();
     }
 }
 
