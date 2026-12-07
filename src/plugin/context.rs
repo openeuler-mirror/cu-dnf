@@ -69,7 +69,7 @@ impl HookContext for PluginContext {
     }
 
     fn get_repos(&self) -> Vec<String> {
-        todo!()
+        self.get_repos()
     }
 
     fn get_transaction_info(&self) -> Option<TransactionInfo> {
