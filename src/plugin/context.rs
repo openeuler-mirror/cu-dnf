@@ -308,17 +308,54 @@ mod tests {
         }
 
         fn info(&self, repo_id: &str) -> Option<RepoInfo> {
-            todo!()
+            if self.repos.contains(&repo_id.to_string()) {
+                Some(RepoInfo {
+                    id: repo_id.to_string(),
+                    name: repo_id.to_string(),
+                    baseurl: None,
+                    enabled: self.enabled_repos.contains(&repo_id.to_string()),
+                    priority: 1,
+                })
+            } else {
+                None
+            }
         }
     }
 
     #[test]
     fn test_plugin_context_with_custom_repos() {
-        todo!()
+        let context = PluginContext::new(
+            Arc::new(DefaultConfigProvider::new()),
+            Arc::new(TestRepoProvider::new(
+                vec!["baseos".to_string(), "appstream".to_string()],
+                vec!["baseos".to_string()],
+            )),
+        );
+
+        let repos = context.get_repos();
+        assert_eq!(repos.len(), 2);
+        assert!(repos.contains(&"baseos".to_string()));
+
+        let enabled = context.get_enabled_repos();
+        assert_eq!(enabled.len(), 1);
+        assert!(enabled.contains(&"baseos".to_string()));
     }
 
     #[test]
     fn test_plugin_context_get_repo_info() {
-        todo!()
+        let context = PluginContext::new(
+            Arc::new(DefaultConfigProvider::new()),
+            Arc::new(TestRepoProvider::new(
+                vec!["baseos".to_string()],
+                vec!["baseos".to_string()],
+            )),
+        );
+
+        let info = context.get_repo_info("baseos");
+        assert!(info.is_some());
+        assert_eq!(info.unwrap().id, "baseos");
+
+        let info = context.get_repo_info("nonexistent");
+        assert!(info.is_none());
     }
 }
