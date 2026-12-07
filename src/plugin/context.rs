@@ -108,7 +108,7 @@ pub struct DefaultConfigProvider;
 
 impl DefaultConfigProvider {
     pub fn new() -> Self {
-        todo!()
+        Self
     }
 }
 
