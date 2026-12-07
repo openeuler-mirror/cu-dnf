@@ -119,7 +119,7 @@ impl PluginLoader {
 
     /// 卸载插件库
     pub fn unload(&mut self) {
-        todo!()
+        self.library = None;
     }
 }
 
