@@ -123,7 +123,7 @@ impl ConfigProvider for DefaultConfigProvider {
     }
 
     fn get_all(&self) -> Vec<(String, String)> {
-        todo!()
+        Vec::new()
     }
 }
 
@@ -138,11 +138,11 @@ impl DefaultRepoProvider {
 
 impl RepoProvider for DefaultRepoProvider {
     fn list(&self) -> Vec<String> {
-        todo!()
+        Vec::new()
     }
 
     fn enabled(&self) -> Vec<String> {
-        todo!()
+        Vec::new()
     }
 
     fn info(&self, _repo_id: &str) -> Option<RepoInfo> {
