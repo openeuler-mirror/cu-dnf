@@ -77,7 +77,7 @@ impl HookContext for PluginContext {
     }
 
     fn get_download_info(&self) -> Option<DownloadInfo> {
-        todo!()
+        None
     }
 
     fn get_install_info(&self) -> Option<InstallInfo> {
