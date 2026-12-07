@@ -24,7 +24,7 @@ impl PluginContext {
 
     /// 获取所有配置
     pub fn get_all_config(&self) -> Vec<(String, String)> {
-        todo!()
+        self.config.get_all()
     }
 
     /// 获取仓库列表
