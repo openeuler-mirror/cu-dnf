@@ -34,7 +34,7 @@ impl PluginContext {
 
     /// 获取启用的仓库列表
     pub fn get_enabled_repos(&self) -> Vec<String> {
-        todo!()
+        self.repos.enabled()
     }
 
     /// 获取仓库信息
