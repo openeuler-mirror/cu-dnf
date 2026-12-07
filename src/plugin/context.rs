@@ -150,6 +150,9 @@ impl RepoProvider for DefaultRepoProvider {
 
 /// 创建默认插件上下文
 pub fn create_default_context() -> PluginContext {
-    todo!()
+    PluginContext::new(
+        Arc::new(DefaultConfigProvider::new()),
+        Arc::new(DefaultRepoProvider::new()),
+    )
 }
 
